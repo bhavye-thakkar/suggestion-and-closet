@@ -1,6 +1,6 @@
 # Ambara's backend (Rust, axum)
 
-Runs on your PC, at `http://127.0.0.1:8787`, for that PC only; or on Render, behind a key (below). Built 2 Dec 2026 for batch 4 of [PLAN.md](../PLAN.md). **The website's searches and its "Ask ChatGPT which one to buy" go through it since 3 Dec 2026** (NOTES.md, ADR-52, ADR-55 and ADR-59); the phone doesn't.
+Runs on your PC, at `http://127.0.0.1:8787`, for that PC only; or on Render, open to anyone for searches only (below). Built 2 Dec 2026 for batch 4 of [PLAN.md](../PLAN.md). **The website's searches and its "Ask ChatGPT which one to buy" go through it since 3 Dec 2026** (NOTES.md, ADR-52, ADR-55 and ADR-59); the phone doesn't.
 
 | Request | What it does | File |
 |---|---|---|
@@ -30,22 +30,17 @@ The free router is gone since 3 Dec 2026 (ADR-59): an old `router.key` is not re
 
 Root directory `backend`, build `cargo build --release`, start `./target/release/closet-backend` (`cargo run --release` works too). Render sets `RENDER` and `PORT` itself; with `RENDER` there it listens on 0.0.0.0, which Render needs to find the port.
 
-Set one environment variable there, `AMBARA_KEY`: 32 characters or more, made up and used nowhere else. Each request then needs `Authorization: Bearer <that key>`; `/health` answers without it. Not set or shorter: only `/health` answers, and the log says so. Never put the key in the website's browser code: only the site's own server may hold it.
+No setting is needed (ADR-66): there it answers anyone, but only `/health` and `/store`; everything else is 403. `AMBARA_KEY` does nothing any more and can be taken out. To close it: suspend the service on Render.
 
-With root directory `backend`, Render has no `../web/shop-stores.json` (files outside the root directory aren't there, render.com/docs/monorepo-support), so it reads `backend/shop-stores.json`, the same list; `cargo test` fails when the two differ. Live since 3 Dec 2026: `/health` answers, the rest 403 without the key.
+With root directory `backend`, Render has no `../web/shop-stores.json` (files outside the root directory aren't there, render.com/docs/monorepo-support), so it reads `backend/shop-stores.json`, the same list; `cargo test` fails when the two differ. Live since 3 Dec 2026.
 
 Not there: the owner's ChatGPT sign-in (it comes back to 127.0.0.1 and is sealed for the PC's Windows user), and `data/` (gitignored; Render's disk is empty again after each deploy, so refusals are forgotten too).
 
-### The website on Vercel uses it (ADR-64, ADR-65)
+### The website on Vercel uses it (ADR-64 to ADR-66)
 
-`web/app/api/hosted.ts`. Anyone may shop there. The owner types two settings in on Vercel (Project, Settings, Environment Variables, for Production) and deploys again:
+`web/app/api/hosted.ts`, which holds Render's address. Anyone may shop there. No setting is needed; old `AMBARA_` ones do nothing and can be taken out. Only Vercel's "Automatically expose System Environment Variables" must be on, as it is for new projects (it sets `VERCEL`).
 
-| Setting | Value |
-|---|---|
-| `AMBARA_BACKEND` | `https://suggestion-and-closet.onrender.com` |
-| `AMBARA_KEY` | exactly the one on Render, 32 characters or more |
-
-One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there (the site's `/api/awake` then says `"ready":false` and `"problem":"settings"`; `"problem":"key"` means Render doesn't take this key; the results page says the same in words). To close it again: take out `AMBARA_KEY` there, and deploy. `AMBARA_PASSWORD` does nothing any more and can be taken out.
+The site's `/api/awake` says `"ready":true` when all is well, `"problem":"here"` when that switch is off, and `"problem":"old"` when Render still runs the version that asked for a key (deploy the latest commit there). The results page says the same in words.
 
 There: searches through Render; product pages and their pictures straight from Vercel, as on the PC they go from the site's own server. Not Zara (its category list is kept for a week, and nothing is kept there), not ChatGPT. A store that says no is left alone until midnight in India by the browser (a cookie each), because Vercel and a free Render forget. Render's free service sleeps after 15 minutes without a visit and took about 75 seconds to wake on 3 Dec 2026: the site wakes it when it opens, and a search waits up to 45 seconds more, so the first one after a quiet time can fail. Search again a minute later. (A longer wait could pass the time Vercel's free plan gives one request.) Not seen yet: whether the stores answer a data centre at all.
 
@@ -72,7 +67,7 @@ Two rules here are stricter than the app's, on purpose: `kept_out` is checked be
 
 A new shop goes in `STORES` (and `PAGE_STORES`) in `src/store.rs`: a test fails until the lists are the app's, in the same order.
 
-Guards: on the PC localhost only, hosted only with the key; this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json` (hosted: its copy here); a refusal is saved before the answer goes back; the ChatGPT sign-in never leaves in an answer, an error or a log.
+Guards: on the PC localhost only, hosted only `/health` and `/store`; on the PC this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json` (hosted: its copy here); a refusal is saved before the answer goes back; the ChatGPT sign-in never leaves in an answer, an error or a log.
 
 Gone with it: `/ai`, a plain "ask anything" endpoint. Any page that reached it could have spent the owner's free quota.
 

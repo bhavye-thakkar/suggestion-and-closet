@@ -1,4 +1,4 @@
-//! Ambara's backend, on the owner's PC (or, behind a key, on Render): the website's store requests (store.rs), ChatGPT's suggestion on the
+//! Ambara's backend, on the owner's PC (or, for the website's searches only, on Render): the website's store requests (store.rs), ChatGPT's suggestion on the
 //! owner's own plan (suggest.rs, chatgpt.rs), and the rail catalog (categories and pieces) as JSON.
 //!
 //! The catalog is not wired in: the app and the website still use their built-in lists. Image fields are file names of the photos bundled in
@@ -20,7 +20,6 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use ring::digest::{SHA256, digest};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -83,12 +82,13 @@ pub fn app(catalog: Catalog, stores: store::Stores, gpt: chatgpt::Gpt, gate: Gat
 pub enum Gate {
     /// The owner's PC: [from_here].
     ThisPc,
-    /// Hosted, where a header proves nothing about who asks: callers with this key (`Authorization: Bearer …`), and
-    /// anyone for /health. A missing or short key lets nobody in.
-    Key(Arc<str>),
+    /// Hosted: anyone (the owner's choice, NOTES.md ADR-66), but only [OPEN]. ChatGPT, the pictures and the catalog stay shut.
+    /// ponytail: nobody is counted; the key again (git: 0eed9ea), if a store refuses because of strangers
+    Hosted,
 }
 
-const KEY_LENGTH: usize = 32;
+/// What the website on Vercel asks of Render, and Render's own check.
+const OPEN: [&str; 2] = ["/health", "/store"];
 
 /// Only this PC, and only Ambara's own pages: not another site open in the same browser, not a renamed host. The site
 /// asks from its own server, where `fromHere` (web/app/api/stores.ts) checks who asked it; this is for requests that come
@@ -96,14 +96,9 @@ const KEY_LENGTH: usize = 32;
 async fn let_in(State(gate): State<Gate>, req: Request, next: Next) -> Response {
     let (ok, no) = match &gate {
         Gate::ThisPc => (from_here(req.headers()), "This answers only on the PC it runs on."),
-        Gate::Key(key) => (req.uri().path() == "/health" || has_key(req.headers(), key), "This answers only with its key."),
+        Gate::Hosted => (OPEN.contains(&req.uri().path()), "This answers only on the PC it runs on."),
     };
     if ok { next.run(req).await } else { (StatusCode::FORBIDDEN, no).into_response() }
-}
-
-fn has_key(h: &HeaderMap, key: &str) -> bool {
-    let hash = |b: &[u8]| digest(&SHA256, b); // of the two, so the time taken tells nothing about the key
-    key.len() >= KEY_LENGTH && h.get("authorization").and_then(|v| v.as_bytes().strip_prefix(b"Bearer ")).is_some_and(|k| hash(k).as_ref() == hash(key.as_bytes()).as_ref())
 }
 
 fn from_here(h: &HeaderMap) -> bool {
@@ -138,14 +133,10 @@ async fn item(State(c): State<Shared>, Path(id): Path<String>) -> Result<Json<Pi
 #[tokio::main]
 async fn main() {
     // On a PC, that PC only, with no setting to change it: from_here trusts headers, which anything on the Wi-Fi could fake.
-    // Render (it sets RENDER itself) needs every address open, so there AMBARA_KEY is asked for instead.
+    // Render (it sets RENDER itself) needs every address open, so there only OPEN answers.
     // There web/ isn't there either (files outside the root directory aren't), so it has its own copy of the store list.
     let (ip, gate, list) = if std::env::var_os("RENDER").is_some() {
-        let key = std::env::var("AMBARA_KEY").unwrap_or_default();
-        if key.len() < KEY_LENGTH {
-            println!("AMBARA_KEY is missing or under {KEY_LENGTH} characters: only /health answers.");
-        }
-        ("0.0.0.0", Gate::Key(key.into()), "backend/shop-stores.json")
+        ("0.0.0.0", Gate::Hosted, "backend/shop-stores.json")
     } else {
         ("127.0.0.1", Gate::ThisPc, "web/shop-stores.json")
     };
@@ -198,23 +189,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn hosted_it_answers_only_with_the_key() {
-        let key = "k".repeat(KEY_LENGTH);
-        let ask = async |gate: &str, uri: &str, auth: Option<String>| {
-            let mut req = Request::get(uri).header("host", "localhost:8787"); // what lets a page in on the PC is worth nothing here
-            if let Some(a) = auth {
-                req = req.header("authorization", a);
-            }
-            behind(Gate::Key(gate.into())).oneshot(req.body(Body::empty()).unwrap()).await.unwrap().status()
+    async fn hosted_it_answers_only_searches() {
+        let ask = async |method: &str, uri: &str, body: &str| {
+            // what lets a page in on the PC is worth nothing here, and no key is asked for
+            let req = Request::builder().method(method).uri(uri).header("host", "localhost:8787").header("content-type", "application/json");
+            behind(Gate::Hosted).oneshot(req.body(Body::from(body.to_string())).unwrap()).await.unwrap().status()
         };
-        assert_eq!(ask(&key, "/health", None).await, StatusCode::OK, "Render's own check");
-        assert_eq!(ask(&key, "/items", Some(format!("Bearer {key}"))).await, StatusCode::OK);
-        for auth in [None, Some(key.clone()), Some("Bearer ".into()), Some(format!("Bearer {key}k"))] {
-            assert_eq!(ask(&key, "/items", auth.clone()).await, StatusCode::FORBIDDEN, "{auth:?}");
-        }
-        for short in ["", "short"] {
-            assert_eq!(ask(short, "/items", Some(format!("Bearer {short}"))).await, StatusCode::FORBIDDEN, "no key set lets nobody in");
-            assert_eq!(ask(short, "/health", None).await, StatusCode::OK);
+        assert_eq!(ask("GET", "/health", "").await, StatusCode::OK, "Render's own check");
+        assert_eq!(ask("POST", "/store", r#"{"store": "amazon", "url": "https://www.amazon.in/s?k=x"}"#).await, StatusCode::OK);
+        assert_eq!(ask("GET", "/store", "").await, StatusCode::METHOD_NOT_ALLOWED, "not 403: how the site tells this from the old one with a key");
+        for (method, uri) in [("POST", "/chatgpt"), ("POST", "/suggest/draft"), ("POST", "/suggest/ask"), ("POST", "/picture"), ("GET", "/items"), ("GET", "/store/"), ("GET", "//store"), ("GET", "/nowhere")] {
+            assert_eq!(ask(method, uri, "{}").await, StatusCode::FORBIDDEN, "{uri}");
         }
     }
 

@@ -1,14 +1,14 @@
-// The copy on Vercel (app/api/hosted.ts, ADR-65): who may ask, what goes to the backend, and a no kept by the browser. A
+// The copy on Vercel (app/api/hosted.ts, ADR-65 and ADR-66): who may ask, what goes to the backend, and a no kept by the browser. A
 // pretend backend in fetch's place; nothing here reaches a store or the real one.
 import assert from "node:assert/strict";
 
 type C = Record<string, unknown>;
-const key = "k".repeat(40), AT = "https://backend.example";
+const AT = "https://suggestion-and-closet.onrender.com";
 const env = (e: Record<string, string>) => {
   for (const k of ["VERCEL", "AMBARA_BACKEND", "AMBARA_KEY"]) delete process.env[k];
   Object.assign(process.env, e);
 };
-const all = { VERCEL: "1", AMBARA_BACKEND: `${AT}/ `, AMBARA_KEY: `${key}\n` };
+const all = { VERCEL: "1", AMBARA_BACKEND: "https://left.example", AMBARA_KEY: "left over" }; // the old settings do nothing
 env(all); // before the routes load, as on Vercel
 const [awake, shop, link, suggest, chatgpt] = await Promise.all(["awake", "shop", "link", "suggest", "chatgpt"].map((r) => import(`../app/api/${r}/route.ts`)));
 const SITE = "my-site.example";
@@ -16,21 +16,19 @@ const req = (path: string, { body, ...headers }: Record<string, string | object 
   new Request(`https://${SITE}${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { host: SITE, "sec-fetch-site": "same-origin", ...(headers as Record<string, string>) } });
 const said = async (res: Response) => [res.status, (await res.json()) as C] as const;
 
-let posted: [string, string | null, C][] = [], says: C = { outcome: "answered", status: 200, body: "{}" }, sleepy = 0, woken = 0, theirs = key;
+let posted: [string, string | null, C][] = [], says: C = { outcome: "answered", status: 200, body: "{}" }, sleepy = 0, woken = 0, old = false;
 globalThis.fetch = (async (to: string, o: RequestInit) => {
   if (to === `${AT}/health`) return new Response(sleepy-- > 0 ? "<html>Starting…</html>" : "ok");
-  if (to === `${AT}/awake`) return woken++, new Response(null, { status: new Headers(o.headers).get("authorization") === `Bearer ${theirs}` ? 404 : 403 });
+  if (to === `${AT}/store` && !o.method) return woken++, new Response(null, { status: old ? 403 : 405 });
   posted.push([to, new Headers(o.headers).get("authorization"), JSON.parse(String(o.body)) as C]);
   return Response.json(says);
 }) as typeof fetch;
 const search = (store: string, headers = {}) => shop.GET(req(`/api/shop?store=${store}&words=shirt`, headers)) as Promise<Response>;
 
-// one setting missing or too short, or not on Vercel: it stays closed, whatever a request says of itself
-for (const e of [{}, { VERCEL: "1" }, { ...all, VERCEL: "" }, { ...all, AMBARA_KEY: "short" }, { ...all, AMBARA_BACKEND: "http://backend.example" }, { ...all, AMBARA_BACKEND: "https://me@backend.example" }] as Record<string, string>[]) {
-  env(e);
-  assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "settings" }], JSON.stringify(e));
-  for (const host of [SITE, ...(e.VERCEL ? ["localhost", "127.0.0.1:3017"] : [])]) assert.equal((await search("hm", { host })).status, 403, host);
-}
+// not on Vercel and not this PC: closed
+env({});
+assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "here" }]);
+assert.equal((await search("hm")).status, 403);
 env(all);
 assert.deepEqual([woken, posted.length], [0, 0], "nothing was sent for any of these");
 
@@ -39,17 +37,16 @@ assert.deepEqual(await said(await awake.GET(req("/api/awake", { "sec-fetch-site"
 assert.equal(woken, 0);
 assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: true }]);
 assert.equal(woken, 1);
-theirs = "another key on Render";
-assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "key" }]);
+old = true;
+assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "old" }]);
 
-// anyone on the site's own pages: a search goes to the backend with its key, once it is awake; never Zara, nor a store Ambara doesn't ask
+// anyone on the site's own pages: a search goes to the backend, once it is awake; never Zara, nor a store Ambara doesn't ask
 assert.equal((await search("hm", { "sec-fetch-site": "cross-site" })).status, 403);
 assert.equal(posted.length, 0);
 sleepy = 1;
 const first = await search("hm");
 assert.equal(first.status, 200);
-assert.ok(!(await first.text()).includes(key));
-assert.deepEqual(posted.map(([to, auth, q]) => [to, auth, q.store]), [[`${AT}/store`, `Bearer ${key}`, "hm"]]);
+assert.deepEqual(posted.map(([to, auth, q]) => [to, auth, q.store]), [[`${AT}/store`, null, "hm"]]);
 assert.ok(sleepy < 0, "it waited");
 posted = [];
 for (const store of ["zara", "amazon", "evil"]) assert.deepEqual(await said(await search(store)), [200, { store, outcome: "off", products: [] }]);

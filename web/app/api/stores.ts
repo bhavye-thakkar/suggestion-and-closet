@@ -100,10 +100,10 @@ const send: Send = (ask, signal, follow = movedTo) =>
   });
 
 /** The Rust backend, started when it isn't running yet. It answers only this PC and stays on until the PC is off
- *  (to rebuild it: taskkill /f /im closet-backend.exe). On Vercel: the one on Render, with its key. */
+ *  (to rebuild it: taskkill /f /im closet-backend.exe). On Vercel: the one on Render. */
 export async function backend(where: string, ask: object, signal: AbortSignal) {
-  const h = hosted(), key = h && { Authorization: `Bearer ${h.key}` };
-  const post = () => fetch((h?.at ?? BACKEND) + where, { method: "POST", headers: { "Content-Type": "application/json", ...key }, body: JSON.stringify(ask), signal, cache: "no-store", redirect: "error" });
+  const h = hosted();
+  const post = () => fetch((h ?? BACKEND) + where, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ask), signal, cache: "no-store", redirect: "error" });
   try {
     return await post();
   } catch (e) {
@@ -131,7 +131,7 @@ export async function awake() {
   const h = hosted();
   if (!h || Date.now() - (shared.awake ?? 0) < 5 * 60_000) return;
   for (const end = Date.now() + 45_000; Date.now() < end; await new Promise((r) => setTimeout(r, 1500))) {
-    const said = await fetch(`${h.at}/health`, { cache: "no-store", signal: AbortSignal.timeout(end - Date.now()) }).then((r) => r.text(), () => "");
+    const said = await fetch(`${h}/health`, { cache: "no-store", signal: AbortSignal.timeout(end - Date.now()) }).then((r) => r.text(), () => "");
     if (said !== "ok") continue; // a page that says it is starting
     shared.awake = Date.now();
     return;

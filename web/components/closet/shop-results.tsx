@@ -190,7 +190,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
   ));
   const unsaid = size ? stores.filter((s) => every.some((p) => p.store === s && noSizes(p)) && !all.some((p) => p.store === s)) : NONE;
   const offline = done && stores.length > 0 && answers.every((a) => a.outcome === "failed"), cut = offline && !navigator.onLine;
-  // on the copy on Vercel: is it the stores, or is something missing there? (with a wrong key every store but Zara fails)
+  // on the copy on Vercel: is it the stores, or is something wrong there?
   const none = done && stores.length > 0 && !answers.some((a) => ["found", "refused", "blocked"].includes(a.outcome));
   const [problem, setProblem] = React.useState<string>();
   React.useEffect(() => { if (none) void wake().then(setProblem); }, [none]);
@@ -275,10 +275,10 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
 
         {none && !onPc() && !cut && (
           <p role="status" className="pt-6 text-[14px] font-semibold">
-            {problem === "settings"
-              ? "Shopping isn’t set up on this website yet. On Vercel, AMBARA_BACKEND or AMBARA_KEY is missing or too short, or the site wasn’t deployed again after they were added."
-              : problem === "key"
-                ? "The server on Render doesn’t accept this website’s key. AMBARA_KEY must be the same on Render and on Vercel, 32 characters or more."
+            {problem === "here"
+              ? "Shopping works here only on the PC Ambara runs on, or on Vercel with “Automatically expose System Environment Variables” switched on (then deploy again)."
+              : problem === "old"
+                ? "The server on Render is still the old version. Deploy the latest commit there, then search again."
                 : "The server may still be waking up. Wait a minute, then search again from Wants."}
           </p>
         )}

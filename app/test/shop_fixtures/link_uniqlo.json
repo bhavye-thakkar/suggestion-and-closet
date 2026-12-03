@@ -1,0 +1,137 @@
+{
+ "status": "ok",
+ "result": {
+  "name": "HEATTECH Ultra Warm Crew Neck T-Shirt",
+  "productId": "E476857-000",
+  "priceGroup": "00",
+  "genderName": "women",
+  "images": {
+   "main": {
+    "31": {
+     "image": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/item/goods_31_476857_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    },
+    "01": {
+     "image": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/item/goods_01_476857_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    },
+    "03": {
+     "image": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/item/goods_03_476857_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    },
+    "09": {
+     "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/item/ingoods_09_476857_3x4.jpg",
+     "model": [
+      {
+       "modelGender": "Women"
+      }
+     ],
+     "showProductsInImageLink": false
+    }
+   },
+   "sub": [
+    {
+     "image": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/sub/goods_476857_sub14_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    },
+    {
+     "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub24_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    },
+    {
+     "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub25_3x4.jpg",
+     "model": [],
+     "showProductsInImageLink": false
+    }
+   ]
+  },
+  "representative": {
+   "color": {
+    "code": "COL01",
+    "displayCode": "01",
+    "name": "OFF WHITE",
+    "display": {
+     "showFlag": true,
+     "chipType": 0
+    },
+    "filterCode": "WHITE"
+   },
+   "size": {
+    "code": "SMA003",
+    "displayCode": "003",
+    "name": "S",
+    "display": {
+     "showFlag": true,
+     "chipType": 0
+    }
+   }
+  },
+  "prices": {
+   "base": {
+    "currency": {
+     "code": "INR",
+     "symbol": "₹"
+    },
+    "value": 2490
+   },
+   "promo": null,
+   "isDualPrice": false,
+   "taxPolicy": "INCLUSIVE"
+  },
+  "composition": "41% Acrylic, 37% Polyester, 18% Viscose, 4% Elastane ( 37% Uses Recycled Polyester Fiber )",
+  "colors": [
+   {
+    "code": "COL01",
+    "displayCode": "01",
+    "name": "OFF WHITE"
+   },
+   {
+    "code": "COL09",
+    "displayCode": "09",
+    "name": "BLACK"
+   }
+  ],
+  "sizes": [
+   {
+    "code": "SMA002",
+    "displayCode": "002",
+    "name": "XS"
+   },
+   {
+    "code": "SMA003",
+    "displayCode": "003",
+    "name": "S"
+   },
+   {
+    "code": "SMA004",
+    "displayCode": "004",
+    "name": "M"
+   },
+   {
+    "code": "SMA005",
+    "displayCode": "005",
+    "name": "L"
+   },
+   {
+    "code": "SMA006",
+    "displayCode": "006",
+    "name": "XL"
+   },
+   {
+    "code": "SMA007",
+    "displayCode": "007",
+    "name": "XXL"
+   },
+   {
+    "code": "SMA008",
+    "displayCode": "008",
+    "name": "3XL"
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+# Notes and plans, kept on this PC only
+/docs/
+/PLAN.md
+/NOTES.md
+/graphify-out/
+
+# Tools for working on the phone and trying things out
+/phone-recordings/
+/phone.cmd
+/phone-marks.cmd
+/chatgpt-test.mjs
+.claude/
+
+# Keys, sign-ins and what the stores said today
+.env*
+*.key
+/backend/data/
+/web/.data/
+
+# Built or left behind by tools
+*.log
+*.apk
+*.aab
+node_modules/
+__pycache__/

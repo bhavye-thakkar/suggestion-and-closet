@@ -1,0 +1,110 @@
+{
+ "id": 1712431824967,
+ "title": "Rare Rabbit Men's Paintt Green Cotton Floral Print Regular Fit Full Sleeve Collared Shirt",
+ "handle": "paintt-mens-shirt-green",
+ "description": "<p>This mens shirt from RARE RABBIT carries a contemporary and minimal charm. Its neat styling keeps the outfit looking fresh and composed. A reliable pick for someone who prefers a soft, modern aesthetic.</p><p>- Cotton<br>- Regular Fit<br>- Button Closure<br>- Floral Print</p><p><strong>SIZE</strong><br>Model height 188cm. The model (Chest-39, Waist-32, Hips-38) is wearing a size M</p>",
+ "vendor": "RARE RABBIT",
+ "type": "SHIRT",
+ "price": 184700,
+ "compare_at_price": 419900,
+ "available": true,
+ "options": [
+  {
+   "name": "Size",
+   "position": 1,
+   "values": [
+    "XS-36",
+    "S-38",
+    "M-40",
+    "L-42",
+    "XL-44",
+    "XXL-46",
+    "3XL-48"
+   ]
+  },
+  {
+   "name": "Color",
+   "position": 2,
+   "values": [
+    "GREEN"
+   ]
+  }
+ ],
+ "images": [
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0006_1_537a2d18-9554-47e4-8690-ff761212874b.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0005_1.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0007_1_d66ca95a-0a44-45ad-b4d2-a2107f1c0c97.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0019_4cc3e33c-e3fe-48d6-a96a-2656cb56482b.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0013_c8fff3c8-8118-4ffe-a7f6-79fdea0ee10d.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0016_e4a8aa42-3ac9-42c6-ab96-f2e67e7c265c.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0012_1_f1ffd26a-75ad-4cea-9e9f-2d1039fe29b7.jpg?v=1743588414",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0015_2dbc2c92-6662-4ce3-bbb6-80bd951318c5.jpg?v=1743588415",
+  "//cdn.shopify.com/s/files/1/0752/6435/products/IMG_0017_da01a470-a925-49cf-a54c-3e2e73b34d23.jpg?v=1743588415"
+ ],
+ "url": "/products/paintt-mens-shirt-green",
+ "variants": [
+  {
+   "title": "XS-36 / GREEN",
+   "option1": "XS-36",
+   "option2": "GREEN",
+   "option3": null,
+   "available": false,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "S-38 / GREEN",
+   "option1": "S-38",
+   "option2": "GREEN",
+   "option3": null,
+   "available": true,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "M-40 / GREEN",
+   "option1": "M-40",
+   "option2": "GREEN",
+   "option3": null,
+   "available": true,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "L-42 / GREEN",
+   "option1": "L-42",
+   "option2": "GREEN",
+   "option3": null,
+   "available": true,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "XL-44 / GREEN",
+   "option1": "XL-44",
+   "option2": "GREEN",
+   "option3": null,
+   "available": false,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "XXL-46 / GREEN",
+   "option1": "XXL-46",
+   "option2": "GREEN",
+   "option3": null,
+   "available": false,
+   "price": 184700,
+   "compare_at_price": 419900
+  },
+  {
+   "title": "3XL-48 / GREEN",
+   "option1": "3XL-48",
+   "option2": "GREEN",
+   "option3": null,
+   "available": false,
+   "price": 184700,
+   "compare_at_price": 419900
+  }
+ ]
+}

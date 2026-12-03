@@ -1,0 +1,146 @@
+{
+ "flat": {
+  "found": true,
+  "area": 3644,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "bd690e89",
+  "tap": "bd690e89",
+  "colour": "Navy",
+  "pattern": "Solid",
+  "truth": "Navy",
+  "object": "656f8543"
+ },
+ "wall": {
+  "found": true,
+  "area": 3644,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "bd690e89",
+  "tap": "bd690e89",
+  "colour": "Red",
+  "pattern": "Solid",
+  "truth": "Red",
+  "object": "656f8543"
+ },
+ "stripes": {
+  "found": true,
+  "area": 3644,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "bd690e89",
+  "tap": "bd690e89",
+  "colour": "Navy",
+  "pattern": "Striped",
+  "truth": "Navy",
+  "object": "656f8543"
+ },
+ "checks": {
+  "found": true,
+  "area": 3616,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "f84e9645",
+  "tap": "fdbfb249",
+  "colour": "Red",
+  "pattern": "Checked",
+  "truth": "Red",
+  "object": "f84e9645"
+ },
+ "worn": {
+  "found": true,
+  "area": 2396,
+  "box": [
+   24,
+   36,
+   72,
+   88
+  ],
+  "hash": "9a6b9b89",
+  "tap": "9a6b9b89",
+  "colour": "Navy",
+  "pattern": "Solid",
+  "truth": "Navy",
+  "model": "4a24b32d",
+  "modelTap": "61adb45f",
+  "object": "4a24b32d",
+  "figureTop": "4a24b32d",
+  "figureBottom": "61adb45f"
+ },
+ "print": {
+  "found": true,
+  "area": 3644,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "bd690e89",
+  "tap": "9081a8e2",
+  "colour": "Multicolour",
+  "pattern": "Printed",
+  "truth": "Multicolour",
+  "object": "656f8543"
+ },
+ "pinstripe": {
+  "found": true,
+  "area": 3644,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "bd690e89",
+  "tap": "bd690e89",
+  "colour": "Black",
+  "pattern": "Striped",
+  "truth": "Black",
+  "object": "656f8543"
+ },
+ "cut": {
+  "found": true,
+  "area": 3648,
+  "box": [
+   14,
+   36,
+   82,
+   116
+  ],
+  "hash": "23368805",
+  "tap": "23368805",
+  "colour": "Navy",
+  "pattern": "Solid",
+  "truth": "Navy",
+  "object": "23368805"
+ },
+ "set": {
+  "top": "4a24b32d",
+  "bottom": "61adb45f",
+  "tap": "4a24b32d",
+  "modelTap": "61adb45f"
+ },
+ "plaid": {
+  "top": "4a24b32d",
+  "bottom": "61adb45f",
+  "tap": "bffc2e52",
+  "modelTap": "61adb45f"
+ }
+}

@@ -1,0 +1,58 @@
+// The studio look of new tops (components/closet/studio.ts) against app/test/studio_cases.json, which the app's
+// test/studio_test.dart reads too: the same made-up photos and template give the same pixels on both.
+// `node --experimental-strip-types scripts/check-studio.mts --write` writes the cases anew after a change to the rules.
+import { readFileSync, writeFileSync } from "node:fs";
+import { maskHash, type Classes, type Mask, type Pix } from "../components/closet/cutout.ts";
+import { shortSleeves, studio, studioCut, STUDIO_H, STUDIO_W, type StudioView } from "../components/closet/studio.ts";
+
+const W = 225, H = 300, K = 2, file = new URL("../../app/test/studio_cases.json", import.meta.url);
+type Cases = { cuts: [string, string, string, string | null, boolean][]; looks: [string, string, string, string][] };
+
+/** A test photo (twice the mask's size), its piece, and what the clothes model would say. studio_test.dart draws the very same ones. */
+function photo(kind: string): { p: Pix; m: Mask; cls: Classes | null } {
+  const long = kind.startsWith("long"), worn = kind.endsWith("worn"), m = new Uint8Array(W * H), cls = new Uint8Array(W * H), rgba = new Uint8Array(W * K * H * K * 4);
+  const tee = (x: number, y: number) => y >= 60 && y < 250 && ((x >= 62 && x < 162) || (x >= 30 && x < 194 && y < (long ? 230 : 110)));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    m[y * W + x] = tee(x, y) ? 1 : 0;
+    if (tee(x, y)) cls[y * W + x] = 4;
+    else if ((x >= 92 && x < 132 && y >= 15 && y < 60) || ((x >= 34 && x < 58) || (x >= 166 && x < 190)) && y >= 110 && y < 240) cls[y * W + x] = 2;
+  }
+  for (let y = 0; y < H * K; y++) for (let x = 0; x < W * K; x++) {
+    let c = [205, 200, 190];
+    if (tee(x >> 1, y >> 1)) {
+      c = [40, 60, 110];
+      if (kind.includes("print") && x >= 190 && x < 250 && y >= 190 && y < 240 && (x + y) % 23 < 14) c = [220, 40, 30];
+      if (kind.includes("across") && y % 24 < 12) c = [235, 230, 225];
+      if (kind.includes("down") && x % 24 < 12) c = [235, 230, 225];
+      if (kind.includes("checks") && (Math.trunc(x / 14) + Math.trunc(y / 14)) % 2 === 0) c = [180, 40, 50];
+      const shade = (x * 7 + y * 3) % 9;
+      c = c.map((v) => v + shade);
+    }
+    const i = (y * W * K + x) * 4;
+    rgba.set([...c, 255], i);
+  }
+  return { p: { w: W * K, h: H * K, rgba }, m, cls: worn ? cls : null };
+}
+
+const t: Pix = { w: STUDIO_W, h: STUDIO_H, rgba: new Uint8Array(STUDIO_W * STUDIO_H * 4) };
+for (let y = 0; y < STUDIO_H; y++) for (let x = 0; x < STUDIO_W; x++) {
+  const grey = 90 + ((x * 3 + y * 5) >> 4) % 60;
+  t.rgba.set([grey, grey, grey, (x >= 100 && x < 545) || y < 330 ? (y === 0 ? 128 : 255) : 0], (y * STUDIO_W + x) * 4);
+}
+
+const cuts = [["T-shirt", "", "plain"], ["T-shirt", "", "long"], ["T-shirt", "Full sleeve tee", "plain"], ["T-shirt", "", "plain worn"], ["Polo", "", "long"], ["Shirt", "", "plain"], ["Shirt", "Half-sleeve shirt", "long"], ["Shirt", "", "long worn"],
+  ["Henley", "", "plain"], ["Henley", "", "long"], ["Hoodie", "", "plain"], ["Sweater", "", "long"], ["Sweatshirt", "", "plain"], ["Jacket", "", "long"], ["Kurta", "", "long"], ["T-shirt", "Sleeveless vest", "plain"], ["", "", "plain"]];
+const looks = [["print", "tee", "front"], ["print", "tee", "back"], ["print", "tee", "side"], ["print", "shirt-short", "front"], ["across", "tee", "front"], ["down", "polo", "front"], ["checks", "shirt-short", "front"], ["checks", "tee", "side"], ["long print worn", "hoodie", "front"], ["long across", "sweatshirt", "back"]];
+const got: Cases = {
+  cuts: cuts.map(([type, name, kind]) => { const { m, cls } = photo(kind!); return [type!, name!, kind!, studioCut(type, name!, m, W, H, cls), shortSleeves(m, W, H, cls)]; }),
+  looks: looks.map(([kind, cut, view]) => {
+    const { p, m, cls } = photo(kind!), s = studio(t, cut!, view as StudioView, p, m, W, H, { cls, exposure: kind === "down" ? 120 : 100 });
+    return [kind!, cut!, view!, s ? maskHash(new Uint8Array(s.rgba.buffer)) : "none"];
+  }),
+};
+if (process.argv.includes("--write")) writeFileSync(file, `{\n  "cuts": [\n${got.cuts.map((c) => `    ${JSON.stringify(c)}`).join(",\n")}\n  ],\n  "looks": [\n${got.looks.map((c) => `    ${JSON.stringify(c)}`).join(",\n")}\n  ]\n}\n`);
+const want = JSON.parse(readFileSync(file, "utf8")) as Cases;
+let bad = 0;
+for (const part of ["cuts", "looks"] as const) got[part].forEach((g, i) => { if (JSON.stringify(g) !== JSON.stringify(want[part][i])) { bad++; console.log("FAIL", part, JSON.stringify(g), "not", JSON.stringify(want[part][i])); } });
+if (bad || want.cuts.length !== got.cuts.length || want.looks.length !== got.looks.length) process.exit(1);
+console.log(`studio: ${got.cuts.length} choices and ${got.looks.length} looks as the app's`);

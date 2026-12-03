@@ -1,0 +1,482 @@
+{
+ "pagination": {
+  "currentPage": 1,
+  "nextPageNum": 2,
+  "totalPages": 4
+ },
+ "searchHits": {
+  "productList": [
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1281807001",
+    "modelImage": "https://image.hm.com/assets/hm/79/00/7900dedf0e6fb2765f6f04d3ce0068f90011f473.jpg",
+    "percentageDiscount": "-50%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.699.00",
+      "maxPrice": 699.0,
+      "minPrice": 699.0,
+      "price": 699.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.1,399.00",
+      "maxPrice": 1399.0,
+      "minPrice": 1399.0,
+      "price": 1399.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/79/00/7900dedf0e6fb2765f6f04d3ce0068f90011f473.jpg",
+    "productName": "Loose-fit resort shirt",
+    "url": "/en_in/productpage.1281807001.html",
+    "colorName": "White",
+    "sizes": [
+     {
+      "id": "008",
+      "label": "XXS",
+      "stock": 2
+     },
+     {
+      "id": "009",
+      "label": "XS",
+      "stock": 0
+     },
+     {
+      "id": "010",
+      "label": "S",
+      "stock": 0
+     },
+     {
+      "id": "011",
+      "label": "M",
+      "stock": 0
+     },
+     {
+      "id": "012",
+      "label": "L",
+      "stock": 0
+     },
+     {
+      "id": "013",
+      "label": "XL",
+      "stock": 0
+     }
+    ],
+    "mainCatCode": "ladies_shirtsblouses_shirts"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1276827001",
+    "modelImage": "https://image.hm.com/assets/hm/9f/52/9f52df5357f0679d069a6c993a7d11a2820fd406.jpg",
+    "percentageDiscount": "-48%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,199.00",
+      "maxPrice": 1199.0,
+      "minPrice": 1199.0,
+      "price": 1199.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.2,299.00",
+      "maxPrice": 2299.0,
+      "minPrice": 2299.0,
+      "price": 2299.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/9f/52/9f52df5357f0679d069a6c993a7d11a2820fd406.jpg",
+    "productName": "Loose Fit Short-sleeved linen-blend shirt",
+    "url": "/en_in/productpage.1276827001.html",
+    "colorName": "Cream",
+    "sizes": [
+     {
+      "id": "010",
+      "label": "XS",
+      "stock": 0
+     },
+     {
+      "id": "011",
+      "label": "S",
+      "stock": 0
+     },
+     {
+      "id": "012",
+      "label": "M",
+      "stock": 0
+     },
+     {
+      "id": "013",
+      "label": "L",
+      "stock": 0
+     },
+     {
+      "id": "014",
+      "label": "XL",
+      "stock": 2
+     },
+     {
+      "id": "015",
+      "label": "XXL",
+      "stock": 0
+     }
+    ],
+    "mainCatCode": "men_shirts_casual"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1277588002",
+    "modelImage": "https://image.hm.com/assets/hm/fa/41/fa41e2993ddc6bd19706ef3a39679ebe539307d6.jpg",
+    "percentageDiscount": "-48%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,299.00",
+      "maxPrice": 1299.0,
+      "minPrice": 1299.0,
+      "price": 1299.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.2,499.00",
+      "maxPrice": 2499.0,
+      "minPrice": 2499.0,
+      "price": 2499.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/fa/41/fa41e2993ddc6bd19706ef3a39679ebe539307d6.jpg",
+    "productName": "Regular Fit Linen-blend resort shirt",
+    "url": "/en_in/productpage.1277588002.html",
+    "colorName": "White/Beige patterned",
+    "sizes": [
+     {
+      "id": "010",
+      "label": "XS",
+      "stock": 0
+     },
+     {
+      "id": "011",
+      "label": "S",
+      "stock": 0
+     },
+     {
+      "id": "012",
+      "label": "M",
+      "stock": 0
+     },
+     {
+      "id": "013",
+      "label": "L",
+      "stock": 0
+     },
+     {
+      "id": "014",
+      "label": "XL",
+      "stock": 0
+     },
+     {
+      "id": "015",
+      "label": "XXL",
+      "stock": 2
+     }
+    ],
+    "mainCatCode": "men_shirts_casual"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1256946005",
+    "modelImage": "https://image.hm.com/assets/hm/fb/29/fb29482a56d508746b14a6c86943765ccd1fd721.jpg",
+    "percentageDiscount": "-30%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,399.00",
+      "maxPrice": 1399.0,
+      "minPrice": 1399.0,
+      "price": 1399.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.1,999.00",
+      "maxPrice": 1999.0,
+      "minPrice": 1999.0,
+      "price": 1999.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/40/f2/40f223ddd3ef101156b9d5a70d512eff328fe271.jpg",
+    "productName": "Regular Fit Short-sleeved linen-blend shirt",
+    "url": "/en_in/productpage.1256946005.html",
+    "colorName": "Beige/White striped",
+    "sizes": [
+     {
+      "id": "010",
+      "label": "XS",
+      "stock": 0
+     },
+     {
+      "id": "011",
+      "label": "S",
+      "stock": 0
+     },
+     {
+      "id": "012",
+      "label": "M",
+      "stock": 0
+     },
+     {
+      "id": "013",
+      "label": "L",
+      "stock": 0
+     },
+     {
+      "id": "014",
+      "label": "XL",
+      "stock": 0
+     },
+     {
+      "id": "015",
+      "label": "XXL",
+      "stock": 2
+     }
+    ],
+    "mainCatCode": "men_shirts_casual"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1275884001",
+    "modelImage": "https://image.hm.com/assets/hm/aa/09/aa091c48ba53f5ca81f0d76d441222d0de763d0b.jpg",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,499.00",
+      "maxPrice": 1499.0,
+      "minPrice": 1499.0,
+      "price": 1499.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/a6/4b/a64b660eac62dd7d1535cd81e04a6262d7e59c57.jpg",
+    "productName": "Linen-blend shirt",
+    "url": "/en_in/productpage.1275884001.html",
+    "colorName": "Light beige",
+    "sizes": [
+     {
+      "id": "009",
+      "label": "1½-2Y",
+      "stock": 2
+     },
+     {
+      "id": "010",
+      "label": "2-3Y",
+      "stock": 2
+     },
+     {
+      "id": "011",
+      "label": "3-4Y",
+      "stock": 2
+     },
+     {
+      "id": "012",
+      "label": "4-5Y",
+      "stock": 2
+     },
+     {
+      "id": "013",
+      "label": "5-6Y",
+      "stock": 2
+     },
+     {
+      "id": "014",
+      "label": "6-7Y",
+      "stock": 2
+     },
+     {
+      "id": "015",
+      "label": "7-8Y",
+      "stock": 2
+     },
+     {
+      "id": "016",
+      "label": "8-9Y",
+      "stock": 2
+     },
+     {
+      "id": "017",
+      "label": "9-10Y",
+      "stock": 2
+     }
+    ],
+    "mainCatCode": "kids_boys_clothing_tshirtsshirts_shirts_linen"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1307418013",
+    "modelImage": "https://image.hm.com/assets/hm/57/c8/57c8f45abbf5b1dd83a6fbe05e644b3cbe125c05.jpg",
+    "percentageDiscount": "-25%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,499.00",
+      "maxPrice": 1499.0,
+      "minPrice": 1499.0,
+      "price": 1499.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.1,999.00",
+      "maxPrice": 1999.0,
+      "minPrice": 1999.0,
+      "price": 1999.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/c5/73/c573fee59a7ebc683f4578869170fb37d41f8c16.jpg",
+    "productName": "Relaxed Fit Linen-blend resort shirt",
+    "url": "/en_in/productpage.1307418013.html",
+    "colorName": "Light purple",
+    "sizes": [
+     {
+      "id": "010",
+      "label": "XS",
+      "stock": 0
+     },
+     {
+      "id": "011",
+      "label": "S",
+      "stock": 0
+     },
+     {
+      "id": "012",
+      "label": "M",
+      "stock": 0
+     },
+     {
+      "id": "013",
+      "label": "L",
+      "stock": 2
+     },
+     {
+      "id": "014",
+      "label": "XL",
+      "stock": 2
+     },
+     {
+      "id": "015",
+      "label": "XXL",
+      "stock": 2
+     }
+    ],
+    "mainCatCode": "men_shirts_casual"
+   },
+   {
+    "availability": {
+     "comingSoon": false,
+     "stockState": "Available"
+    },
+    "brandName": "H&M",
+    "id": "1322204001",
+    "modelImage": "https://image.hm.com/assets/hm/2f/18/2f18e25034f98c85d2af08a70d6b8ed21e04adcf.jpg",
+    "percentageDiscount": "-30%",
+    "prices": [
+     {
+      "formattedPrice": "Rs.1,609.00",
+      "maxPrice": 1609.0,
+      "minPrice": 1609.0,
+      "price": 1609.0,
+      "priceType": "redPrice"
+     },
+     {
+      "formattedPrice": "Rs.2,299.00",
+      "maxPrice": 2299.0,
+      "minPrice": 2299.0,
+      "price": 2299.0,
+      "priceType": "whitePrice"
+     }
+    ],
+    "productImage": "https://image.hm.com/assets/hm/2f/18/2f18e25034f98c85d2af08a70d6b8ed21e04adcf.jpg",
+    "productName": "2-piece henley shirt and shorts set",
+    "url": "/en_in/productpage.1322204001.html",
+    "colorName": "Blue/White striped",
+    "sizes": [
+     {
+      "id": "002",
+      "label": "0-1M",
+      "stock": 2
+     },
+     {
+      "id": "003",
+      "label": "1-2M",
+      "stock": 2
+     },
+     {
+      "id": "004",
+      "label": "2-4M",
+      "stock": 0
+     },
+     {
+      "id": "005",
+      "label": "4-6M",
+      "stock": 0
+     },
+     {
+      "id": "006",
+      "label": "6-9M",
+      "stock": 0
+     },
+     {
+      "id": "007",
+      "label": "9-12M",
+      "stock": 0
+     },
+     {
+      "id": "008",
+      "label": "12-18M",
+      "stock": 0
+     },
+     {
+      "id": "009",
+      "label": "1½-2Y",
+      "stock": 0
+     },
+     {
+      "id": "010",
+      "label": "2-3Y",
+      "stock": 0
+     }
+    ],
+    "mainCatCode": "kids_baby_boy_clothing_tshirtsshirts_shirts"
+   }
+  ]
+ },
+ "searchMeta": {
+  "blocked": false,
+  "didYouMean": [],
+  "query": "linen shirt",
+  "relatedSearches": [
+   "shirt"
+  ]
+ }
+}

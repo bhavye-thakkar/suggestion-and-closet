@@ -1,0 +1,77 @@
+{
+ "id": 7483962523801,
+ "title": "Traq Silver Cotton Trunks Black Knight",
+ "handle": "mens-traq-silver-cotton-trunks-black-knight",
+ "description": "<p>Enhanced with FRESHON™ silver technology, our Traq trunks are built to keep you fresh and comfortable all-day long. \n</p><h2>Say hello to our Black Knight Traq trunks - your new comfort buddy. </h2>",
+ "vendor": "R37",
+ "type": "Trunk",
+ "price": 21900,
+ "compare_at_price": 35900,
+ "available": true,
+ "options": [
+  {
+   "name": "Size",
+   "position": 1,
+   "values": [
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ]
+  }
+ ],
+ "images": [
+  "//cdn.shopify.com/s/files/1/0272/5065/5367/files/mens-traq-silver-cotton-trunk-black-knight-lookshot.webp?v=1775199095",
+  "//cdn.shopify.com/s/files/1/0272/5065/5367/files/1_8.webp?v=1778661386",
+  "//cdn.shopify.com/s/files/1/0272/5065/5367/files/2_8.webp?v=1778661386"
+ ],
+ "url": "/products/mens-traq-silver-cotton-trunks-black-knight",
+ "variants": [
+  {
+   "title": "S",
+   "option1": "S",
+   "option2": null,
+   "option3": null,
+   "available": true,
+   "price": 21900,
+   "compare_at_price": 35900
+  },
+  {
+   "title": "M",
+   "option1": "M",
+   "option2": null,
+   "option3": null,
+   "available": true,
+   "price": 21900,
+   "compare_at_price": 35900
+  },
+  {
+   "title": "L",
+   "option1": "L",
+   "option2": null,
+   "option3": null,
+   "available": true,
+   "price": 21900,
+   "compare_at_price": 35900
+  },
+  {
+   "title": "XL",
+   "option1": "XL",
+   "option2": null,
+   "option3": null,
+   "available": true,
+   "price": 21900,
+   "compare_at_price": 35900
+  },
+  {
+   "title": "XXL",
+   "option1": "XXL",
+   "option2": null,
+   "option3": null,
+   "available": true,
+   "price": 22900,
+   "compare_at_price": 35900
+  }
+ ]
+}

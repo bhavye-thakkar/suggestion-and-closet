@@ -1,0 +1,33 @@
+{
+  "cuts": [
+    ["T-shirt","","plain","tee",true],
+    ["T-shirt","","long","sweatshirt",false],
+    ["T-shirt","Full sleeve tee","plain","sweatshirt",true],
+    ["T-shirt","","plain worn","tee",true],
+    ["Polo","","long","polo",false],
+    ["Shirt","","plain","shirt-short",true],
+    ["Shirt","Half-sleeve shirt","long","shirt-short",false],
+    ["Shirt","","long worn","shirt",false],
+    ["Henley","","plain","henley-short",true],
+    ["Henley","","long","henley",false],
+    ["Hoodie","","plain","hoodie",true],
+    ["Sweater","","long","sweatshirt",false],
+    ["Sweatshirt","","plain","sweatshirt",true],
+    ["Jacket","","long",null,false],
+    ["Kurta","","long",null,false],
+    ["T-shirt","Sleeveless vest","plain",null,true],
+    ["","","plain",null,true]
+  ],
+  "looks": [
+    ["print","tee","front","659e1176"],
+    ["print","tee","back","2d88b4e9"],
+    ["print","tee","side","2d88b4e9"],
+    ["print","shirt-short","front","d2bf5240"],
+    ["across","tee","front","2d41513c"],
+    ["down","polo","front","bd7b7a7f"],
+    ["checks","shirt-short","front","f9eca771"],
+    ["checks","tee","side","5177f69c"],
+    ["long print worn","hoodie","front","d0d53777"],
+    ["long across","sweatshirt","back","d454fa43"]
+  ]
+}

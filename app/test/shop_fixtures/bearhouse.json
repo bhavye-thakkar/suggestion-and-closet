@@ -1,0 +1,283 @@
+{
+ "data": {
+  "search": {
+   "edges": [
+    {
+     "node": {
+      "id": "gid://shopify/Product/9003840143611",
+      "title": "PLOSH",
+      "handle": "plosh",
+      "vendor": "Yellow Cotton Linen Slim Fit Solid Casual Shirt",
+      "productType": "Shirts",
+      "onlineStoreUrl": "https://thebearhouse.com/products/plosh",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1497.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "2495.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD.jpg?v=1757402127"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         },
+         {
+          "name": "3XL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "S",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "M",
+         "availableForSale": true,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "L",
+         "availableForSale": true,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "XL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "XXL",
+         "availableForSale": true,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "3XL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/9136289513723",
+      "title": "STENIL",
+      "handle": "stenil",
+      "vendor": "White Slim Fit Woven Pinstripe Casual Shirt",
+      "productType": "Shirts",
+      "onlineStoreUrl": "https://thebearhouse.com/products/stenil",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1439.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "1799.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/TBH-STENIL-WH_1.jpg?v=1760604770"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "S",
+         "availableForSale": false,
+         "price": {
+          "amount": "1439.0"
+         }
+        },
+        {
+         "title": "M",
+         "availableForSale": true,
+         "price": {
+          "amount": "1439.0"
+         }
+        },
+        {
+         "title": "L",
+         "availableForSale": false,
+         "price": {
+          "amount": "1439.0"
+         }
+        },
+        {
+         "title": "XL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1439.0"
+         }
+        },
+        {
+         "title": "XXL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1439.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/9003839357179",
+      "title": "PETON",
+      "handle": "peton",
+      "vendor": "Maroon Cotton Linen Slim Fit Solid Casual Shirt",
+      "productType": "Shirts",
+      "onlineStoreUrl": "https://thebearhouse.com/products/peton",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1497.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "2495.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/PETON2.jpg?v=1757402601"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         },
+         {
+          "name": "3XL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "S",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "M",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "L",
+         "availableForSale": true,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "XL",
+         "availableForSale": true,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "XXL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        },
+        {
+         "title": "3XL",
+         "availableForSale": false,
+         "price": {
+          "amount": "1497.0"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

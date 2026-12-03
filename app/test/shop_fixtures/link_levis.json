@@ -1,0 +1,121 @@
+{
+ "id": 8787160564002,
+ "title": "Men's 511 Blue Slim Fit Mid Rise Jeans",
+ "handle": "mens-511-blue-slim-fit-jeans-a70870126",
+ "description": "<p>A modern slim with room to move, the 511 Slim Fit Stretch Jeans are a classic, you can wear with anything. Complete your casual wardrobe with a splash of style with these 511 slim fit jeans from Levi's. Cut in a cotton fabric with the right amount of stretch, these blue jeans in solid pattern can be paired with most things to create a super cool outfit. \"</p>\n<p>1. These jeans sit low waist wit",
+ "vendor": "Levi Strauss (India)",
+ "type": "Jeans",
+ "price": 150300,
+ "compare_at_price": 357900,
+ "available": true,
+ "options": [
+  {
+   "name": "Color",
+   "position": 1,
+   "values": [
+    "Blue"
+   ]
+  },
+  {
+   "name": "Size",
+   "position": 2,
+   "values": [
+    "28",
+    "30",
+    "32",
+    "34",
+    "36",
+    "38",
+    "40",
+    "42"
+   ]
+  },
+  {
+   "name": "Length",
+   "position": 3,
+   "values": [
+    "32"
+   ]
+  }
+ ],
+ "images": [
+  "//cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_01_StyleShot.jpg?v=1767769731",
+  "//cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_02_Back_c834424f-b9b5-47f5-b5a3-626be56b2dbf.jpg?v=1767769731",
+  "//cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_03_Side_32f67a8c-a955-42f5-8166-9f0228def06e.jpg?v=1767769731"
+ ],
+ "url": "/products/mens-511-blue-slim-fit-jeans-a70870126",
+ "variants": [
+  {
+   "title": "Blue / 28 / 32",
+   "option1": "Blue",
+   "option2": "28",
+   "option3": "32",
+   "available": true,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 30 / 32",
+   "option1": "Blue",
+   "option2": "30",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 32 / 32",
+   "option1": "Blue",
+   "option2": "32",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 34 / 32",
+   "option1": "Blue",
+   "option2": "34",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 36 / 32",
+   "option1": "Blue",
+   "option2": "36",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 38 / 32",
+   "option1": "Blue",
+   "option2": "38",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 40 / 32",
+   "option1": "Blue",
+   "option2": "40",
+   "option3": "32",
+   "available": true,
+   "price": 150300,
+   "compare_at_price": 357900
+  },
+  {
+   "title": "Blue / 42 / 32",
+   "option1": "Blue",
+   "option2": "42",
+   "option3": "32",
+   "available": false,
+   "price": 150300,
+   "compare_at_price": 357900
+  }
+ ]
+}

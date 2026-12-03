@@ -1,0 +1,188 @@
+{
+ "data": {
+  "search": {
+   "edges": [
+    {
+     "node": {
+      "id": "gid://shopify/Product/8436967014689",
+      "title": "Timex E Class Men's Blue Dial Round Case Automatic Function Watch -TWEG16711",
+      "handle": "tweg16711",
+      "vendor": "Timex",
+      "productType": "Watch",
+      "onlineStoreUrl": "https://shop.timexindia.com/products/tweg16711",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "11997.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "19995.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0787/5375/9521/files/TWEG16711_0.jpg?v=1782310888"
+      },
+      "options": [
+       {
+        "name": "Title",
+        "optionValues": [
+         {
+          "name": "Default Title"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Default Title",
+         "availableForSale": true,
+         "price": {
+          "amount": "11997.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/9673284452641",
+      "title": "Timex Men Green Round Dial Analog Watch - TWEG18434",
+      "handle": "timex-men-green-round-dial-analog-watch-tweg18434",
+      "vendor": "Timex",
+      "productType": "Watch",
+      "onlineStoreUrl": "https://shop.timexindia.com/products/timex-men-green-round-dial-analog-watch-tweg18434",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "3995.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "0.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0787/5375/9521/files/TWEG18434.jpg?v=1726554392"
+      },
+      "options": [
+       {
+        "name": "Title",
+        "optionValues": [
+         {
+          "name": "Default Title"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Default Title",
+         "availableForSale": true,
+         "price": {
+          "amount": "3995.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/10156314493217",
+      "title": "TIMEX Waterbury Traditional Green Round Dial Analog Men's Watch - TW2Y19100IK",
+      "handle": "timex-waterbury-traditional-green-round-dial-analog-mens-watch-tw2y19100ik",
+      "vendor": "Timex",
+      "productType": "Watch",
+      "onlineStoreUrl": "https://shop.timexindia.com/products/timex-waterbury-traditional-green-round-dial-analog-mens-watch-tw2y19100ik",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "17995.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "0.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0787/5375/9521/files/TW2Y19100IK.jpg?v=1761723835"
+      },
+      "options": [
+       {
+        "name": "Title",
+        "optionValues": [
+         {
+          "name": "Default Title"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Default Title",
+         "availableForSale": true,
+         "price": {
+          "amount": "17995.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/10508956795169",
+      "title": "Timex Marlin Tonneau 36mm Black Dial Mechanical Automatic Men Watch - TW2Y84500IK",
+      "handle": "timex-marlin-tonneau-36mm-black-dial-mechanical-automatic-men-watch-tw2y84500ik",
+      "vendor": "Timex",
+      "productType": "Watch",
+      "onlineStoreUrl": "https://shop.timexindia.com/products/timex-marlin-tonneau-36mm-black-dial-mechanical-automatic-men-watch-tw2y84500ik",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "21995.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "0.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0787/5375/9521/files/1786964583172-2969b5c4804e4977-6D8C6044045456452D37078F11605761.jpg?v=1787041854"
+      },
+      "options": [
+       {
+        "name": "Title",
+        "optionValues": [
+         {
+          "name": "Default Title"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Default Title",
+         "availableForSale": true,
+         "price": {
+          "amount": "21995.0"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "categories": [
+  {
+   "id": 1881757,
+   "key": "I2024-MUJER",
+   "name": "WOMAN",
+   "sectionName": "WOMAN",
+   "layout": "marketing-content-view",
+   "irrelevant": false,
+   "subcategories": [
+    {
+     "id": 2643249,
+     "key": "I2024-MUJER-DESTACADA_COLECCION",
+     "name": "COLLECTION",
+     "sectionName": "WOMAN",
+     "layout": "products-category-view",
+     "irrelevant": false,
+     "subcategories": [
+      {
+       "id": 2420368,
+       "key": "I2024-MUJER-CAMISAS",
+       "name": "SHIRTS",
+       "sectionName": "WOMAN",
+       "redirectCategoryId": 2420369,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": [
+        {
+         "id": 2420369,
+         "key": "I2024-MUJER-CAMISAS-VER_TODO",
+         "name": "VIEW ALL",
+         "sectionName": "WOMAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2420331,
+         "key": "I2024-MUJER-CAMISAS-WHITE_SHIRTS",
+         "name": "WHITE",
+         "sectionName": "WOMAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2420337,
+         "key": "I2024-MUJER-CAMISAS-CAMISAS",
+         "name": "SHIRTS",
+         "sectionName": "WOMAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2420336,
+         "key": "I2024-MUJER-CAMISAS-BLUSAS",
+         "name": "BLOUSES",
+         "sectionName": "WOMAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        }
+       ]
+      },
+      {
+       "id": 2420416,
+       "key": "I2024-MUJER-CAMISETAS",
+       "name": "T-SHIRTS",
+       "sectionName": "WOMAN",
+       "redirectCategoryId": 2420417,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": []
+      }
+     ]
+    },
+    {
+     "id": 757004,
+     "key": "MU:GIFTCARD",
+     "name": "GIFT CARD",
+     "sectionName": "WOMAN",
+     "redirectCategoryId": 2543429,
+     "layout": "marketing-content-view",
+     "irrelevant": false,
+     "subcategories": [
+      {
+       "id": 2543429,
+       "key": "GIFTCARD-LANDING",
+       "name": "GIFT CARD",
+       "sectionName": "WOMAN",
+       "layout": "marketing-content-view",
+       "irrelevant": false,
+       "subcategories": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1885841,
+   "key": "I2024-HOMBRE",
+   "name": "MAN",
+   "sectionName": "MAN",
+   "layout": "products-category-view",
+   "irrelevant": false,
+   "subcategories": [
+    {
+     "id": 2643752,
+     "key": "I2024-HOMBRE-NOVEDADES",
+     "name": "NEW IN",
+     "sectionName": "MAN",
+     "layout": "products-category-view",
+     "irrelevant": true,
+     "subcategories": [
+      {
+       "id": 2544454,
+       "key": "I2024-HOMBRE-ULTIMA_SEMANA",
+       "name": "THE NEW",
+       "sectionName": "MAN",
+       "redirectCategoryId": 2732942,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": []
+      }
+     ]
+    },
+    {
+     "id": 2643753,
+     "key": "I2024-HOMBRE-COLECCION",
+     "name": "COLLECTION",
+     "sectionName": "MAN",
+     "layout": "products-category-view",
+     "irrelevant": false,
+     "subcategories": [
+      {
+       "id": 2432130,
+       "key": "I2024-HOMBRE-JEANS",
+       "name": "JEANS",
+       "sectionName": "MAN",
+       "redirectCategoryId": 2432131,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": [
+        {
+         "id": 2432131,
+         "key": "I2024-HOMBRE-JEANS-VER_TODO",
+         "name": "VIEW ALL",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2655768,
+         "key": "I2024-HOMBRE-JEANS-NEW_IN",
+         "name": "NEW IN",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": true,
+         "subcategories": []
+        },
+        {
+         "id": 2432125,
+         "key": "I2024-HOMBRE-JEANS-STRAIGHT",
+         "name": "STRAIGHT",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2432133,
+         "key": "I2024-HOMBRE-JEANS-SLIM_FIT",
+         "name": "SLIM",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        }
+       ]
+      },
+      {
+       "id": 2432040,
+       "key": "I2024-HOMBRE-CAMISETAS",
+       "name": "T-SHIRTS",
+       "sectionName": "MAN",
+       "redirectCategoryId": 2432042,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": []
+      },
+      {
+       "id": 2431993,
+       "key": "I2024-HOMBRE-CAMISAS",
+       "name": "SHIRTS",
+       "sectionName": "MAN",
+       "redirectCategoryId": 2431994,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": [
+        {
+         "id": 2431994,
+         "key": "I2024-HOMBRE-CAMISAS-VER_TODO",
+         "name": "VIEW ALL",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431964,
+         "key": "I2024-HOMBRE-CAMISAS-NEW_IN",
+         "name": "NEW IN",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431997,
+         "key": "I2024-HOMBRE-CAMISAS-FORMAL",
+         "name": "DRESS SHIRTS",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431965,
+         "key": "I2024-HOMBRE-CAMISAS-BASICAS",
+         "name": "BASICS",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431969,
+         "key": "I2024-HOMBRE-CAMISAS-CUADROS",
+         "name": "CHECKED",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431989,
+         "key": "I2024-HOMBRE-CAMISAS-SOBRECAMISA",
+         "name": "OVERSHIRT",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431970,
+         "key": "I2024-HOMBRE-CAMISAS-DENIM",
+         "name": "DENIM",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431973,
+         "key": "I2024-HOMBRE-CAMISAS-LINO",
+         "name": "LINEN",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431971,
+         "key": "I2024-HOMBRE-CAMISAS-ESTAMPADAS",
+         "name": "PRINTED",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2431977,
+         "key": "I2024-HOMBRE-CAMISAS-SHORT_SLEEVE",
+         "name": "SHORT SLEEVE",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        },
+        {
+         "id": 2635730,
+         "key": "I2024-HOMBRE-CAMISAS-FIESTA",
+         "name": "PARTY",
+         "sectionName": "MAN",
+         "layout": "products-category-view",
+         "irrelevant": false,
+         "subcategories": []
+        }
+       ]
+      },
+      {
+       "id": 2432056,
+       "key": "I2024-HOMBRE-POLOS",
+       "name": "POLO SHIRTS",
+       "sectionName": "MAN",
+       "redirectCategoryId": 2432049,
+       "layout": "products-category-view",
+       "irrelevant": false,
+       "subcategories": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2112261,
+   "key": "I2024-NINOS",
+   "name": "KIDS",
+   "sectionName": "KID",
+   "layout": "marketing-content-view",
+   "irrelevant": false,
+   "subcategories": []
+  }
+ ]
+}

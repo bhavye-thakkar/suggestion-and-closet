@@ -1,0 +1,90 @@
+[
+ {
+  "name": "the closet as it comes",
+  "notes": [
+   "Add 3 more pieces of your own and I’ll notice more about your wardrobe."
+  ]
+ },
+ {
+  "name": "laundry day",
+  "status": {
+   "bone-tee": "worn",
+   "polo-forest": "worn",
+   "jeans-light": "washing"
+  },
+  "notes": [
+   "Add 3 more pieces of your own and I’ll notice more about your wardrobe.",
+   "1 piece in the wash.",
+   "2 pieces on the chair: wear them again or wash them.",
+   "10 tops but 4 bottoms: one more pair makes 10 more looks."
+  ]
+ },
+ {
+  "name": "three of your own, a short closet",
+  "add": [
+   {
+    "slot": "tees-shirts",
+    "id": "mine-1",
+    "name": "Navy shirt",
+    "type": "Shirt",
+    "colour": "Navy"
+   },
+   {
+    "slot": "tees-shirts",
+    "id": "mine-2",
+    "name": "Blue shirt",
+    "type": "Shirt",
+    "colour": "Blue"
+   },
+   {
+    "slot": "tees-shirts",
+    "id": "own-3",
+    "name": "Light blue shirt",
+    "type": "Shirt",
+    "colour": "Light blue",
+    "tags": [
+     "Office"
+    ]
+   }
+  ],
+  "remove": [
+   "jeans-indigo",
+   "jeans-light",
+   "jeans-black",
+   "chinos-khaki"
+  ],
+  "notes": [
+   "13 tops but 1 bottom: one more pair makes 13 more looks."
+  ]
+ },
+ {
+  "name": "a liked look the closet lacks",
+  "taste": {
+   "liked": [
+    "wedding",
+    "minimal"
+   ],
+   "skipped": [],
+   "loved": []
+  },
+  "notes": [
+   "Add 3 more pieces of your own and I’ll notice more about your wardrobe.",
+   "You like Wedding guest, but nothing here has it yet."
+  ]
+ },
+ {
+  "name": "only suede and loafers, nothing warm",
+  "remove": [
+   "shoe-white-sneaker",
+   "shoe-runner",
+   "hoodie-heather",
+   "cardigan-olive",
+   "sweat-lilac"
+  ],
+  "notes": [
+   "Add 3 more pieces of your own and I’ll notice more about your wardrobe.",
+   "None of your shoes like rain.",
+   "Nothing warm for a cold day: a sweater or a hoodie would do."
+  ]
+ }
+]

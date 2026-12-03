@@ -1,0 +1,657 @@
+{
+ "status": "ok",
+ "result": {
+  "pagination": {
+   "total": 411,
+   "offset": 0,
+   "count": 7
+  },
+  "items": [
+   {
+    "colors": [
+     {
+      "code": "COL09",
+      "displayCode": "09",
+      "name": "BLACK",
+      "filterCode": "BLACK"
+     }
+    ],
+    "genderName": "Unisex",
+    "name": "Storage Bag",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 390
+     },
+     "promo": null,
+     "isDualPrice": false
+    },
+    "productId": "E479224-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "30",
+    "sizes": [
+     {
+      "code": "SMA004",
+      "displayCode": "004",
+      "name": "M"
+     },
+     {
+      "code": "SMA005",
+      "displayCode": "005",
+      "name": "L"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL30",
+      "displayCode": "30",
+      "name": "NATURAL",
+      "filterCode": "BEIGE"
+     }
+    },
+    "images": {
+     "main": {
+      "09": {
+       "image": "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/479224/item/goods_09_479224_3x4.jpg",
+       "model": []
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL38",
+      "displayCode": "38",
+      "name": "DARK BROWN",
+      "filterCode": "BROWN"
+     },
+     {
+      "code": "COL00",
+      "displayCode": "00",
+      "name": "WHITE",
+      "filterCode": "WHITE"
+     },
+     {
+      "code": "COL03",
+      "displayCode": "03",
+      "name": "GRAY",
+      "filterCode": "GRAY"
+     },
+     {
+      "code": "COL06",
+      "displayCode": "06",
+      "name": "GRAY",
+      "filterCode": "GRAY"
+     },
+     {
+      "code": "COL09",
+      "displayCode": "09",
+      "name": "BLACK",
+      "filterCode": "BLACK"
+     },
+     {
+      "code": "COL43",
+      "displayCode": "43",
+      "name": "YELLOW",
+      "filterCode": "YELLOW"
+     },
+     {
+      "code": "COL58",
+      "displayCode": "58",
+      "name": "DARK GREEN",
+      "filterCode": "GREEN"
+     },
+     {
+      "code": "COL66",
+      "displayCode": "66",
+      "name": "BLUE",
+      "filterCode": "BLUE"
+     },
+     {
+      "code": "COL69",
+      "displayCode": "69",
+      "name": "NAVY",
+      "filterCode": "BLUE"
+     }
+    ],
+    "genderName": "Unisex",
+    "name": "Dry Color Crew Neck Short Sleeve T-Shirt",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 490
+     },
+     "promo": null,
+     "isDualPrice": false
+    },
+    "productId": "E465187-000",
+    "priceGroup": "01",
+    "representativeColorDisplayCode": "38",
+    "sizes": [
+     {
+      "code": "SMA003",
+      "displayCode": "003",
+      "name": "S"
+     },
+     {
+      "code": "SMA004",
+      "displayCode": "004",
+      "name": "M"
+     },
+     {
+      "code": "SMA005",
+      "displayCode": "005",
+      "name": "L"
+     },
+     {
+      "code": "SMA006",
+      "displayCode": "006",
+      "name": "XL"
+     },
+     {
+      "code": "SMA007",
+      "displayCode": "007",
+      "name": "XXL"
+     },
+     {
+      "code": "SMA008",
+      "displayCode": "008",
+      "name": "3XL"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL38",
+      "displayCode": "38",
+      "name": "DARK BROWN",
+      "filterCode": "BROWN"
+     }
+    },
+    "images": {
+     "main": {
+      "38": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_38_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "43": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_43_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "58": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_58_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "66": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_66_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "69": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_69_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "00": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_00_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "03": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_03_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "06": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_06_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "09": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/465187/item/ingoods_09_465187_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL00",
+      "displayCode": "00",
+      "name": "WHITE",
+      "filterCode": "WHITE"
+     }
+    ],
+    "genderName": "Kids",
+    "name": "KIDS Minecraft UT (Graphic T-Shirt)",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 990
+     },
+     "promo": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 590
+     },
+     "isDualPrice": true,
+     "discountPercentage": null
+    },
+    "productId": "E483683-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "00",
+    "sizes": [
+     {
+      "code": "KVI140",
+      "displayCode": "140",
+      "name": "10-11Y(140)"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL00",
+      "displayCode": "00",
+      "name": "WHITE",
+      "filterCode": "WHITE"
+     }
+    },
+    "images": {
+     "main": {
+      "00": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/483683/item/ingoods_00_483683_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Boys"
+        },
+        {
+         "modelGender": "Girls"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL09",
+      "displayCode": "09",
+      "name": "BLACK",
+      "filterCode": "BLACK"
+     }
+    ],
+    "genderName": "Men",
+    "name": "Disney x Formula 1 UT(Graphic T-shirt)",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 1490
+     },
+     "promo": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 990
+     },
+     "isDualPrice": true,
+     "discountPercentage": null
+    },
+    "productId": "E489151-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "09",
+    "sizes": [
+     {
+      "code": "SMA003",
+      "displayCode": "003",
+      "name": "S"
+     },
+     {
+      "code": "SMA007",
+      "displayCode": "007",
+      "name": "XXL"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL09",
+      "displayCode": "09",
+      "name": "BLACK",
+      "filterCode": "BLACK"
+     }
+    },
+    "images": {
+     "main": {
+      "09": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/489151/item/ingoods_09_489151_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL01",
+      "displayCode": "01",
+      "name": "OFF WHITE",
+      "filterCode": "WHITE"
+     },
+     {
+      "code": "COL03",
+      "displayCode": "03",
+      "name": "GRAY",
+      "filterCode": "GRAY"
+     }
+    ],
+    "genderName": "Women",
+    "name": "Striped Polo Shirt",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 2490
+     },
+     "promo": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 990
+     },
+     "isDualPrice": true,
+     "discountPercentage": null
+    },
+    "productId": "E489060-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "01",
+    "sizes": [
+     {
+      "code": "SMA003",
+      "displayCode": "003",
+      "name": "S"
+     },
+     {
+      "code": "SMA005",
+      "displayCode": "005",
+      "name": "L"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL01",
+      "displayCode": "01",
+      "name": "OFF WHITE",
+      "filterCode": "WHITE"
+     }
+    },
+    "images": {
+     "main": {
+      "01": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/489060/item/ingoods_01_489060_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Women"
+        }
+       ]
+      },
+      "03": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/489060/item/ingoods_03_489060_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Women"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL11",
+      "displayCode": "11",
+      "name": "PINK",
+      "filterCode": "PINK"
+     }
+    ],
+    "genderName": "Unisex",
+    "name": "Oxford Boxy Long Sleeve Shirt",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 2490
+     },
+     "promo": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 990
+     },
+     "isDualPrice": true,
+     "discountPercentage": null
+    },
+    "productId": "E488520-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "11",
+    "sizes": [
+     {
+      "code": "SMA005",
+      "displayCode": "005",
+      "name": "L"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL11",
+      "displayCode": "11",
+      "name": "PINK",
+      "filterCode": "PINK"
+     }
+    },
+    "images": {
+     "main": {
+      "11": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/488520/item/ingoods_11_488520_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Women"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "colors": [
+     {
+      "code": "COL07",
+      "displayCode": "07",
+      "name": "GRAY",
+      "filterCode": "GRAY"
+     },
+     {
+      "code": "COL00",
+      "displayCode": "00",
+      "name": "WHITE",
+      "filterCode": "WHITE"
+     },
+     {
+      "code": "COL09",
+      "displayCode": "09",
+      "name": "BLACK",
+      "filterCode": "BLACK"
+     },
+     {
+      "code": "COL63",
+      "displayCode": "63",
+      "name": "BLUE",
+      "filterCode": "BLUE"
+     },
+     {
+      "code": "COL69",
+      "displayCode": "69",
+      "name": "NAVY",
+      "filterCode": "BLUE"
+     }
+    ],
+    "genderName": "Men",
+    "name": "AIRism Cotton Crew Neck T-Shirt",
+    "prices": {
+     "base": {
+      "currency": {
+       "code": "INR",
+       "symbol": "₹"
+      },
+      "value": 990
+     },
+     "promo": null,
+     "isDualPrice": false
+    },
+    "productId": "E482522-000",
+    "priceGroup": "00",
+    "representativeColorDisplayCode": "07",
+    "sizes": [
+     {
+      "code": "SMA003",
+      "displayCode": "003",
+      "name": "S"
+     },
+     {
+      "code": "SMA004",
+      "displayCode": "004",
+      "name": "M"
+     },
+     {
+      "code": "SMA005",
+      "displayCode": "005",
+      "name": "L"
+     },
+     {
+      "code": "SMA006",
+      "displayCode": "006",
+      "name": "XL"
+     },
+     {
+      "code": "SMA007",
+      "displayCode": "007",
+      "name": "XXL"
+     },
+     {
+      "code": "SMA008",
+      "displayCode": "008",
+      "name": "3XL"
+     }
+    ],
+    "representative": {
+     "color": {
+      "code": "COL07",
+      "displayCode": "07",
+      "name": "GRAY",
+      "filterCode": "GRAY"
+     }
+    },
+    "images": {
+     "main": {
+      "63": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/482522/item/ingoods_63_482522_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "69": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/482522/item/ingoods_69_482522_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "00": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/482522/item/ingoods_00_482522_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "07": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/482522/item/ingoods_07_482522_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      },
+      "09": {
+       "image": "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/482522/item/ingoods_09_482522_3x4.jpg",
+       "model": [
+        {
+         "modelGender": "Men"
+        }
+       ]
+      }
+     }
+    }
+   }
+  ]
+ }
+}

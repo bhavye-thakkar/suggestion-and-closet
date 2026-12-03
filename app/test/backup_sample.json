@@ -1,0 +1,16 @@
+{"app":"closet","version":1,"exported":"2026-11-24T08:00:00.000Z",
+ "closet":{
+  "tees-shirts":[
+   {"id":"polo-forest","name":"Piqué polo · Forest","details":["Piqué knit"],"image":"/garments/19fe43cb681195ae227e3164088d86a07a1b6e33cc54c6e35637374736a16894.webp","backImage":"/garments/e095182b1a7f04e600c5662aa871b4c055c294b152586817d84e312c22f744cf.webp"},
+   {"id":"own-1","name":"My kurta · White","description":"From a photo","status":"arriving","link":"https://thehouseofrare.com/products/paintt-mens-shirt-green","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="},
+   {"id":"own-2","name":"Drawn hoodie","status":"on the moon","link":"http://example.com/hoodie","kind":"hoodie","color":"#336699"},
+   {"id":"polo-forest","name":"Same id again","image":"/art/x-front.webp"},
+   {"id":"bad-1","name":"Remote picture","image":"https://example.com/x.png"},
+   {"id":"bad-2","name":"Broken out of CSS","image":"/art/x.webp\") url(evil"},
+   {"id":"","name":"No id","image":"/art/x-front.webp"}
+  ],
+  "shoes":[{"id":"shoe-runner","name":"Running shoes · Black & volt","image":"/art/shoe-runner-hang-front.webp"}],
+  "hats":[{"id":"hat","name":"Not a category","image":"/art/hat-front.webp"}]
+ },
+ "photos":["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","javascript:alert(1)"],
+ "day":{"fahrenheit":true,"looks":{"2026-11-24":{"tees-shirts":"own-1","shoes":"shoe-runner"},"someday":{"shoes":"x"}},"place":{"name":"Ahmedabad, Gujarat, India","lat":23.0258,"lon":72.5873}}}

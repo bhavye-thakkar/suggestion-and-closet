@@ -1,0 +1,1065 @@
+{
+ "about": "Product links: what they are, whether Ambara may ask for them, and what their pages read as. Shared by app/test/link_test.dart and the website's check (link.ts). UPDATE_CASES=1 flutter test test/link_test.dart rewrites the answers; read the diff. The pages are recorded answers of 1 Dec 2026, trimmed (shop_fixtures/README.md).",
+ "find": [
+  {
+   "text": "https://thehouseofrare.com/products/paintt-mens-shirt-green",
+   "link": "https://thehouseofrare.com/products/paintt-mens-shirt-green"
+  },
+  {
+   "text": "Check out this shirt: http://www.myntra.com/shirts/andamen/x/32364224/buy?utm_source=share.",
+   "link": "https://www.myntra.com/shirts/andamen/x/32364224/buy?utm_source=share"
+  },
+  {
+   "text": "Take a look at this Shlok Men Solid Casual Black Shirt on Flipkart\nhttps://dl.flipkart.com/s/ab12CD",
+   "link": "https://dl.flipkart.com/s/ab12CD"
+  },
+  {
+   "text": "(www.uniqlo.com/in/en/products/E476857-000/00)",
+   "link": "https://www.uniqlo.com/in/en/products/E476857-000/00"
+  },
+  {
+   "text": "HTTPS://WWW.MYNTRA.COM/32364224",
+   "link": "https://www.myntra.com/32364224"
+  },
+  {
+   "text": "javascript:alert(1)",
+   "link": null
+  },
+  {
+   "text": "file:///sdcard/a.jpg",
+   "link": null
+  },
+  {
+   "text": "https://me:secret@thehouseofrare.com/products/a",
+   "link": null
+  },
+  {
+   "text": "https://thehouseofrare.com:8443/products/a",
+   "link": null
+  },
+  {
+   "text": "https://localhost/products/a",
+   "link": null
+  },
+  {
+   "text": "a navy linen shirt",
+   "link": null
+  },
+  {
+   "text": "",
+   "link": null
+  },
+  {
+   "text": null,
+   "link": null
+  }
+ ],
+ "links": [
+  {
+   "url": "https://thehouseofrare.com/products/paintt-mens-shirt-green?variant=1&utm_source=x",
+   "to": {
+    "store": "shopify:thehouseofrare.com",
+    "name": "Rare Rabbit",
+    "link": "https://thehouseofrare.com/products/paintt-mens-shirt-green",
+    "key": "shopify:thehouseofrare.com:paintt-mens-shirt-green",
+    "ask": {
+     "method": "GET",
+     "url": "https://thehouseofrare.com/products/paintt-mens-shirt-green.js",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.thehouseofrare.com/collections/shirts/products/Paintt-Mens-Shirt-Green",
+   "to": {
+    "store": "shopify:thehouseofrare.com",
+    "name": "Rare Rabbit",
+    "link": "https://thehouseofrare.com/products/paintt-mens-shirt-green",
+    "key": "shopify:thehouseofrare.com:paintt-mens-shirt-green",
+    "ask": {
+     "method": "GET",
+     "url": "https://thehouseofrare.com/products/paintt-mens-shirt-green.js",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://thehouseofrare.com/collections/shirts",
+   "to": {
+    "store": "shopify:thehouseofrare.com",
+    "name": "Rare Rabbit",
+    "link": "https://thehouseofrare.com/collections/shirts",
+    "key": "https://thehouseofrare.com/collections/shirts",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.myntra.com/shirts/andamen/andamen-men-linen-shirt/32364224/buy?utm_medium=share",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://www.myntra.com/shirts/andamen/andamen-men-linen-shirt/32364224/buy",
+    "key": "myntra:32364224",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.myntra.com/shirts/andamen/andamen-men-linen-shirt/32364224/buy",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.myntra.com/32364224",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://www.myntra.com/32364224",
+    "key": "myntra:32364224",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.myntra.com/32364224",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.myntra.com/linen-shirt?rawQuery=linen%20shirt",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://www.myntra.com/linen-shirt",
+    "key": "https://www.myntra.com/linen-shirt",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.myntra.com/shirts/zara/zara-men-shirt/32364224/buy",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://www.myntra.com/shirts/zara/zara-men-shirt/32364224/buy",
+    "key": "myntra:32364224",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.myntra.com/gateway/v2/product/32364224",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://www.myntra.com/gateway/v2/product/32364224",
+    "key": "myntra:32364224",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://myntr.it/abc12",
+   "to": {
+    "store": "myntra",
+    "name": "Myntra",
+    "link": "https://myntr.it/abc12",
+    "key": "https://myntr.it/abc12",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.uniqlo.com/in/en/products/E476857-000/00?colorDisplayCode=09&sizeDisplayCode=004",
+   "to": {
+    "store": "uniqlo",
+    "name": "Uniqlo",
+    "link": "https://www.uniqlo.com/in/en/products/E476857-000/00?colorDisplayCode=09",
+    "key": "uniqlo:E476857-000",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.uniqlo.com/in/api/commerce/v5/en/products/E476857-000/price-groups/00/details?includeModelSize=false&httpFailure=true",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json",
+      "x-fr-clientid": "uq.in.web-spa"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.uniqlo.com/in/en/products/e476857-000",
+   "to": {
+    "store": "uniqlo",
+    "name": "Uniqlo",
+    "link": "https://www.uniqlo.com/in/en/products/E476857-000/00",
+    "key": "uniqlo:E476857-000",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.uniqlo.com/in/api/commerce/v5/en/products/E476857-000/price-groups/00/details?includeModelSize=false&httpFailure=true",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json",
+      "x-fr-clientid": "uq.in.web-spa"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.uniqlo.com/us/en/products/E476857-000/00",
+   "to": {
+    "store": "uniqlo",
+    "name": "Uniqlo",
+    "link": "https://www.uniqlo.com/us/en/products/E476857-000/00",
+    "key": "https://www.uniqlo.com/us/en/products/E476857-000/00",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX&lid=LST1&marketplace=FLIPKART",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+    "key": "flipkart:SHTHRJQH4CFYEAJX",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8",
+    "key": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://dl.flipkart.com/dl/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+    "key": "flipkart:SHTHRJQH4CFYEAJX",
+    "ask": {
+     "method": "GET",
+     "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://dl.flipkart.com/s/ab12CD",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://dl.flipkart.com/s/ab12CD",
+    "key": "https://dl.flipkart.com/s/ab12CD",
+    "ask": {
+     "method": "GET",
+     "url": "https://dl.flipkart.com/s/ab12CD",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    },
+    "short": true
+   }
+  },
+  {
+   "url": "https://fktr.in/ab12CD",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://fktr.in/ab12CD",
+    "key": "https://fktr.in/ab12CD",
+    "ask": {
+     "method": "GET",
+     "url": "https://fktr.in/ab12CD",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "text/html"
+     }
+    },
+    "short": true
+   }
+  },
+  {
+   "url": "https://www.flipkart.com/search?q=shirt&pid=SHTHRJQH4CFYEAJX",
+   "to": {
+    "store": "flipkart",
+    "name": "Flipkart",
+    "link": "https://www.flipkart.com/search",
+    "key": "https://www.flipkart.com/search",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www2.hm.com/en_in/productpage.1234567001.html",
+   "to": {
+    "store": "hm",
+    "name": "H&M",
+    "link": "https://www2.hm.com/en_in/productpage.1234567001.html",
+    "key": "hm:1234567001",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.zara.com/in/en/linen-shirt-p07545443.html?v1=1&utm_campaign=x",
+   "to": {
+    "store": "zara",
+    "name": "Zara",
+    "link": "https://www.zara.com/in/en/linen-shirt-p07545443.html",
+    "key": "zara:07545443",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.amazon.in/Some-Shirt/dp/B0ABCD1234/ref=sr_1_1?tag=x",
+   "to": {
+    "store": "amazon",
+    "name": "Amazon",
+    "link": "https://www.amazon.in/dp/B0ABCD1234",
+    "key": "amazon:B0ABCD1234",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://amzn.in/d/ab12CD",
+   "to": {
+    "store": "amazon",
+    "name": "Amazon",
+    "link": "https://amzn.in/d/ab12CD",
+    "key": "https://amzn.in/d/ab12CD",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.ajio.com/some-shirt/p/4600",
+   "to": {
+    "store": "ajio",
+    "name": "Ajio",
+    "link": "https://www.ajio.com/some-shirt/p/4600",
+    "key": "https://www.ajio.com/some-shirt/p/4600",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.nykaafashion.com/some-shirt/p/123",
+   "to": {
+    "store": "nykaa",
+    "name": "Nykaa Fashion",
+    "link": "https://www.nykaafashion.com/some-shirt/p/123",
+    "key": "https://www.nykaafashion.com/some-shirt/p/123",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.ajio.com/lane-men-slim-fit-shirt/p/443068886_aqua?x=1",
+   "to": {
+    "store": "ajio",
+    "name": "Ajio",
+    "link": "https://www.ajio.com/lane-men-slim-fit-shirt/p/443068886_aqua",
+    "key": "ajio:443068886_aqua",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.nykaafashion.com/lane-men-aqua-polo-t-shirt/p/7550205",
+   "to": {
+    "store": "nykaa",
+    "name": "Nykaa Fashion",
+    "link": "https://www.nykaafashion.com/lane-men-aqua-polo-t-shirt/p/7550205",
+    "key": "nykaa:7550205",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://luxury.tatacliq.com/lane-men-pink-polo-t-shirt/p-mp000000030434718?cid=ps",
+   "to": {
+    "store": "tatacliq",
+    "name": "Tata CLiQ",
+    "link": "https://luxury.tatacliq.com/lane-men-pink-polo-t-shirt/p-mp000000030434718",
+    "key": "tatacliq:mp000000030434718",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.tatacliq.com/shirts/c-msh1116100",
+   "to": {
+    "store": "tatacliq",
+    "name": "Tata CLiQ",
+    "link": "https://www.tatacliq.com/shirts/c-msh1116100",
+    "key": "https://www.tatacliq.com/shirts/c-msh1116100",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.snitch.com/products/white-linen-shirt",
+   "to": {
+    "store": "snitch",
+    "name": "Snitch",
+    "link": "https://www.snitch.com/products/white-linen-shirt",
+    "key": "https://www.snitch.com/products/white-linen-shirt",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://shop.example.com/item?id=9&utm_source=x&fbclid=y",
+   "to": {
+    "store": null,
+    "name": "shop.example.com",
+    "link": "https://shop.example.com/item?id=9",
+    "key": "https://shop.example.com/item?id=9",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://notmyntra.com/32364224",
+   "to": {
+    "store": null,
+    "name": "notmyntra.com",
+    "link": "https://notmyntra.com/32364224",
+    "key": "https://notmyntra.com/32364224",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.myntra.com.example.com/32364224",
+   "to": {
+    "store": null,
+    "name": "myntra.com.example.com",
+    "link": "https://www.myntra.com.example.com/32364224",
+    "key": "https://www.myntra.com.example.com/32364224",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.vahro.in/collections/linen/products/The-Linen-Rich-Shirt?variant=1&utm_source=x",
+   "to": {
+    "store": "shopify:vahro.in",
+    "name": "Vahro",
+    "link": "https://vahro.in/products/the-linen-rich-shirt",
+    "key": "shopify:vahro.in:the-linen-rich-shirt",
+    "ask": {
+     "method": "GET",
+     "url": "https://vahro.in/products/the-linen-rich-shirt.js",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://levi.in/products/mens-511-blue-slim-fit-jeans-a70870126",
+   "to": {
+    "store": "shopify:levi.in",
+    "name": "Levi’s",
+    "link": "https://levi.in/products/mens-511-blue-slim-fit-jeans-a70870126",
+    "key": "shopify:levi.in:mens-511-blue-slim-fit-jeans-a70870126",
+    "ask": {
+     "method": "GET",
+     "url": "https://levi.in/products/mens-511-blue-slim-fit-jeans-a70870126.js",
+     "headers": {
+      "User-Agent": "Ambara/1.0 (personal wardrobe app)",
+      "Accept": "application/json"
+     }
+    }
+   }
+  },
+  {
+   "url": "https://www.bonkerscorner.com/products/signature-skater-boy-oversized-t-shirt?variant=2",
+   "to": {
+    "store": "shopify:www.bonkerscorner.com",
+    "name": "Bonkers Corner",
+    "link": "https://www.bonkerscorner.com/products/signature-skater-boy-oversized-t-shirt",
+    "key": "shopify:www.bonkerscorner.com:signature-skater-boy-oversized-t-shirt",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://shop.timexindia.com/products/timex-men-watch",
+   "to": {
+    "store": "shopify:shop.timexindia.com",
+    "name": "Timex",
+    "link": "https://shop.timexindia.com/products/timex-men-watch",
+    "key": "shopify:shop.timexindia.com:timex-men-watch",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://www.nike.in/t/air-max?utm_source=x",
+   "to": {
+    "store": "nike",
+    "name": "Nike",
+    "link": "https://www.nike.in/t/air-max",
+    "key": "https://www.nike.in/t/air-max",
+    "ask": null
+   }
+  },
+  {
+   "url": "https://evilvahro.in/products/shirt",
+   "to": {
+    "store": null,
+    "name": "evilvahro.in",
+    "link": "https://evilvahro.in/products/shirt",
+    "key": "https://evilvahro.in/products/shirt",
+    "ask": null
+   }
+  }
+ ],
+ "pages": [
+  {
+   "url": "https://thehouseofrare.com/products/paintt-mens-shirt-green",
+   "page": "test/shop_fixtures/link_rarerabbit.json",
+   "got": {
+    "store": "shopify:thehouseofrare.com",
+    "name": "Men's Paintt Green Cotton Floral Print Regular Fit Full Sleeve Collared Shirt",
+    "link": "https://thehouseofrare.com/products/paintt-mens-shirt-green",
+    "brand": "RARE RABBIT",
+    "type": "Shirt",
+    "colour": "Green",
+    "pattern": "Printed",
+    "fit": "Regular",
+    "occasions": [],
+    "price": 1847,
+    "sizes": [
+     "XS-36",
+     "S-38",
+     "M-40",
+     "L-42",
+     "XL-44",
+     "XXL-46",
+     "3XL-48"
+    ],
+    "inStock": [
+     "S-38",
+     "M-40",
+     "L-42"
+    ],
+    "images": [
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0006_1_537a2d18-9554-47e4-8690-ff761212874b.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0005_1.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0007_1_d66ca95a-0a44-45ad-b4d2-a2107f1c0c97.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0019_4cc3e33c-e3fe-48d6-a96a-2656cb56482b.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0013_c8fff3c8-8118-4ffe-a7f6-79fdea0ee10d.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0016_e4a8aa42-3ac9-42c6-ab96-f2e67e7c265c.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0012_1_f1ffd26a-75ad-4cea-9e9f-2d1039fe29b7.jpg?v=1743588414&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0015_2dbc2c92-6662-4ce3-bbb6-80bd951318c5.jpg?v=1743588415&height=1024",
+     "https://cdn.shopify.com/s/files/1/0752/6435/products/IMG_0017_da01a470-a925-49cf-a54c-3e2e73b34d23.jpg?v=1743588415&height=1024"
+    ]
+   }
+  },
+  {
+   "url": "https://www.myntra.com/32364224",
+   "page": "test/shop_fixtures/link_myntra.html",
+   "got": {
+    "store": "myntra",
+    "name": "The Roadster Lifestyle Co. Men Striped Polo Collar Pure Cotton T-shirt",
+    "link": "https://www.myntra.com/tshirts/the+roadster+lifestyle+co/the-roadster-lifestyle-co-men-striped-polo-collar-pure-cotton-t-shirt/32364224/buy",
+    "brand": "Roadster",
+    "type": "T-shirt",
+    "colour": "Brown",
+    "pattern": "Striped",
+    "fit": "Regular",
+    "occasions": [
+     "Weekend"
+    ],
+    "price": 2199,
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "inStock": [],
+    "images": [
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/lMGroTZF_8a70232ca16a4f5a8be1e589e7a3d123.jpg",
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/BTgTrMcS_c6278b1c45414a12a031839fd208bfe6.jpg",
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/xY1eBKrv_10bc8c00f6b24bb4aa581cc72530345c.jpg",
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/55LcsSVF_b5a6f8a91245402f967aa84119355310.jpg",
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/N8l1rezc_6fd4242522804892874f6cf30ae23c40.jpg",
+     "https://assets.myntassets.com/h_1024,q_90,w_768/v1/assets/images/2025/FEBRUARY/6/GwTywMBU_ac6915c74a7f4071b552b09ec4c9c210.jpg"
+    ]
+   }
+  },
+  {
+   "url": "https://www.myntra.com/11111111",
+   "page": "test/shop_fixtures/link_myntra.html",
+   "got": null
+  },
+  {
+   "url": "https://www.uniqlo.com/in/en/products/E476857-000/00",
+   "page": "test/shop_fixtures/link_uniqlo.json",
+   "stock": "test/shop_fixtures/link_uniqlo_l2s.json",
+   "got": {
+    "store": "uniqlo",
+    "name": "HEATTECH Ultra Warm Crew Neck T-Shirt",
+    "link": "https://www.uniqlo.com/in/en/products/E476857-000/00",
+    "brand": "Uniqlo",
+    "type": "T-shirt",
+    "colour": "White",
+    "pattern": null,
+    "fit": null,
+    "occasions": [],
+    "price": 2490,
+    "sizes": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL",
+     "3XL"
+    ],
+    "inStock": [],
+    "images": [
+     "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/item/goods_01_476857_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/sub/goods_476857_sub14_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub24_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub25_3x4.jpg"
+    ]
+   }
+  },
+  {
+   "url": "https://www.uniqlo.com/in/en/products/E476857-000/00?colorDisplayCode=09",
+   "page": "test/shop_fixtures/link_uniqlo.json",
+   "got": {
+    "store": "uniqlo",
+    "name": "HEATTECH Ultra Warm Crew Neck T-Shirt",
+    "link": "https://www.uniqlo.com/in/en/products/E476857-000/00?colorDisplayCode=09",
+    "brand": "Uniqlo",
+    "type": "T-shirt",
+    "colour": "Black",
+    "pattern": null,
+    "fit": null,
+    "occasions": [],
+    "price": 2490,
+    "sizes": [
+     "XS",
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL",
+     "3XL"
+    ],
+    "inStock": [],
+    "images": [
+     "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/item/ingoods_09_476857_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/476857/sub/goods_476857_sub14_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub24_3x4.jpg",
+     "https://image.uniqlo.com/UQ/ST3/in/imagesgoods/476857/sub/ingoods_476857_sub25_3x4.jpg"
+    ]
+   }
+  },
+  {
+   "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+   "page": "test/shop_fixtures/link_flipkart.html",
+   "got": {
+    "store": "flipkart",
+    "name": "Men Solid Casual Black Shirt",
+    "link": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTHRJQH4CFYEAJX",
+    "brand": "DSENTERST TRENDSS",
+    "type": "Shirt",
+    "colour": "Black",
+    "pattern": "Solid",
+    "fit": null,
+    "occasions": [],
+    "price": 395,
+    "sizes": [],
+    "inStock": [],
+    "images": [
+     "https://rukmini1.flixcart.com/image/1024/1024/xif0q/shopsy-shirt/i/l/6/l-i212-dp-dsentrprise-original-imahkf69fgkzswjf.jpeg?q=70",
+     "https://rukmini1.flixcart.com/image/1024/1024/xif0q/shopsy-shirt/a/9/p/l-i212-dp-dsentrprise-original-imahkf69axjmdzrj.jpeg?q=70",
+     "https://rukmini1.flixcart.com/image/1024/1024/xif0q/shirt/l/e/h/l-i212-dp-dsentrprise-original-imahkf69f9n8r5ch.jpeg?q=70"
+    ]
+   }
+  },
+  {
+   "url": "https://www.flipkart.com/houseofcommon-men-solid-casual-black-shirt/p/itm6bdefb3e91ec8?pid=SHTAAAAAAAAAAAAA",
+   "page": "test/shop_fixtures/link_flipkart.html",
+   "got": null
+  },
+  {
+   "url": "https://xyxxcrew.com/products/mens-traq-silver-cotton-trunks-black-knight",
+   "page": "test/shop_fixtures/link_xyxx.json",
+   "got": {
+    "store": "shopify:xyxxcrew.com",
+    "name": "Traq Silver Cotton Trunks Black Knight",
+    "link": "https://xyxxcrew.com/products/mens-traq-silver-cotton-trunks-black-knight",
+    "brand": "XYXX",
+    "type": null,
+    "colour": "Light grey",
+    "pattern": null,
+    "fit": null,
+    "occasions": [],
+    "price": 219,
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "inStock": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "images": [
+     "https://cdn.shopify.com/s/files/1/0272/5065/5367/files/mens-traq-silver-cotton-trunk-black-knight-lookshot.webp?v=1775199095&height=1024",
+     "https://cdn.shopify.com/s/files/1/0272/5065/5367/files/1_8.webp?v=1778661386&height=1024",
+     "https://cdn.shopify.com/s/files/1/0272/5065/5367/files/2_8.webp?v=1778661386&height=1024"
+    ]
+   }
+  },
+  {
+   "url": "https://levi.in/products/mens-511-blue-slim-fit-jeans-a70870126",
+   "page": "test/shop_fixtures/link_levis.json",
+   "got": {
+    "store": "shopify:levi.in",
+    "name": "Men's 511 Blue Slim Fit Mid Rise Jeans",
+    "link": "https://levi.in/products/mens-511-blue-slim-fit-jeans-a70870126",
+    "brand": "Levi’s",
+    "type": "Jeans",
+    "colour": "Blue",
+    "pattern": "Solid",
+    "fit": "Fitted",
+    "occasions": [],
+    "price": 1503,
+    "sizes": [
+     "28",
+     "30",
+     "32",
+     "34",
+     "36",
+     "38",
+     "40",
+     "42"
+    ],
+    "inStock": [
+     "28",
+     "40"
+    ],
+    "images": [
+     "https://cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_01_StyleShot.jpg?v=1767769731&height=1024",
+     "https://cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_02_Back_c834424f-b9b5-47f5-b5a3-626be56b2dbf.jpg?v=1767769731&height=1024",
+     "https://cdn.shopify.com/s/files/1/0805/5128/0930/files/A70870126_03_Side_32f67a8c-a955-42f5-8166-9f0228def06e.jpg?v=1767769731&height=1024"
+    ]
+   }
+  },
+  {
+   "url": "https://www.powerlook.in/products/any",
+   "page": "test/shop_fixtures/link_xyxx.json",
+   "got": null
+  }
+ ],
+ "bought": [
+  {
+   "product": {
+    "store": "hm",
+    "id": "1234567001",
+    "name": "Regular Fit Linen-blend shirt",
+    "url": "https://www2.hm.com/en_in/productpage.1234567001.html",
+    "price": 1499,
+    "image": "https://image.hm.com/a.jpg",
+    "sizes": [
+     "S",
+     "M"
+    ],
+    "sizesInStock": true,
+    "colour": "White",
+    "type": "Shirts"
+   },
+   "got": {
+    "store": "hm",
+    "name": "Regular Fit Linen-blend shirt",
+    "link": "https://www2.hm.com/en_in/productpage.1234567001.html",
+    "brand": null,
+    "type": "Shirt",
+    "colour": "White",
+    "pattern": null,
+    "fit": "Regular",
+    "occasions": [],
+    "price": 1499,
+    "sizes": [
+     "S",
+     "M"
+    ],
+    "inStock": [
+     "S",
+     "M"
+    ],
+    "images": []
+   }
+  },
+  {
+   "product": {
+    "store": "myntra",
+    "id": "32364224",
+    "name": "Andamen Men Checked Slim Fit Shirt",
+    "brand": "Andamen",
+    "url": "https://www.myntra.com/32364224/buy",
+    "price": 2199,
+    "image": "https://assets.myntassets.com/a.jpg",
+    "sizes": [
+     "M"
+    ],
+    "sizesInStock": true
+   },
+   "got": {
+    "store": "myntra",
+    "name": "Men Checked Slim Fit Shirt",
+    "link": "https://www.myntra.com/32364224/buy",
+    "brand": "Andamen",
+    "type": "Shirt",
+    "colour": null,
+    "pattern": "Checked",
+    "fit": "Fitted",
+    "occasions": [],
+    "price": 2199,
+    "sizes": [
+     "M"
+    ],
+    "inStock": [
+     "M"
+    ],
+    "images": [
+     "https://assets.myntassets.com/a.jpg"
+    ]
+   }
+  },
+  {
+   "product": {
+    "store": "shopify:thebearhouse.com",
+    "id": "plosh",
+    "name": "Yellow Cotton Linen Slim Fit Solid Casual Shirt",
+    "url": "https://thebearhouse.com/products/plosh",
+    "brand": "The Bear House",
+    "image": "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD.jpg?v=1757402127",
+    "price": 1497,
+    "mrp": 2495,
+    "sizes": [
+     "M",
+     "L",
+     "XXL"
+    ],
+    "sizesInStock": true,
+    "type": "Shirts"
+   },
+   "got": {
+    "store": "shopify:thebearhouse.com",
+    "name": "Yellow Cotton Linen Slim Fit Solid Casual Shirt",
+    "link": "https://thebearhouse.com/products/plosh",
+    "brand": "The Bear House",
+    "type": "Shirt",
+    "colour": "Yellow",
+    "pattern": "Solid",
+    "fit": "Fitted",
+    "occasions": [],
+    "price": 1497,
+    "sizes": [
+     "M",
+     "L",
+     "XXL"
+    ],
+    "inStock": [
+     "M",
+     "L",
+     "XXL"
+    ],
+    "images": [
+     "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD.jpg?v=1757402127&height=1024"
+    ]
+   }
+  }
+ ],
+ "fits": [
+  {
+   "text": "Slim Fit",
+   "fit": "Fitted"
+  },
+  {
+   "text": "regular fit linen shirt",
+   "fit": "Regular"
+  },
+  {
+   "text": "Relaxed",
+   "fit": "Relaxed"
+  },
+  {
+   "text": "Oversized Fit",
+   "fit": "Oversized"
+  },
+  {
+   "text": "Boxy",
+   "fit": "Oversized"
+  },
+  {
+   "text": "fit for a king",
+   "fit": null
+  },
+  {
+   "text": "wide stripes shirt",
+   "fit": null
+  },
+  {
+   "text": "Tapered Fit Jeans",
+   "fit": "Fitted"
+  },
+  {
+   "text": "Comfort Fit",
+   "fit": "Relaxed"
+  },
+  {
+   "text": null,
+   "fit": null
+  }
+ ],
+ "views": [
+  {
+   "name": "a model: front, back, narrow side, a close-up",
+   "shots": [
+    {
+     "face": 0.02,
+     "hair": 0.02,
+     "clothes": 0.3,
+     "wide": 0.9
+    },
+    {
+     "face": 0,
+     "hair": 0.03,
+     "clothes": 0.3,
+     "wide": 0.88
+    },
+    {
+     "face": 0.01,
+     "hair": 0.02,
+     "clothes": 0.2,
+     "wide": 0.5
+    },
+    {
+     "face": 0.0,
+     "hair": 0.0,
+     "clothes": 0.7,
+     "wide": 1.1
+    }
+   ],
+   "views": [
+    "Front",
+    "Back",
+    "Side",
+    null
+   ]
+  },
+  {
+   "name": "flat photos: only the first is guessed",
+   "shots": [
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0,
+     "wide": 0
+    },
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0,
+     "wide": 0
+    },
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0,
+     "wide": 0
+    }
+   ],
+   "views": [
+    "Front",
+    null,
+    null
+   ]
+  },
+  {
+   "name": "the back comes first",
+   "shots": [
+    {
+     "face": 0,
+     "hair": 0.03,
+     "clothes": 0.3,
+     "wide": 0.9
+    },
+    {
+     "face": 0.02,
+     "hair": 0.02,
+     "clothes": 0.3,
+     "wide": 0.9
+    }
+   ],
+   "views": [
+    "Back",
+    "Front"
+   ]
+  },
+  {
+   "name": "a headless model",
+   "shots": [
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0.4,
+     "wide": 0.9
+    },
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0.4,
+     "wide": 0.85
+    }
+   ],
+   "views": [
+    "Front",
+    null
+   ]
+  },
+  {
+   "name": "one photo, of a back",
+   "shots": [
+    {
+     "face": 0,
+     "hair": 0.03,
+     "clothes": 0.3,
+     "wide": 0.9
+    }
+   ],
+   "views": [
+    "Front"
+   ]
+  },
+  {
+   "name": "none",
+   "shots": [],
+   "views": []
+  }
+ ]
+}

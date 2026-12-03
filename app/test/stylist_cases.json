@@ -1,0 +1,340 @@
+[
+ {
+  "name": "hot and sunny",
+  "weather": {
+   "code": 0,
+   "hi": 38,
+   "lo": 27,
+   "rain": 0,
+   "wind": 12
+  },
+  "seed": "2026-05-12",
+  "look": {
+   "tees-shirts": "bone-tee",
+   "bottom-wear": "shorts-olive",
+   "watches": "watch-smart",
+   "socks": "socks-white",
+   "shoes": "shoe-runner"
+  },
+  "why": [
+   "Hot: light and breathable.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "warm monsoon rain",
+  "weather": {
+   "code": 63,
+   "hi": 30,
+   "lo": 25,
+   "rain": 85,
+   "wind": 22
+  },
+  "seed": "2026-07-20",
+  "look": {
+   "tees-shirts": "cc-graphic",
+   "bottom-wear": "shorts-olive",
+   "watches": "watch-smart",
+   "socks": "socks-white",
+   "shoes": "shoe-runner"
+  },
+  "why": [
+   "Warm: nothing heavy.",
+   "Rain is likely (85%): your running shoes can take it.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "mild and dry",
+  "weather": {
+   "code": 2,
+   "hi": 24,
+   "lo": 15,
+   "rain": 5,
+   "wind": 10
+  },
+  "seed": "2026-11-24",
+  "look": {
+   "tees-shirts": "henley-brick",
+   "bottom-wear": "chinos-khaki",
+   "watches": "watch-chrono",
+   "socks": "socks-charcoal",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Mild: one easy layer.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "cool morning",
+  "weather": {
+   "code": 3,
+   "hi": 18,
+   "lo": 8,
+   "rain": 10,
+   "wind": 14
+  },
+  "seed": "2026-12-20",
+  "look": {
+   "tees-shirts": "henley-brick",
+   "bottom-wear": "jeans-indigo",
+   "watches": "watch-field",
+   "socks": "socks-charcoal",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Cool: a warmer layer.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "cold and snowing",
+  "weather": {
+   "code": 73,
+   "hi": 2,
+   "lo": -4,
+   "rain": 80,
+   "wind": 45
+  },
+  "seed": "2027-01-10",
+  "look": {
+   "tees-shirts": "cardigan-olive",
+   "bottom-wear": "jeans-indigo",
+   "watches": "watch-diver",
+   "socks": "socks-oat",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Cold: a thick, warm layer.",
+   "Snow is likely (80%): your leather sneakers can take it.",
+   "Windy, up to 45 km/h.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "no forecast",
+  "weather": null,
+  "seed": "2026-11-24",
+  "look": {
+   "tees-shirts": "henley-brick",
+   "bottom-wear": "chinos-khaki",
+   "watches": "watch-chrono",
+   "socks": "socks-charcoal",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "No forecast yet, so this is for a mild, dry day.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "another idea",
+  "weather": {
+   "code": 2,
+   "hi": 24,
+   "lo": 15,
+   "rain": 5,
+   "wind": 10
+  },
+  "seed": "2026-11-24",
+  "shuffle": 1,
+  "look": {
+   "tees-shirts": "oxford-sky",
+   "bottom-wear": "chinos-khaki",
+   "watches": "watch-dress",
+   "socks": "socks-white",
+   "shoes": "shoe-loafer"
+  },
+  "why": [
+   "Mild: one easy layer.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "yesterday's clothes rest",
+  "weather": {
+   "code": 0,
+   "hi": 38,
+   "lo": 27,
+   "rain": 0,
+   "wind": 12
+  },
+  "seed": "2026-05-13",
+  "worn": [
+   {
+    "tees-shirts": "polo-forest",
+    "bottom-wear": "shorts-olive"
+   }
+  ],
+  "look": {
+   "tees-shirts": "bone-tee",
+   "bottom-wear": "shorts-olive",
+   "watches": "watch-smart",
+   "socks": "socks-stripe",
+   "shoes": "shoe-runner"
+  },
+  "why": [
+   "Hot: light and breathable.",
+   "One colour, the rest calm.",
+   "Your piqué polo gets a rest."
+  ]
+ },
+ {
+  "name": "a fixed piece stays",
+  "weather": {
+   "code": 63,
+   "hi": 30,
+   "lo": 25,
+   "rain": 85,
+   "wind": 22
+  },
+  "seed": "2026-07-20",
+  "fixed": {
+   "bottom-wear": "chinos-khaki"
+  },
+  "look": {
+   "tees-shirts": "polo-forest",
+   "bottom-wear": "chinos-khaki",
+   "watches": "watch-diver",
+   "socks": "socks-white",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Warm: nothing heavy.",
+   "Rain is likely (85%): your leather sneakers can take it.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "a taste for minimal and classic, a loved shirt",
+  "weather": {
+   "code": 2,
+   "hi": 26,
+   "lo": 18,
+   "rain": 0,
+   "wind": 8
+  },
+  "seed": "2026-12-02",
+  "taste": {
+   "wear": "western",
+   "who": "men",
+   "liked": [
+    "minimal",
+    "classic"
+   ],
+   "skipped": [
+    "street"
+   ],
+   "shape": "broad",
+   "height": "tall",
+   "loved": [
+    "oxford-sky"
+   ]
+  },
+  "look": {
+   "tees-shirts": "oxford-sky",
+   "bottom-wear": "chinos-khaki",
+   "watches": "watch-dress",
+   "socks": "socks-charcoal",
+   "shoes": "shoe-loafer"
+  },
+  "why": [
+   "Mild: one easy layer.",
+   "One colour, the rest calm.",
+   "With your oxford shirt, one you love."
+  ]
+ },
+ {
+  "name": "streetwear on a cool day",
+  "weather": {
+   "code": 3,
+   "hi": 17,
+   "lo": 10,
+   "rain": 0,
+   "wind": 10
+  },
+  "seed": "2026-12-03",
+  "taste": {
+   "liked": [
+    "street",
+    "sporty"
+   ],
+   "skipped": [
+    "classic"
+   ],
+   "shape": "lean",
+   "height": "shorter",
+   "loved": []
+  },
+  "look": {
+   "tees-shirts": "sweat-lilac",
+   "bottom-wear": "jeans-indigo",
+   "watches": "watch-field",
+   "socks": "socks-white",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Cool: a warmer layer.",
+   "One colour, the rest calm.",
+   "Leans Streetwear, as you like."
+  ]
+ },
+ {
+  "name": "the hoodie and dark jeans in the wash",
+  "weather": {
+   "code": 3,
+   "hi": 14,
+   "lo": 7,
+   "rain": 0,
+   "wind": 10
+  },
+  "seed": "2026-12-04",
+  "status": {
+   "hoodie-heather": "washing",
+   "cardigan-olive": "unavailable",
+   "jeans-indigo": "washing",
+   "jeans-black": "washing"
+  },
+  "look": {
+   "tees-shirts": "sweat-lilac",
+   "bottom-wear": "jeans-light",
+   "watches": "watch-field",
+   "socks": "socks-stripe",
+   "shoes": "shoe-white-sneaker"
+  },
+  "why": [
+   "Cold: a thick, warm layer.",
+   "One colour, the rest calm."
+  ]
+ },
+ {
+  "name": "yesterday's tee on the chair, a chosen one stays",
+  "weather": {
+   "code": 0,
+   "hi": 36,
+   "lo": 26,
+   "rain": 0,
+   "wind": 9
+  },
+  "seed": "2026-12-05",
+  "status": {
+   "bone-tee": "worn",
+   "shorts-olive": "washing"
+  },
+  "fixed": {
+   "bottom-wear": "shorts-olive"
+  },
+  "look": {
+   "tees-shirts": "cc-graphic",
+   "bottom-wear": "shorts-olive",
+   "watches": "watch-smart",
+   "socks": "socks-stripe",
+   "shoes": "shoe-runner"
+  },
+  "why": [
+   "Hot: light and breathable.",
+   "One colour, the rest calm."
+  ]
+ }
+]

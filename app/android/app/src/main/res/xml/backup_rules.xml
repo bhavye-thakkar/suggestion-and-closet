@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the store sign-ins (the WebView's folder) stay on this phone. Everything else as before. -->
+<full-backup-content>
+    <exclude domain="root" path="app_webview" />
+    <exclude domain="sharedpref" path="stores.xml" />
+</full-backup-content>

@@ -1,0 +1,298 @@
+{
+ "productGroups": [
+  {
+   "id": "grid",
+   "type": "main",
+   "elements": [
+    {
+     "id": "el-565279240",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 565279240,
+       "reference": "01063330-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "100% LINEN REGULAR FIT SHIRT",
+       "price": 395000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "Summer Shirt LS",
+       "seo": {
+        "keyword": "100-linen-regular-fit-shirt",
+        "seoProductId": "01063330",
+        "discernProductId": 565279240
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "300",
+          "productId": 565279240,
+          "name": "Yellow",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/e426/ca07/403549feba9b/ceb1a8e6a2a7/01063330300-a1/01063330300-a1.jpg?ts=1786088298203&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/e426/ca07/403549feba9b/ceb1a8e6a2a7/01063330300-a1/01063330300-a1.jpg?ts=1786088298203"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/353e/7054/cc5e4be891d5/782da32355a6/01063330300-p/01063330300-p.jpg?ts=1786088298365&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/353e/7054/cc5e4be891d5/782da32355a6/01063330300-p/01063330300-p.jpg?ts=1786088298365"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "el-545479925",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 545479925,
+       "reference": "01063411-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "COTTON/LINEN REGULAR FIT SHIRT",
+       "price": 295000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "Summer Shirt LS",
+       "seo": {
+        "keyword": "regular-fit-linen-cotton-shirt",
+        "seoProductId": "01063411",
+        "discernProductId": 545479925
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "250",
+          "productId": 545479925,
+          "name": "White",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/d80b/ad9c/9f8e4bb6aac6/6a7614e55231/01063411250-a1/01063411250-a1.jpg?ts=1790069356424&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/d80b/ad9c/9f8e4bb6aac6/6a7614e55231/01063411250-a1/01063411250-a1.jpg?ts=1790069356424"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/fb1a/43ff/bf914b4ebc16/cf1d161ee840/01063411250-p/01063411250-p.jpg?ts=1790069356933&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/fb1a/43ff/bf914b4ebc16/cf1d161ee840/01063411250-p/01063411250-p.jpg?ts=1790069356933"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "el-567535769",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 567535769,
+       "reference": "04035535-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "REGULAR FIT HOUNDSTOOTH SHIRT",
+       "price": 395000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "F. Shirt",
+       "seo": {
+        "keyword": "houndstooth-regular-fit-shirt",
+        "seoProductId": "04035535",
+        "discernProductId": 567535769
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "061",
+          "productId": 567535769,
+          "name": "White / Red",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/da3f/851a/155d4211ae6a/897b9f226677/04035535061-a1/04035535061-a1.jpg?ts=1786099115995&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/da3f/851a/155d4211ae6a/897b9f226677/04035535061-a1/04035535061-a1.jpg?ts=1786099115995"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/ac54/2c1e/a34b4aaa8642/acff50adebad/04035535061-p/04035535061-p.jpg?ts=1786099114197&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/ac54/2c1e/a34b4aaa8642/acff50adebad/04035535061-p/04035535061-p.jpg?ts=1786099114197"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "el-545479719",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 545479719,
+       "reference": "01063412-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "RELAXED FIT LINEN/COTTON SHIRT",
+       "price": 295000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "Summer Shirt LS",
+       "seo": {
+        "keyword": "relaxed-fit-linen-cotton-shirt",
+        "seoProductId": "01063412",
+        "discernProductId": 545479719
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "250",
+          "productId": 545479719,
+          "name": "White",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/1c51/2be8/fd574e29b70d/d6479eada2b3/01063412250-a1/01063412250-a1.jpg?ts=1794914710353&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/1c51/2be8/fd574e29b70d/d6479eada2b3/01063412250-a1/01063412250-a1.jpg?ts=1794914710353"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/b7bc/f8cc/631a4faea656/625c9c09a2fd/01063412250-p/01063412250-p.jpg?ts=1794914716724&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/b7bc/f8cc/631a4faea656/625c9c09a2fd/01063412250-p/01063412250-p.jpg?ts=1794914716724"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "el-545401122",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 545401122,
+       "reference": "04333112-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "VISCOSE/LINEN REGULAR FIT POLO SHIRT",
+       "price": 295000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "Summer Shirt LS",
+       "seo": {
+        "keyword": "viscose-linen-regular-fit-polo-shirt",
+        "seoProductId": "04333112",
+        "discernProductId": 545401122
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "507",
+          "productId": 545401122,
+          "name": "Dark khaki",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/d557/a7b1/3f0a41c18f85/596f8743807b/04333112507-a1/04333112507-a1.jpg?ts=1785840676183&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/d557/a7b1/3f0a41c18f85/596f8743807b/04333112507-a1/04333112507-a1.jpg?ts=1785840676183"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/4480/f05b/de3a4b7698a3/9c3e3fdf9ba5/04333112507-p/04333112507-p.jpg?ts=1785840679421&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/4480/f05b/de3a4b7698a3/9c3e3fdf9ba5/04333112507-p/04333112507-p.jpg?ts=1785840679421"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "el-560830117",
+     "type": "Product",
+     "commercialComponents": [
+      {
+       "id": 560830117,
+       "reference": "04368368-I2026",
+       "type": "Product",
+       "kind": "Wear",
+       "name": "100% LINEN CHECK REGULAR FIT SHIRT",
+       "price": 435000,
+       "sectionName": "MAN",
+       "familyName": "SHIRT",
+       "subfamilyName": "F. Shirt",
+       "seo": {
+        "keyword": "100-linen-regular-fit-checked-shirt",
+        "seoProductId": "04368368",
+        "discernProductId": 560830117
+       },
+       "availability": "in_stock",
+       "detail": {
+        "colors": [
+         {
+          "id": "600",
+          "productId": 560830117,
+          "name": "Red",
+          "xmedia": [
+           {
+            "kind": "other",
+            "url": "https://static.zara.net/assets/public/ce5d/5d3e/2c4d41edb9cc/bf4b28e13995/04368368600-a1/04368368600-a1.jpg?ts=1785494961722&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/ce5d/5d3e/2c4d41edb9cc/bf4b28e13995/04368368600-a1/04368368600-a1.jpg?ts=1785494961722"
+            }
+           },
+           {
+            "kind": "full",
+            "url": "https://static.zara.net/assets/public/513f/32fb/7b6849bbb56e/5a92f4c4aa2c/04368368600-p/04368368600-p.jpg?ts=1785494961064&w={width}",
+            "extraInfo": {
+             "deliveryUrl": "https://static.zara.net/assets/public/513f/32fb/7b6849bbb56e/5a92f4c4aa2c/04368368600-p/04368368600-p.jpg?ts=1785494961064"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

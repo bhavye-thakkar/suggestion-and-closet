@@ -1,0 +1,287 @@
+{
+ "data": {
+  "search": {
+   "edges": [
+    {
+     "node": {
+      "id": "gid://shopify/Product/7421100589115",
+      "title": "The Linen Rich Shirt Eggshell White",
+      "handle": "the-linen-rich-shirt-eggshell-white",
+      "vendor": "Vahro",
+      "productType": "Casual Shirts",
+      "onlineStoreUrl": "https://vahro.in/products/the-linen-rich-shirt-eggshell-white",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2499.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "2999.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0606/3266/2075/files/EGGSHELL_WHITE.jpg?v=1778757489"
+      },
+      "options": [
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "Eggshell White"
+         }
+        ]
+       },
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Eggshell White / S",
+         "availableForSale": false,
+         "price": {
+          "amount": "2499.0"
+         }
+        },
+        {
+         "title": "Eggshell White / M",
+         "availableForSale": false,
+         "price": {
+          "amount": "2499.0"
+         }
+        },
+        {
+         "title": "Eggshell White / L",
+         "availableForSale": false,
+         "price": {
+          "amount": "2499.0"
+         }
+        },
+        {
+         "title": "Eggshell White / XL",
+         "availableForSale": true,
+         "price": {
+          "amount": "2499.0"
+         }
+        },
+        {
+         "title": "Eggshell White / XXL",
+         "availableForSale": true,
+         "price": {
+          "amount": "2499.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7421122904123",
+      "title": "The Verona Linen Stripes Shirt",
+      "handle": "the-verona-linen-stripes-shirt",
+      "vendor": "Vahro",
+      "productType": "Casual Shirts",
+      "onlineStoreUrl": "https://vahro.in/products/the-verona-linen-stripes-shirt",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2599.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "2999.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0606/3266/2075/files/I6-The-Verona-Linen-Stripes-Shirt.jpg?v=1775241081"
+      },
+      "options": [
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "Verona"
+         }
+        ]
+       },
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Verona / S",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Verona / M",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Verona / L",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Verona / XL",
+         "availableForSale": true,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Verona / XXL",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7421122183227",
+      "title": "The Amalfi Linen Stripes Shirt",
+      "handle": "the-amalfi-linen-stripes-shirt",
+      "vendor": "Vahro",
+      "productType": "Casual Shirts",
+      "onlineStoreUrl": "https://vahro.in/products/the-amalfi-linen-stripes-shirt",
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2599.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "2999.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0606/3266/2075/files/I1-The-Amalfi-Linen-Casual-Stripes-Shirt.jpg?v=1775241571"
+      },
+      "options": [
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "Amalfi"
+         }
+        ]
+       },
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "Amalfi / S",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Amalfi / M",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Amalfi / L",
+         "availableForSale": false,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Amalfi / XL",
+         "availableForSale": true,
+         "price": {
+          "amount": "2599.0"
+         }
+        },
+        {
+         "title": "Amalfi / XXL",
+         "availableForSale": true,
+         "price": {
+          "amount": "2599.0"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,692 @@
+{
+ "data": {
+  "search": {
+   "totalCount": 1000,
+   "edges": [
+    {
+     "node": {
+      "id": "gid://shopify/Product/7483359887431",
+      "title": "Rareism Women's Taish-T Light Offwhite 100% Linen Spread Collar Regular Plain Shirt",
+      "handle": "taish-t-womens-shirt-light-offwhite",
+      "vendor": "RAREISM",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/taish-t-womens-shirt-light-offwhite",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2939.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "5999.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/TAISH-T-OFF_WHITE.jpg?v=1785320866"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XXS"
+         },
+         {
+          "name": "XS"
+         },
+         {
+          "name": "S"
+         },
+         {
+          "name": "M"
+         },
+         {
+          "name": "L"
+         },
+         {
+          "name": "XL"
+         },
+         {
+          "name": "XXL"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "LIGHT OFFWHITE"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XXS / LIGHT OFFWHITE",
+         "availableForSale": false,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "XS / LIGHT OFFWHITE",
+         "availableForSale": false,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "S / LIGHT OFFWHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "M / LIGHT OFFWHITE",
+         "availableForSale": false,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "L / LIGHT OFFWHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "XL / LIGHT OFFWHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2939.0"
+         }
+        },
+        {
+         "title": "XXL / LIGHT OFFWHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2939.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7565690372167",
+      "title": "Rare Rabbit Men's Calum-A26 Light Green Linen Blend Button Regular Fit Checked Shirt",
+      "handle": "calum-a26-mens-shirt-light-green",
+      "vendor": "RARE RABBIT",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/calum-a26-mens-shirt-light-green",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2659.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "3799.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/RR298561__1_-hm.webp?v=1787916987"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XS-36"
+         },
+         {
+          "name": "S-38"
+         },
+         {
+          "name": "M-40"
+         },
+         {
+          "name": "L-42"
+         },
+         {
+          "name": "XL-44"
+         },
+         {
+          "name": "XXL-46"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "LIGHT GREEN"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XS-36 / LIGHT GREEN",
+         "availableForSale": false,
+         "price": {
+          "amount": "2659.0"
+         }
+        },
+        {
+         "title": "S-38 / LIGHT GREEN",
+         "availableForSale": true,
+         "price": {
+          "amount": "2659.0"
+         }
+        },
+        {
+         "title": "M-40 / LIGHT GREEN",
+         "availableForSale": true,
+         "price": {
+          "amount": "2659.0"
+         }
+        },
+        {
+         "title": "L-42 / LIGHT GREEN",
+         "availableForSale": true,
+         "price": {
+          "amount": "2659.0"
+         }
+        },
+        {
+         "title": "XL-44 / LIGHT GREEN",
+         "availableForSale": true,
+         "price": {
+          "amount": "2659.0"
+         }
+        },
+        {
+         "title": "XXL-46 / LIGHT GREEN",
+         "availableForSale": true,
+         "price": {
+          "amount": "2659.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7351857184839",
+      "title": "Rare Rabbit Men's Rode Musturd Linen Blend Fabric Half Sleeve Spread Collar Regular Fit Plain Shirt",
+      "handle": "rode-mens-shirt-musturd",
+      "vendor": "RARE RABBIT",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/rode-mens-shirt-musturd",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1574.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "3499.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/RR267255-00024.webp?v=1767608118"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XS-36"
+         },
+         {
+          "name": "S-38"
+         },
+         {
+          "name": "M-40"
+         },
+         {
+          "name": "L-42"
+         },
+         {
+          "name": "XL-44"
+         },
+         {
+          "name": "XXL-46"
+         },
+         {
+          "name": "3XL-48"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "MUSTURD"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XS-36 / MUSTURD",
+         "availableForSale": false,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "S-38 / MUSTURD",
+         "availableForSale": true,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "M-40 / MUSTURD",
+         "availableForSale": true,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "L-42 / MUSTURD",
+         "availableForSale": false,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "XL-44 / MUSTURD",
+         "availableForSale": false,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "XXL-46 / MUSTURD",
+         "availableForSale": false,
+         "price": {
+          "amount": "1574.0"
+         }
+        },
+        {
+         "title": "3XL-48 / MUSTURD",
+         "availableForSale": false,
+         "price": {
+          "amount": "1574.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7328584925255",
+      "title": "Rare Rabbit Men's Renu Dusky Pink Linen Blend Fabric Full Sleeve Spread Collar Regular Fit Floral Print Shirt",
+      "handle": "renu-mens-shirt-dusky-pink",
+      "vendor": "RARE RABBIT",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/renu-mens-shirt-dusky-pink",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1899.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "3799.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/RR267220-00143HM.webp?v=1764658745"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XS-36"
+         },
+         {
+          "name": "S-38"
+         },
+         {
+          "name": "M-40"
+         },
+         {
+          "name": "L-42"
+         },
+         {
+          "name": "XL-44"
+         },
+         {
+          "name": "XXL-46"
+         },
+         {
+          "name": "3XL-48"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "DUSKY PINK"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XS-36 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "S-38 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "M-40 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "L-42 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "XL-44 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "XXL-46 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        },
+        {
+         "title": "3XL-48 / DUSKY PINK",
+         "availableForSale": true,
+         "price": {
+          "amount": "1899.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7565693812807",
+      "title": "Rare Rabbit Men's Lots White Linen Blend Button Regular Fit Paisley Print Shirt",
+      "handle": "lots-mens-shirt-white",
+      "vendor": "RARE RABBIT",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/lots-mens-shirt-white",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "2519.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "3599.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/RR296152_1_-hm.webp?v=1780986594"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XS-36"
+         },
+         {
+          "name": "S-38"
+         },
+         {
+          "name": "M-40"
+         },
+         {
+          "name": "L-42"
+         },
+         {
+          "name": "XL-44"
+         },
+         {
+          "name": "XXL-46"
+         },
+         {
+          "name": "3XL-48"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "WHITE"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XS-36 / WHITE",
+         "availableForSale": false,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "S-38 / WHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "M-40 / WHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "L-42 / WHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "XL-44 / WHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "XXL-46 / WHITE",
+         "availableForSale": true,
+         "price": {
+          "amount": "2519.0"
+         }
+        },
+        {
+         "title": "3XL-48 / WHITE",
+         "availableForSale": false,
+         "price": {
+          "amount": "2519.0"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "node": {
+      "id": "gid://shopify/Product/7392195379271",
+      "title": "Rare Rabbit Men's Mink Dark Grey 100% Linen Fabric Full Sleeve Spread Collar Button Regular Fit Striped Shirt",
+      "handle": "mink-mens-shirt-dark-grey",
+      "vendor": "RARE RABBIT",
+      "productType": "SHIRT",
+      "onlineStoreUrl": "https://thehouseofrare.com/products/mink-mens-shirt-dark-grey",
+      "availableForSale": true,
+      "priceRange": {
+       "minVariantPrice": {
+        "amount": "1799.0",
+        "currencyCode": "INR"
+       }
+      },
+      "compareAtPriceRange": {
+       "maxVariantPrice": {
+        "amount": "3999.0"
+       }
+      },
+      "featuredImage": {
+       "url": "https://cdn.shopify.com/s/files/1/0752/6435/files/RR279599_1_-hm.webp?v=1774256491"
+      },
+      "options": [
+       {
+        "name": "Size",
+        "optionValues": [
+         {
+          "name": "XS-36"
+         },
+         {
+          "name": "S-38"
+         },
+         {
+          "name": "M-40"
+         },
+         {
+          "name": "L-42"
+         },
+         {
+          "name": "XL-44"
+         },
+         {
+          "name": "XXL-46"
+         },
+         {
+          "name": "3XL-48"
+         }
+        ]
+       },
+       {
+        "name": "Color",
+        "optionValues": [
+         {
+          "name": "DARK GREY"
+         }
+        ]
+       }
+      ],
+      "variants": {
+       "nodes": [
+        {
+         "title": "XS-36 / DARK GREY",
+         "availableForSale": false,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "S-38 / DARK GREY",
+         "availableForSale": false,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "M-40 / DARK GREY",
+         "availableForSale": true,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "L-42 / DARK GREY",
+         "availableForSale": true,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "XL-44 / DARK GREY",
+         "availableForSale": false,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "XXL-46 / DARK GREY",
+         "availableForSale": false,
+         "price": {
+          "amount": "1799.0"
+         }
+        },
+        {
+         "title": "3XL-48 / DARK GREY",
+         "availableForSale": false,
+         "price": {
+          "amount": "1799.0"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "extensions": {
+  "context": {
+   "country": "IN",
+   "language": "EN"
+  },
+  "cost": {
+   "requestedQueryCost": 73
+  }
+ }
+}

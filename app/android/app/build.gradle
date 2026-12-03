@@ -1,0 +1,59 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.closet.closet_rail"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = "27.0.12077973" // the NDK installed in the local SDK; avoids a ~1 GB auto-download
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.closet.closet_rail"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        minSdk = 24 // MediaPipe and ML Kit (MainActivity's Vision); Flutter's own floor is lower
+        ndk {
+            abiFilters "arm64-v8a" // the phones this is built for (flutter build --target-platform android-arm64); MediaPipe's other three would add 54 MB
+        }
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    androidResources {
+        noCompress "task", "tflite" // the models are read in place from the APK
+    }
+
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.debug
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" // MediaPipe's keep rules
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    implementation "com.google.mediapipe:tasks-vision:1.2.3" // the website runs @mediapipe/tasks-vision 1.2.3
+    implementation "com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1"
+    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1" // order screenshots, read on the phone (batch 3)
+    implementation "androidx.webkit:webkit:1.12.1" // one sealed browser per store (batch 3)
+}

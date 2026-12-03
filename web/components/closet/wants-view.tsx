@@ -7,7 +7,7 @@ import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { OUTLINE, QUIET } from "./full-dialog";
 import { aged, decodeShop, editWants, isFresh, priceLine, recheck, sameAsk, searchSite, wantToJson, type Finds, type StoreAnswer, type Want } from "./shop.ts";
-import { mayShop, readSwitches } from "./shop-settings";
+import { readSwitches } from "./shop-settings";
 import { changeSaved, readSaved } from "./storage";
 
 const KEY = "closet-wants-v1", FINDS = "closet-finds-v1", CHANGED = "closet-wants";
@@ -68,7 +68,7 @@ export function useWants() {
 const tried = new Map<string, Date>();
 /** Searches the wants that are due again (shop.ts: recheck), one page at a time: a browser without locks never does. */
 function recheckWants() {
-  if (document.visibilityState !== "visible" || !readSwitches().shopping || !mayShop()) return;
+  if (document.visibilityState !== "visible" || !readSwitches().shopping) return;
   void navigator.locks?.request("closet-recheck", { ifAvailable: true }, async (mine) => {
     if (!mine) return;
     const as = (w: Want) => JSON.stringify(wantToJson(w));

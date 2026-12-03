@@ -11,6 +11,14 @@ import { WornPhoto } from "./outfit";
 import type { Product } from "./shop.ts";
 import type { Brief, Suggestion } from "./suggest.ts";
 
+const ASK = "Ask ChatGPT which one to buy", SIGN_IN = "Sign in with ChatGPT";
+
+/** The way to it on the results: until he is signed in, it says that. */
+export function AskChatGpt({ onClick }: { onClick: () => void }) {
+  const { gpt } = useChatGpt();
+  return <button type="button" onClick={onClick} className={`${OUTLINE} my-2`}>{gpt?.on ? ASK : SIGN_IN}</button>;
+}
+
 /** `card`: one find, as the results draw it. `foot`: "Did you buy it?", which must not hide behind this page. */
 export function AiPick({ brief, finds, closet, card, foot, onClose }: {
   brief: Brief; finds: Product[]; closet: Record<string, RailGarment[]>; card: (p: Product) => React.ReactNode; foot?: React.ReactNode; onClose: () => void;
@@ -50,7 +58,7 @@ export function AiPick({ brief, finds, closet, card, foot, onClose }: {
 
   const mine = new Map(Object.values(closet).flat().map((g) => [g.id, g]));
   return (
-    <FullDialog title={said ? "ChatGPT’s pick" : "Ask ChatGPT which one to buy"} onClose={onClose} className="sm:min-h-[calc(100svh-32px)]">
+    <FullDialog title={said ? "ChatGPT’s pick" : on ? ASK : SIGN_IN} onClose={onClose} className="sm:min-h-[calc(100svh-32px)]">
       <div className="flex flex-col gap-3 px-4 pb-6 pt-3 text-center">
         {said ? (
           <>

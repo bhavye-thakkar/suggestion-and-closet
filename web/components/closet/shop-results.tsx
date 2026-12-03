@@ -11,13 +11,14 @@
 import * as React from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { RailGarment } from "@/components/ui/product-rail-gallery";
-import { AiPick } from "./ai-pick";
+import { AiPick, AskChatGpt } from "./ai-pick";
+import { NOT_HERE } from "./chatgpt";
 import { useDark } from "./common";
-import { FullDialog, OUTLINE, QUIET, chip } from "./full-dialog";
+import { FullDialog, QUIET, chip } from "./full-dialog";
 import { GlassMenu, type GlassItem } from "./glass";
 import { WornPhoto } from "./outfit";
 import { AT_MYNTRA, COD, LINK_STORES, SORTS, STORE_NAMES, aged, alreadyOwn, alsoLookOn, askSite, cartLink, checked, fitsSize, goesWith, inSize, isFresh, keyOf, kindOf, mySizes, noSizes, once, percentOff, priceLine, priceSeen, readLook, rupees, sellsIt, sift, soldAt, storeLink, storesFor, type Finds, type Product, type Sift, type Sort, type StoreAnswer, type Want } from "./shop.ts";
-import { Password, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
+import { firstTime, onPc, readSwitches } from "./shop-settings";
 import { briefFor } from "./suggest.ts";
 import { dropWant, keepFinds, keepWant, readFinds, updateWant, useWants } from "./wants-view";
 import type { DayWeather } from "./weather.ts";
@@ -46,13 +47,13 @@ export type OnBought = (p: Product, size?: string, owned?: boolean) => void;
 // One search per want, however often React runs the effect (twice in development) and when it is closed and opened again
 // meanwhile: one request per store. It goes when its stores have answered and nobody looks at it.
 const searches = new Map<string, Search>();
-const left = (s: Search) => { if (s.done && !s.listeners.size && searches.get(s.want.id) === s) searches.delete(s.want.id); };
+const left = (s: Search) => { if (s.done && !s.listeners.size) searches.delete(s.want.id); };
 
 function start(want: Want): Search {
   const had = searches.get(want.id);
   if (had) return had;
   const sw = readSwitches();
-  const s: Search = { want, stores: sw.shopping && mayShop() ? storesFor(want, sw.on) : [], answers: [], old: {}, listeners: new Set(), told: [] };
+  const s: Search = { want, stores: sw.shopping ? storesFor(want, sw.on) : [], answers: [], old: {}, listeners: new Set(), told: [] };
   s.told = firstTime(s.stores);
   searches.set(want.id, s);
   keep(s);
@@ -116,8 +117,6 @@ function tally(finds: Product[], of: (p: Product) => string | null) {
 export function ShopResults({ want, closet, weather, onBought, onClose }: { want: Want; closet: Record<string, RailGarment[]>; weather: DayWeather | null; onBought: OnBought; onClose: () => void }) {
   const [search, setSearch] = React.useState<Search | null>(null);
   const [, bump] = React.useReducer((x: number) => x + 1, 0);
-  /** Goes up when the password is entered right here: the search runs again, now with stores. */
-  const [again, unlock] = React.useReducer((x: number) => x + 1, 0);
   const [by, setBy] = React.useState<Sift>({});
   const [drawn, setDrawn] = React.useState(PAGE);
   /** What ChatGPT is asked about: the finds as they stood at the tap. */
@@ -135,7 +134,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
       // closed for good (not React running the effect again): opening it later starts from what was kept
       window.setTimeout(() => left(s), 0);
     };
-  }, [want, again]);
+  }, [want]);
 
   // Ambara can't see a purchase (the shop's pages are the browser's), so it asks, once, on coming back from one
   const [went, setWent] = React.useState<Went | null>(null);
@@ -261,19 +260,16 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
           <p className="pb-1 text-[12.5px] text-muted-foreground">Add to cart and Order now open the shop’s own page. There you pick Cash on Delivery and place the order yourself.</p>
         )}
 
-        {onPc() && shown.some((p) => p.price > 0) && <button type="button" onClick={() => setAsked(briefFor(want, shown, closet, weather))} className={`${OUTLINE} my-2`}>Ask ChatGPT which one to buy</button>}
+        {!onPc() && shown.some((p) => p.price > 0) && <p className="pb-1 text-[12.5px] text-muted-foreground">{NOT_HERE}</p>}
+        {/* `key`: after its page closes, whether he is signed in is asked again */}
+        {onPc() && shown.some((p) => p.price > 0) && <AskChatGpt key={String(!!asked)} onClick={() => setAsked(briefFor(want, shown, closet, weather))} />}
 
         <ul className="flex flex-col divide-y divide-foreground/10">
           {shown.slice(0, drawn).map((p) => <Card key={keyOf(p)} p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} onOwn={hangs ? (size) => hang(p, size, true) : undefined} />)}
         </ul>
         {shown.length > drawn && <More key={drawn} onSeen={() => setDrawn((n) => n + PAGE)} />}
 
-        {done && !stores.length && !mayShop() && readSwitches().shopping ? (
-          <div className="mx-auto flex w-full max-w-sm flex-col gap-2 py-6">
-            <p className="text-[14px] text-muted-foreground">Shopping on this website is locked. Your password opens it in this browser for 30 days.</p>
-            <Password onIn={() => { searches.delete(want.id); unlock(); }} />
-          </div>
-        ) : done && !shown.length && (
+        {done && !shown.length && (
           <p className="py-6 text-center text-[14px] text-muted-foreground">
             {offline
               ? cut ? "No connection. Your wants are saved; search again from Wants when you’re online." : "No store answered. Your wants are saved; search again from Wants."

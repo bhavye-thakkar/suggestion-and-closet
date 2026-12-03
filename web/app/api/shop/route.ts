@@ -10,7 +10,7 @@
 //   app)", Accept, and what the store needs.
 // - One memory for the whole server, so a store is asked one thing at a time and a no is seen before the next one.
 // - It answers only on this PC (localhost) and only to this site's own pages; run the site with -H 127.0.0.1 too. On
-//   Vercel: only to who entered the owner's password, through the backend on Render (../hosted.ts, ADR-64).
+//   Vercel: to anyone on this site's own pages, through the backend on Render (../hosted.ts, ADR-65).
 // by its path, not "@/…": scripts/check-shop.mts runs this file in plain node
 import { makeWant, servedBy, type Want } from "../../../components/closet/shop.ts";
 import { allowed, awake, closed, engine, mayShop, noted, reply } from "../stores.ts";

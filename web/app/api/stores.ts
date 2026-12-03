@@ -11,7 +11,7 @@ import zlib from "node:zlib";
 import LIST from "../../shop-stores.json" with { type: "json" };
 // by its path, not "@/…": scripts/check-shop.mts and check-link.mts run these files in plain node
 import { READ_STORES, ShopEngine, decodeShop, encodeShop, movedTo, nextMidnight, sentHeaders, servedBy, unreadShop, type Send, type ShopData } from "../../components/closet/shop.ts";
-import { cookie, hosted, setCookie, signedIn } from "./hosted.ts";
+import { cookie, hosted, setCookie } from "./hosted.ts";
 
 // "until midnight" is the owner's midnight there too (Vercel's clock is on UTC)
 if (process.env.VERCEL) process.env.TZ = "Asia/Kolkata";
@@ -186,12 +186,10 @@ export function ownPage(req: Request) {
   return !site || site === "same-origin" || site === "none";
 }
 
-/** Who may ask for stores and product links: this PC, and on Vercel who entered the password. ChatGPT stays with fromHere. */
-export function mayShop(req: Request) {
-  const h = hosted();
-  return h ? ownPage(req) && signedIn(h, req) > 0 : fromHere(req);
-}
-export const closed = () => reply({ error: hosted() ? "Enter the password first: Settings, Shopping." : "This answers only on the PC it runs on." }, 403);
+/** Who may ask for stores and product links: this PC, and on Vercel anyone on the site's own pages. ChatGPT stays with fromHere.
+ *  ponytail: nobody is counted (Vercel's copies share no memory); a rate limit on /api in Vercel's Firewall, if it is overused */
+export const mayShop = (req: Request) => (hosted() ? ownPage(req) : fromHere(req));
+export const closed = () => reply({ error: hosted() ? "This answers only this website’s own pages." : "This answers only on the PC it runs on." }, 403);
 
 /** Only this PC, and only this site's own pages (not a renamed host). Never on Vercel, whatever a request says of itself. */
 export function fromHere(req: Request) {

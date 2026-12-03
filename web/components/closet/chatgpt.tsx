@@ -11,6 +11,9 @@ export type GptProblem = { words: string; usage: boolean };
 type Gpt = { on: boolean; email: string | null; known: boolean; told: boolean; busy: boolean; problem: GptProblem | null };
 export const SMALL = "text-[13px] leading-relaxed text-muted-foreground";
 
+/** Elsewhere than on the PC (ADR-65). */
+export const NOT_HERE = "Sign in with ChatGPT works in the phone’s app and on the website on your PC. Here it can’t: OpenAI allows it only in an app that runs on your own device.";
+
 /** What `path` on this site says to `body`; a refusal is thrown as a GptProblem. */
 export async function post<T>(path: string, body: object, signal?: AbortSignal): Promise<T> {
   let res: Response, j: T & { error?: string; usage?: boolean };
@@ -120,12 +123,12 @@ function OnThisPc() {
   return <GptSignIn chat={useChatGpt()} />;
 }
 
-/** The ChatGPT part of Settings. Elsewhere than on the PC nothing is asked: the sign-in can't come back there (ADR-64). */
+/** The ChatGPT part of Settings. Elsewhere than on the PC nothing is asked: OpenAI allows it only where the app runs on his own device (ADR-65). */
 export function ChatGptSettings() {
   return (
     <section aria-labelledby="set-gpt" className="flex flex-col gap-1.5">
       <h3 id="set-gpt" className="text-xs font-medium text-muted-foreground">ChatGPT</h3>
-      {onPc() ? <OnThisPc /> : <p className={SMALL}>ChatGPT works in the phone’s app and on the website on your PC, not on this copy: OpenAI’s sign-in comes back only to your own device.</p>}
+      {onPc() ? <OnThisPc /> : <p className={SMALL}>{NOT_HERE}</p>}
     </section>
   );
 }

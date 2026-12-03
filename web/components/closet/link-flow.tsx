@@ -19,7 +19,7 @@ import { MASK_SIDE, autoMask } from "./cutout.ts";
 import { FullDialog, OUTLINE, QUIET, SOLID, chip, escapes } from "./full-dialog";
 import { PAGE_STORES, addedOn, askLink, askPicture, findLink, guessViews, importedFrom, legsLook, linkTo, reads, searchOnly, shotLook, turnView, type Imported, type LinkTo, type ShotLook, type View } from "./link.ts";
 import { rupees, slotOf, type Product } from "./shop.ts";
-import { NOT_HERE, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
+import { firstTime, onPc, readSwitches } from "./shop-settings";
 import { BOTTOM } from "./stylist.ts";
 
 /** At most this many of a product's pictures are looked at (a back is often the fifth). */
@@ -108,7 +108,6 @@ type Reading = { to: LinkTo; got: Imported | null; why?: string; photos: string[
 type LinkPick = { to: LinkTo; got: Imported | null; front: string; views: Views; auto?: boolean };
 
 async function readAll(link: URL, bought: Product | undefined, signal: AbortSignal): Promise<Reading> {
-  if (!mayShop()) return { to: linkTo(link), got: bought ? importedFrom(bought) : null, why: NOT_HERE, photos: [], views: [] };
   const a = await askLink(link, readSwitches(), signal), { to, outcome } = a, name = to.name;
   // no answer, but the find in hand has its name, its price and a picture; after a no the store is left alone
   const got = bought && (a.got || outcome === "failed" || (searchOnly(to) && outcome === null)) ? importedFrom(bought, a.got) : a.got;

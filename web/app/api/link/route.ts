@@ -4,7 +4,7 @@
 //   Ambara reads and web/shop-stores.json allows.
 // - GET /api/link?store=…&picture=…: one picture of such a product, only from that store's own picture hosts, and only
 //   when the answer is a JPEG, PNG or WebP. No other address can be asked for: it is no proxy.
-// On Vercel both are asked from there, for who entered the owner's password (../hosted.ts).
+// On Vercel both are asked from there, for this site's own pages (../hosted.ts).
 // by its path, not "@/…": scripts/check-link.mts runs this file in plain node
 import { findLink, linkTo, pictureAt, pictureOf, pictureType, readLink } from "../../../components/closet/link.ts";
 import { allowed, closed, engine, mayShop, noted, reply } from "../stores.ts";

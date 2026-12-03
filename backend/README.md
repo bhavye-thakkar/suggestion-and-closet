@@ -36,17 +36,16 @@ With root directory `backend`, Render has no `../web/shop-stores.json` (files ou
 
 Not there: the owner's ChatGPT sign-in (it comes back to 127.0.0.1 and is sealed for the PC's Windows user), and `data/` (gitignored; Render's disk is empty again after each deploy, so refusals are forgotten too).
 
-### The website on Vercel uses it (ADR-64)
+### The website on Vercel uses it (ADR-64, ADR-65)
 
-`web/app/api/hosted.ts`. The owner types three settings in on Vercel (Project, Settings, Environment Variables, for Production) and deploys again:
+`web/app/api/hosted.ts`. Anyone may shop there. The owner types two settings in on Vercel (Project, Settings, Environment Variables, for Production) and deploys again:
 
 | Setting | Value |
 |---|---|
 | `AMBARA_BACKEND` | `https://suggestion-and-closet.onrender.com` |
 | `AMBARA_KEY` | exactly the one on Render, 32 characters or more |
-| `AMBARA_PASSWORD` | a new one, 16 characters or more; asked for on the site in Settings, Shopping, and kept for 30 days in that browser |
 
-One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there. To lock every browser out: change the password or the key, and deploy.
+One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there (the site's `/api/awake` then says `"ready":false`). To close it again: take out `AMBARA_KEY` there, and deploy. `AMBARA_PASSWORD` does nothing any more and can be taken out.
 
 There: searches through Render; product pages and their pictures straight from Vercel, as on the PC they go from the site's own server. Not Zara (its category list is kept for a week, and nothing is kept there), not ChatGPT. A store that says no is left alone until midnight in India by the browser (a cookie each), because Vercel and a free Render forget. Render's free service sleeps after 15 minutes without a visit and took about 75 seconds to wake on 3 Dec 2026: the site wakes it when it opens, and a search waits up to 45 seconds more, so the first one after a quiet time can fail. Search again a minute later. (A longer wait could pass the time Vercel's free plan gives one request.) Not seen yet: whether the stores answer a data centre at all.
 

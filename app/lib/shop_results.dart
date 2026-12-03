@@ -15,7 +15,7 @@ import 'package:flutter/services.dart' show PlatformException;
 
 import 'account.dart' show itemsFrom, kStoreAccounts;
 import 'account_flow.dart' show mayOpen, openStore, storeBoxes;
-import 'chatgpt_sheet.dart' show openGptPick;
+import 'chatgpt_sheet.dart' show AskGptText, openGptPick;
 import 'garment.dart';
 import 'nav.dart' show GlassItem, GlassMenu;
 import 'outfit.dart' show WornPhoto;
@@ -526,7 +526,7 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
                 openLink: (u) => _go(shown.where((p) => p.url == '$u').firstOrNull, u),
                 onAdd: _hangs ? _hang : null),
             style: _pill(context),
-            child: const Text('Ask ChatGPT which one to buy', textAlign: TextAlign.center),
+            child: const AskGptText(),
           ),
         ),
       const SizedBox(height: 4),

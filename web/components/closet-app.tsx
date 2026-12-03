@@ -21,7 +21,7 @@ import { SettingsDialog } from "@/components/closet/settings-dialog";
 import type { Product, Want } from "@/components/closet/shop.ts";
 import { OPEN_WANT } from "@/components/closet/shop-results";
 import { PlusSheet, ShopFlow } from "@/components/closet/shop-sheet";
-import { readSwitches, stillIn } from "@/components/closet/shop-settings";
+import { readSwitches, wake } from "@/components/closet/shop-settings";
 import { inkOn } from "@/components/closet/sky";
 import { keepForGood, readSaved, writeSaved } from "@/components/closet/storage";
 import { Quiz, StyleSheet, StylistIntro } from "@/components/closet/style-quiz";
@@ -196,7 +196,7 @@ export default function ClosetApp() {
   }, [photos, loaded, say, saveCloset]);
   React.useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   // it always opens on Wardrobe, whatever address it was left on; a section typed into the address works once it is open
-  React.useEffect(stillIn, []);
+  React.useEffect(wake, []);
   React.useEffect(() => startBack(`#${SECTIONS[HOME]!.id}`, () => { setSection(sectionAt()); setFresh(null); }), []);
 
   const category = RAIL_CATEGORIES[selected] ?? RAIL_CATEGORIES[0];

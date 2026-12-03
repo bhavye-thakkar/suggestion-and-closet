@@ -339,10 +339,11 @@ void main() {
         late BuildContext home;
         await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: Scaffold(body: Builder(builder: (c) {
           home = c;
-          return const SingleChildScrollView(child: ChatGptSection());
+          return const SingleChildScrollView(child: Column(children: [ChatGptSection(), AskGptText()]));
         }))));
         await tester.pumpAndSettle();
         expect(find.text('Continue with ChatGPT'), findsOneWidget, reason: why);
+        expect(find.text('Sign in with ChatGPT'), findsOneWidget, reason: why);
         bigEnough(tester, why);
 
         o.kept = signedIn;

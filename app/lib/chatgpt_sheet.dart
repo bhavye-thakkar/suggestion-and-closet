@@ -36,6 +36,20 @@ Widget _problem(BuildContext context, GptError e) {
   ]);
 }
 
+/// Until he is signed in, the way to it says that (as on the website).
+String _askOrSignIn() => chatGpt.on ? 'Ask ChatGPT which one to buy' : 'Sign in with ChatGPT';
+
+/// What the button on a want's results says.
+class AskGptText extends StatelessWidget {
+  const AskGptText({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    chatGpt.load(); // read once; it tells when it came
+    return ListenableBuilder(listenable: chatGpt, builder: (_, __) => Text(_askOrSignIn(), textAlign: TextAlign.center));
+  }
+}
+
 /// Not signed in, on its way, or signed in: what there is to say and tap.
 class GptSignIn extends StatelessWidget {
   const GptSignIn({super.key});
@@ -207,7 +221,7 @@ class _PickState extends State<_Pick> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Semantics(
               header: true,
-              child: Text(said == null ? 'Ask ChatGPT which one to buy' : 'ChatGPT’s pick',
+              child: Text(said == null ? _askOrSignIn() : 'ChatGPT’s pick',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface))),
           gap,
           if (text == null)

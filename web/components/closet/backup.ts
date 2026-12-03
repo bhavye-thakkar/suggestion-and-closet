@@ -101,9 +101,8 @@ export function readBackup(source: string): Backup {
 
 /** What is there plus what the file has; on a clash, what is there stays. Wants are the file's: they join those there are (wants-view.tsx). */
 export function mergeBackup(mine: Backup, file: Backup): Backup {
-  const closet: Closet = { ...mine.closet };
+  const closet: Closet = { ...mine.closet }, have = idsOf(mine.closet); // on any rail: the kind of a piece may have been changed since the export
   for (const [id, list] of Object.entries(file.closet)) {
-    const have = new Set((mine.closet[id] ?? []).map((g) => g.id));
     closet[id] = [...(mine.closet[id] ?? []), ...list.filter((g) => !have.has(g.id))];
   }
   const taste = mine.taste && !isEmptyTaste(mine.taste) ? mine.taste : file.taste ?? mine.taste;
@@ -114,6 +113,15 @@ export function mergeBackup(mine: Backup, file: Backup): Backup {
     ...(taste ? { taste } : {}),
     ...(file.wants ? { wants: file.wants } : {}),
   };
+}
+
+const idsOf = (c: Closet) => new Set(Object.values(c).flat().map((g) => g.id));
+
+/** `now` without an import: `before` it, and what it `put` there. What was added since stays; after "Add" so do other
+ *  changes since. */
+export function undoImport(now: Closet, before: Closet, put: Closet, replaced: boolean): Closet {
+  const had = idsOf(before), came = idsOf(put);
+  return Object.fromEntries(Object.entries(now).map(([id, list]) => [id, [...(replaced ? before[id] ?? [] : []), ...list.filter((g) => (had.has(g.id) ? !replaced : !came.has(g.id)))]]));
 }
 
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;

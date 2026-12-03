@@ -37,7 +37,7 @@ for (const c of cases.pages!) {
   } catch { /* null */ }
   assert.deepEqual(got, c.got, String(c.url));
 }
-for (const c of cases.bought!) assert.deepEqual(importedFrom(c.product as Product), c.got);
+for (const c of cases.bought!) assert.deepEqual(importedFrom(c.product as Product, c.page as Imported | undefined), c.got);
 
 // which photo is which: a guess, then the owner's taps
 for (const c of cases.views!) assert.deepEqual(guessViews(c.shots as ShotLook[]), c.views, String(c.name));

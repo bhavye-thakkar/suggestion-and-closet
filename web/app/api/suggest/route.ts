@@ -25,7 +25,8 @@ export async function POST(req: Request) {
     const signal = AbortSignal.any([req.signal, AbortSignal.timeout(100_000)]);
     const res = await backend(ask ? "/suggest/ask" : "/suggest/draft", ask ? { brief: q.brief, text: q.text } : q.brief, signal);
     return reply(await res.json().catch(() => ({ error: "That couldn’t be read." })), res.status);
-  } catch {
+  } catch (e) {
+    if ((e as Error).name === "TimeoutError") return reply({ error: "ChatGPT took too long. Ask again." }, 504);
     return reply({ error: "The backend isn’t running on this PC (backend/README.md)." }, 502);
   }
 }

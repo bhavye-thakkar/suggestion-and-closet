@@ -138,7 +138,8 @@ export function SearchDialog({ closet, onOpen, onClose }: { closet: Closet; onOp
 export function CleanupDialog({ pieces, onDone, onClose }: { pieces: Placed[]; onDone: (changed: Record<string, RailGarment>) => void; onClose: () => void }) {
   const [on, setOn] = React.useState(() => new Set(pieces.map((p) => p.piece.id)));
   const [done, setDone] = React.useState<number | null>(null); // how many so far, while it runs
-  const stop = React.useRef(false);
+  const stop = React.useRef(false), [stopping, setStopping] = React.useState(false);
+  const halt = () => { stop.current = true; setStopping(true); };
   const n = on.size;
   const run = async () => {
     const out: Record<string, RailGarment> = {};
@@ -157,9 +158,16 @@ export function CleanupDialog({ pieces, onDone, onClose }: { pieces: Placed[]; o
     onDone(out);
   };
   const running = done !== null;
+  // a second Back would leave the site with the photos cut out so far: the browser asks first
+  React.useEffect(() => {
+    if (!running) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [running]);
   return (
     // Back while it runs is its Stop, so the photos already cut out are kept
-    <FullDialog title="Cut out your photos" onClose={() => { if (!running) onClose(); }} onBack={() => { if (running) stop.current = true; else onClose(); }}>
+    <FullDialog title="Cut out your photos" onClose={() => { if (!running) onClose(); }} onBack={() => { if (running) halt(); else onClose(); }}>
       <div className="flex flex-col gap-3 px-5 pb-6 pt-1">
         <p className="text-center text-[13px] text-muted-foreground">The background comes away in your browser; the photo you took is kept, so Edit can cut it again.</p>
         {pieces.length === 0 ? (
@@ -180,8 +188,8 @@ export function CleanupDialog({ pieces, onDone, onClose }: { pieces: Placed[]; o
         {running ? (
           <>
             <progress value={done} max={n} aria-label="Cutting out" className="h-1.5 w-full overflow-hidden rounded-full accent-current" />
-            <p role="status" className="text-center text-muted-foreground">Cutting out {Math.min(done + 1, n)} of {n}…</p>
-            <button type="button" onClick={() => { stop.current = true; }} className={`${QUIET} self-center`}>Stop</button>
+            <p role="status" className="text-center text-muted-foreground">{stopping ? "Stopping after this photo…" : `Cutting out ${Math.min(done + 1, n)} of ${n}…`}</p>
+            <button type="button" disabled={stopping} onClick={halt} className={`${QUIET} self-center`}>Stop</button>
           </>
         ) : (
           <>

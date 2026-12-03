@@ -7,7 +7,7 @@ import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { OUTLINE, QUIET } from "./full-dialog";
 import { aged, decodeShop, editWants, isFresh, priceLine, recheck, sameAsk, searchSite, wantToJson, type Finds, type StoreAnswer, type Want } from "./shop.ts";
-import { readSwitches } from "./shop-settings";
+import { mayShop, readSwitches } from "./shop-settings";
 import { changeSaved, readSaved } from "./storage";
 
 const KEY = "closet-wants-v1", FINDS = "closet-finds-v1", CHANGED = "closet-wants";
@@ -68,7 +68,7 @@ export function useWants() {
 const tried = new Map<string, Date>();
 /** Searches the wants that are due again (shop.ts: recheck), one page at a time: a browser without locks never does. */
 function recheckWants() {
-  if (document.visibilityState !== "visible" || !readSwitches().shopping) return;
+  if (document.visibilityState !== "visible" || !readSwitches().shopping || !mayShop()) return;
   void navigator.locks?.request("closet-recheck", { ifAvailable: true }, async (mine) => {
     if (!mine) return;
     const as = (w: Want) => JSON.stringify(wantToJson(w));
@@ -109,14 +109,22 @@ function ago(t: Date, now = Date.now()) {
 export function WantsView({ onOpen, onFind, brief = false }: { onOpen: (w: Want) => void; onFind: () => void; brief?: boolean }) {
   const wants = useWants();
   const [gone, setGone] = React.useState<Want | null>(null); // the one just deleted, for Undo
+  const [failed, setFailed] = React.useState("");
+  const drop = (w: Want) => dropWant(w.id).then(() => { setGone(w); setFailed(""); }, () => setFailed(`“${w.words}” couldn’t be deleted. It is still here.`));
+  const back = (w: Want) => keepWant(w).then(() => { setGone(null); setFailed(""); }, () => setFailed(`“${w.words}” couldn’t be put back. Try Undo again.`));
   if (wants === null) return brief ? null : <div className="min-h-40" aria-busy="true" />;
   if (!wants) return <p role="alert" className="px-6 pt-5 text-center text-sm">Your wants can’t be read just now. They are still saved: reload the page.</p>;
   const find = <button type="button" onClick={onFind} className={`${OUTLINE} mt-3 w-auto! self-center`}><Plus aria-hidden="true" className="size-5" /> Find something to buy</button>;
-  const undo = gone && (
-    <p role="status" className="flex min-h-11 items-center justify-center gap-1 text-sm text-muted-foreground">
-      Deleted “{gone.words}”.
-      <button type="button" onClick={() => { void keepWant(gone); setGone(null); }} className={`${QUIET} text-foreground`}>Undo</button>
-    </p>
+  const undo = (
+    <>
+      {gone && (
+        <p role="status" className="flex min-h-11 items-center justify-center gap-1 text-sm text-muted-foreground">
+          Deleted “{gone.words}”.
+          <button type="button" onClick={() => void back(gone)} className={`${QUIET} text-foreground`}>Undo</button>
+        </p>
+      )}
+      {failed && <p role="alert" className="text-center text-sm">{failed}</p>}
+    </>
   );
   if (!wants.length && brief) return <div className="flex flex-col items-center">{undo}{find}</div>;
   if (!wants.length) {
@@ -142,7 +150,7 @@ export function WantsView({ onOpen, onFind, brief = false }: { onOpen: (w: Want)
                 {w.lastChecked ? [`${w.count} last time`, !!w.fresh?.length && `${w.fresh.length} new`, `checked ${ago(w.lastChecked)}`].filter(Boolean).join(" · ") : "Not searched yet"}
               </span>
             </button>
-            <button type="button" aria-label={`Delete ${w.words}`} onClick={() => { setGone(w); void dropWant(w.id); }} className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="button" aria-label={`Delete ${w.words}`} onClick={() => void drop(w)} className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
               <Trash2 aria-hidden="true" className="size-5" />
             </button>
           </li>

@@ -320,10 +320,12 @@ function readFlipkartPage(to: LinkTo, body: string) {
   throw new Error("Not the product asked for");
 }
 
-/** Bought from a result whose page isn't read, or didn't answer: what the result itself says. */
-export function importedFrom(p: Product): Imported {
-  const store = servedBy(p.store), look = readLook(p);
-  return {
+/** The find `p` that was bought: what its page said, else what the result itself says. A Shopify page opens on the
+ *  product's first colour, so of a find in another one (`?variant=`) the colour and the pictures are the find's. */
+export function importedFrom(p: Product, page?: Imported | null): Imported {
+  const store = servedBy(p.store), look = readLook(p), other = p.url.includes("?variant=");
+  if (page && !other) return page;
+  const own: Imported = {
     store,
     name: shortName(p.name, p.brand),
     link: linkTo(new URL(p.url)).link ?? p.url,
@@ -336,6 +338,7 @@ export function importedFrom(p: Product): Imported {
     inStock: p.sizesInStock ? p.sizes : [],
     images: [p.image, ...(p.images ?? [])].map((i) => pictureAt(store, i)).filter((i) => i != null),
   };
+  return page ? { ...page, colour: own.colour ?? page.colour, images: own.images } : own;
 }
 
 /** Where each store keeps its pictures (a Shopify shop: Shopify's host or its own): one anywhere else is left out. */

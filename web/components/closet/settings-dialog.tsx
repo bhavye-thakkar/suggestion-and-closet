@@ -11,7 +11,7 @@ import { BackArrow } from "./common";
 import { ShopSettings } from "./shop-settings";
 import type { LiveDay } from "./today";
 
-const MAX_BYTES = 120 * 1024 * 1024;
+const MAX_BYTES = 400 * 1024 * 1024; // a browser's longest text is about 500 MB
 const ROW = "flex min-h-12 items-center justify-between gap-3";
 const PILL = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const SOLID = "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -22,12 +22,17 @@ export function SettingsDialog({ open, onOpenChange, day, data, onImport, askCit
   day: LiveDay;
   /** Everything there is now. */
   data: Backup;
-  onImport: (data: Backup) => void;
+  /** `replaced`: what was there goes. */
+  onImport: (data: Backup, replaced: boolean) => void;
   askCity: () => void;
 }) {
   const [file, setFile] = React.useState<Backup | null>(null);
   const [note, setNote] = React.useState("");
   const pick = React.useRef<HTMLInputElement>(null);
+
+  // counted only while open (it looks at every picture), and kept for the closing fade
+  const has = React.useRef("");
+  if (open) has.current = countBackup(data);
 
   usePage(() => onOpenChange(false), open);
   React.useEffect(() => { if (!open) { setFile(null); setNote(""); } }, [open]);
@@ -54,7 +59,7 @@ export function SettingsDialog({ open, onOpenChange, day, data, onImport, askCit
     }
   };
 
-  const bring = (next: Backup) => { onImport(next); onOpenChange(false); };
+  const bring = (next: Backup, replaced: boolean) => { onImport(next, replaced); onOpenChange(false); };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -86,15 +91,15 @@ export function SettingsDialog({ open, onOpenChange, day, data, onImport, askCit
           <section aria-labelledby="set-data" className="flex flex-col gap-3">
             <div>
               <h3 id="set-data" className="text-xs font-medium text-muted-foreground">Your data</h3>
-              <p className="mt-1 text-sm">{countBackup(data)}.</p>
+              <p className="mt-1 text-sm">{has.current}.</p>
               <p className="mt-1 text-xs text-muted-foreground">Kept in this browser only. Export makes one file with everything, photos too. Import it here or in the app.</p>
             </div>
             {file ? (
               <div className="flex flex-col gap-3 rounded-xl border border-border p-4">
                 <p className="text-sm">The file has {countBackup(file)}.</p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className={SOLID} onClick={() => bring(mergeBackup(data, file))}>Add to mine</button>
-                  <button type="button" className={PILL} onClick={() => bring(file)}>Replace mine</button>
+                  <button type="button" className={SOLID} onClick={() => bring(mergeBackup(data, file), false)}>Add to mine</button>
+                  <button type="button" className={PILL} onClick={() => bring(file, true)}>Replace mine</button>
                   <button type="button" className={PILL} onClick={() => setFile(null)}>Cancel</button>
                 </div>
                 <p className="text-xs text-muted-foreground">Add keeps everything you have. Replace swaps it for the file, but your wants stay. You can undo either right after.</p>

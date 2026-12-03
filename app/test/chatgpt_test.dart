@@ -58,6 +58,7 @@ class OpenAi {
     jsonEncode({'type': 'response.completed', 'response': <String, Object?>{}}),
   ];
   String? kept;
+  Completer<void>? hold; // a renewal waits for it
   DateTime now = DateTime(2026, 12, 2, 18);
 
   Future<http.StreamedResponse> _answer(http.BaseRequest q, http.ByteStream body) async {
@@ -76,6 +77,7 @@ class OpenAi {
         expect(f['client_id'], 'oaiapp_x');
         expect(f['resource'], 'https://api.openai.com/v1');
         if (f['grant_type'] == 'refresh_token') {
+          await hold?.future;
           if (refresh != 'ok') return json({'error': refresh}, 400);
           return json({'access_token': 'A${++tokens}', 'refresh_token': 'R$tokens', 'expires_in': 3600});
         }
@@ -276,6 +278,19 @@ void main() {
     o.refresh = 'invalid_grant';
     await expectLater(c.ask('f'), throwsA(isA<GptError>().having((e) => e.words, 'words', startsWith('Your ChatGPT sign-in has ended'))));
     expect(c.on, false);
+  });
+
+  test('signed out while a renewal is under way: it stays so, and the new session is ended too', () async {
+    final o = OpenAi(), c = o.make();
+    await c.signIn();
+    o.now = o.now.add(const Duration(hours: 2));
+    o.hold = Completer();
+    final answer = expectLater(c.ask('hi'), throwsA(isA<GptError>().having((e) => e.words, 'words', 'Continue with ChatGPT first.')));
+    await pumpEventQueue();
+    await c.signOut();
+    o.hold!.complete();
+    await answer;
+    expect([c.on, o.revoked, o.asked, o.record.containsKey('access')], [false, 2, isEmpty, false]);
   });
 
   test('a refusal, a limit and a cut-off answer are said in words', () async {

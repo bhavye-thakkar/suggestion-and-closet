@@ -52,10 +52,14 @@ Iterable<(String, String, Owned)> _codes(List<Owned> closet) sync* {
   }
 }
 
-/// One line of plain text, at most [most] letters: a store's product name can't add lines of its own to the message.
+/// A letter nobody sees (the two joiners of Indian scripts stay).
+bool _unseen(int c) => c == 0x200b || c == 0x200e || c == 0x200f || c >= 0x202a && c <= 0x202e || c >= 0x2060 && c <= 0x206f || c >= 0xe0000 && c <= 0xe007f;
+
+/// One line of plain text, at most [most] letters: a store's product name can't add lines of its own to the message, nor
+/// letters nobody sees.
 String _clean(String s, int most) {
-  final one = s.split(RegExp(r'[\s\x85]+')).where((w) => w.isNotEmpty).join(' ');
-  return String.fromCharCodes(one.runes.where((c) => c >= 0x20 && (c < 0x7f || c > 0x9f)).take(most));
+  final one = s.replaceAll('\uFEFF', '').split(RegExp(r'[\s\x85]+')).where((w) => w.isNotEmpty).join(' ');
+  return String.fromCharCodes(one.runes.where((c) => c >= 0x20 && (c < 0x7f || c > 0x9f) && !_unseen(c)).take(most));
 }
 
 String _line(List<String?> parts) => parts.nonNulls.map((p) => _clean(p, 120)).where((p) => p.isNotEmpty).join(' · ');

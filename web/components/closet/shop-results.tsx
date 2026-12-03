@@ -17,14 +17,14 @@ import { FullDialog, OUTLINE, QUIET, chip } from "./full-dialog";
 import { GlassMenu, type GlassItem } from "./glass";
 import { WornPhoto } from "./outfit";
 import { AT_MYNTRA, COD, LINK_STORES, SORTS, STORE_NAMES, aged, alreadyOwn, alsoLookOn, askSite, cartLink, checked, fitsSize, goesWith, inSize, isFresh, keyOf, kindOf, mySizes, noSizes, once, percentOff, priceLine, priceSeen, readLook, rupees, sellsIt, sift, soldAt, storeLink, storesFor, type Finds, type Product, type Sift, type Sort, type StoreAnswer, type Want } from "./shop.ts";
-import { firstTime, readSwitches } from "./shop-settings";
+import { NOT_HERE, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
 import { briefFor } from "./suggest.ts";
 import { dropWant, keepFinds, keepWant, readFinds, updateWant, useWants } from "./wants-view";
 import type { DayWeather } from "./weather.ts";
 
 /** `want`: as it is kept in Wants, with its count and time once the stores answered; `saving`: on its way there.
  *  `old`: what each store had the last time, shown until it answers. */
-type Search = { want: Want; stores: string[]; answers: StoreAnswer[]; old: Record<string, Product[]>; saving?: boolean; listeners: Set<() => void>; /** Tier B stores asked for the first time (shop-settings.tsx). */ told: string[] };
+type Search = { want: Want; stores: string[]; answers: StoreAnswer[]; old: Record<string, Product[]>; saving?: boolean; /** Every store answered. */ done?: boolean; listeners: Set<() => void>; /** Tier B stores asked for the first time (shop-settings.tsx). */ told: string[] };
 /** Every find there is now, the stores in the order asked. */
 const findsOf = ({ stores, answers, old }: Pick<Search, "stores" | "answers" | "old">) =>
   once(stores.flatMap((s) => answers.find((a) => a.store === s && a.outcome === "found")?.products ?? old[s] ?? []));
@@ -43,18 +43,20 @@ function wentFrom(want: Want): Went | null {
 }
 /** A find was bought, in `size` (absent: not known), or is `owned` already: closet-app.tsx makes the piece and hangs it. */
 export type OnBought = (p: Product, size?: string, owned?: boolean) => void;
-// One search per want shown, however often React runs the effect (twice in development): one request per store.
-const searches = new WeakMap<Want, Search>();
+// One search per want, however often React runs the effect (twice in development) and when it is closed and opened again
+// meanwhile: one request per store. It goes when its stores have answered and nobody looks at it.
+const searches = new Map<string, Search>();
+const left = (s: Search) => { if (s.done && !s.listeners.size) searches.delete(s.want.id); };
 
 function start(want: Want): Search {
-  const had = searches.get(want);
+  const had = searches.get(want.id);
   if (had) return had;
   const sw = readSwitches();
-  const s: Search = { want, stores: sw.shopping ? storesFor(want, sw.on) : [], answers: [], old: {}, listeners: new Set(), told: [] };
+  const s: Search = { want, stores: sw.shopping && mayShop() ? storesFor(want, sw.on) : [], answers: [], old: {}, listeners: new Set(), told: [] };
   s.told = firstTime(s.stores);
-  searches.set(want, s);
+  searches.set(want.id, s);
   keep(s);
-  void search(s);
+  void search(s).finally(() => { s.done = true; left(s); });
   return s;
 }
 async function search(s: Search) {
@@ -65,12 +67,12 @@ async function search(s: Search) {
   s.listeners.forEach((l) => l());
   const came = (await Promise.all(ask.map((store) => askSite(store, want).then((a) => {
     s.answers = [...s.answers, a];
+    if (a.outcome === "found") void keepFinds(want.id, [a]); // at once: a reload halfway asks only the others
     s.listeners.forEach((l) => l());
     return a;
   })))).filter((a) => a.outcome === "found");
   // offline, switched off, or every store kept away: nothing was checked (shop_results.dart)
   if (!came.length) return;
-  void keepFinds(want.id, came);
   const ids = findsOf(s).filter((p) => inSize(p, want)).map(keyOf);
   s.want = checked(want, ids.length, new Date(), ids);
   void updateWant(s.want).catch(() => {}); // only if it is still kept: taken out here or in Wants meanwhile, it stays out
@@ -129,7 +131,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
       s.listeners.delete(bump);
       try { sessionStorage.removeItem(OPEN_WANT); } catch { /* as above */ }
       // closed for good (not React running the effect again): opening it later starts from what was kept
-      window.setTimeout(() => { if (!s.listeners.size) searches.delete(want); }, 0);
+      window.setTimeout(() => left(s), 0);
     };
   }, [want]);
 
@@ -186,7 +188,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
     <a key={s} href={storeLink(s, want)} target="_blank" rel="noopener noreferrer" className={`${chip(false)} min-h-12`}>{name(s)} <ArrowUpRight aria-hidden="true" className="size-4 opacity-65" /></a>
   ));
   const unsaid = size ? stores.filter((s) => every.some((p) => p.store === s && noSizes(p)) && !all.some((p) => p.store === s)) : NONE;
-  const offline = done && stores.length > 0 && answers.every((a) => a.outcome === "failed");
+  const offline = done && stores.length > 0 && answers.every((a) => a.outcome === "failed"), cut = offline && !navigator.onLine;
   const toggle = () => {
     if (!search) return;
     if (kept) return void dropWant(want.id).catch(() => {});
@@ -257,7 +259,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
           <p className="pb-1 text-[12.5px] text-muted-foreground">Add to cart and Order now open the shop’s own page. There you pick Cash on Delivery and place the order yourself.</p>
         )}
 
-        {shown.some((p) => p.price > 0) && <button type="button" onClick={() => setAsked(briefFor(want, shown, closet, weather))} className={`${OUTLINE} my-2`}>Ask ChatGPT which one to buy</button>}
+        {onPc() && shown.some((p) => p.price > 0) && <button type="button" onClick={() => setAsked(briefFor(want, shown, closet, weather))} className={`${OUTLINE} my-2`}>Ask ChatGPT which one to buy</button>}
 
         <ul className="flex flex-col divide-y divide-foreground/10">
           {shown.slice(0, drawn).map((p) => <Card key={keyOf(p)} p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} onOwn={hangs ? (size) => hang(p, size, true) : undefined} />)}
@@ -267,9 +269,9 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
         {done && !shown.length && (
           <p className="py-6 text-center text-[14px] text-muted-foreground">
             {offline
-              ? "No connection. Your wants are saved; search again from Wants when you’re online."
+              ? cut ? "No connection. Your wants are saved; search again from Wants when you’re online." : "No store answered. Your wants are saved; search again from Wants."
               : !stores.length
-                ? "No store is switched on for this. The stores below open in your browser."
+                ? `${mayShop() ? "No store is switched on for this." : NOT_HERE} The stores below open in your browser.`
                 : filtered
                   ? "Nothing left with these filters. Take one off to see more."
                   : every.length
@@ -277,9 +279,9 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
                   : `Nothing${prices ? ` ${prices}` : ""} in these stores. Try other words${prices ? ", another price," : ""} or the stores below.`}
           </p>
         )}
-        {offline && shown.length > 0 && <p className="text-[13.5px]">No connection: these are the finds from last time.</p>}
+        {offline && shown.length > 0 && <p className="text-[13.5px]">{cut ? "No connection" : "No store answered"}: these are the finds from last time.</p>}
         {[
-          ...(offline ? NONE : missing).map((a): [string, string] => [a.store, a.outcome === "off" ? "is off on this PC (web/shop-stores.json)." : a.outcome === "later" ? "next time." : "didn’t answer."]),
+          ...(offline ? NONE : missing).map((a): [string, string] => [a.store, a.outcome === "off" ? (onPc() ? "is off on this PC (web/shop-stores.json)." : "isn’t searched from here.") : a.outcome === "later" ? "next time." : "didn’t answer."]),
           ...unsaid.map((s): [string, string] => [s, "doesn’t say its sizes."]),
         ].map(([s, why]) => (
           <p key={`${s} ${why}`} className="flex flex-wrap items-center justify-center gap-x-1 text-[13.5px]">

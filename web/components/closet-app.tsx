@@ -8,7 +8,7 @@ import { ArrowUpRight, ChevronDown, Search, Settings, Sparkles } from "lucide-re
 import { AddSheet, PieceReview } from "@/components/add-flow";
 import { AddPieceDialog } from "@/components/add-piece-dialog";
 import { BackStep, startBack } from "@/components/closet/back.ts";
-import { isPhoto, type Backup } from "@/components/closet/backup";
+import { isPhoto, undoImport, type Backup } from "@/components/closet/backup";
 import { RAIL_CATEGORIES, SECTIONS, emptyCloset, startingCloset, type Closet } from "@/components/closet/catalog";
 import { CityDialog } from "@/components/closet/city-dialog";
 import { useDark, useReducedMotion } from "@/components/closet/common";
@@ -21,7 +21,7 @@ import { SettingsDialog } from "@/components/closet/settings-dialog";
 import type { Product, Want } from "@/components/closet/shop.ts";
 import { OPEN_WANT } from "@/components/closet/shop-results";
 import { PlusSheet, ShopFlow } from "@/components/closet/shop-sheet";
-import { readSwitches } from "@/components/closet/shop-settings";
+import { readSwitches, stillIn } from "@/components/closet/shop-settings";
 import { inkOn } from "@/components/closet/sky";
 import { keepForGood, readSaved, writeSaved } from "@/components/closet/storage";
 import { Quiz, StyleSheet, StylistIntro } from "@/components/closet/style-quiz";
@@ -53,16 +53,18 @@ function readCloset(saved: unknown): Closet {
   return base;
 }
 
-/** The saved closet and photos; a closet an earlier version left in localStorage moves over. */
-async function load(): Promise<{ closet: Closet; photos: string[] }> {
+/** The saved closet and photos; a closet an earlier version left in localStorage moves over. `kept`: that is how they are on the disk. */
+async function load(): Promise<{ closet: Closet; photos: string[]; kept: { closet?: Closet; photos?: string[] } }> {
   const [saved, photos] = await Promise.all([readSaved<unknown>(KEY), readSaved<unknown>(PHOTOS)]);
   let old: unknown;
   if (saved === undefined) {
     try { old = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { old = {}; /* unreadable, so not a new one: the built-in closet */ }
   }
   const closet = readCloset(saved ?? old);
-  return { closet, photos: [...new Set([...(Array.isArray(photos) ? photos.filter(isPhoto) : []), ...ownPhotos(closet)])] };
+  const all = [...new Set([...(Array.isArray(photos) ? photos.filter(isPhoto) : []), ...ownPhotos(closet)])];
+  return { closet, photos: all, kept: { closet: saved === undefined ? undefined : closet, photos: Array.isArray(photos) && photos.length === all.length ? all : undefined } };
 }
+const notSaved = (what: string, e: unknown) => `Could not save the ${what}: ${(e as Error | null)?.name === "QuotaExceededError" ? "this browser's storage is full" : "this browser didn't take it"}.`;
 
 /** The section in the address (#today). */
 const HOME = SECTIONS.findIndex((s) => s.id === "wardrobe");
@@ -81,6 +83,8 @@ export default function ClosetApp() {
   const [loaded, setLoaded] = React.useState(false);
   /** The saved closet is in, or can't be read: only then do the Wardrobe and the bar paint, so their first paint is the one that stays. */
   const [ready, setReady] = React.useState(false);
+  /** Why the saved closet isn't here. Until it is, nothing can be added: it would be lost. */
+  const [trouble, setTrouble] = React.useState("");
   /** The category "Add a piece" opens on (its tips first); null = closed. */
   const [adding, setAdding] = React.useState<string | null>(null);
   /** The drawings form, from "No photo? Pick a drawing". */
@@ -134,27 +138,45 @@ export default function ClosetApp() {
   React.useEffect(() => {
     let gone = false;
     // storage that never answers (an old Safari bug) still gets a Wardrobe: an empty one, swapped if the saved one comes
-    const slow = window.setTimeout(() => setReady(true), 1000);
+    const slow = window.setTimeout(() => { setReady(true); setTrouble("Still reading your closet…"); }, 1000);
     load().then(
-      (s) => { if (!gone) { setCloset(s.closet); setPhotos(s.photos); setLoaded(true); setReady(true); } },
-      () => { if (!gone) { setReady(true); say("This browser won't keep your closet (private window?). Export it before you leave."); } },
-    );
+      (s) => { if (!gone) { onDisk.current = s.kept; setCloset(s.closet); setPhotos(s.photos); setLoaded(true); setReady(true); setTrouble(""); } },
+      () => { if (!gone) { setReady(true); setTrouble("Your closet can’t be read just now. What was saved is still there: reload the page. Some private windows can’t keep a closet at all."); } },
+    ).finally(() => window.clearTimeout(slow));
     return () => { gone = true; window.clearTimeout(slow); };
-  }, [say]);
+  }, []);
+  /** The closet and the photos as they are on the disk: loading them, or what another tab saved, is nothing to save. */
+  const onDisk = React.useRef<{ closet?: Closet; photos?: string[] }>({});
+  /** The other tabs, told after each save: they read it again, or an older one would be written over it there. */
+  const tabs = React.useRef<BroadcastChannel | null>(null);
+  React.useEffect(() => {
+    const ch = (tabs.current = new BroadcastChannel("ambara-closet"));
+    // ponytail: changed in both tabs within the same second, the last save stays
+    ch.onmessage = () => void load().then((s) => {
+      if (unsaved.current) return;
+      onDisk.current = s.kept;
+      setCloset(s.closet);
+      setPhotos(s.photos);
+    }).catch(() => {});
+    return () => ch.close();
+  }, []);
   // The closet is saved a moment after it last changed, not on every change: a hanger carried along the rail changes it on
   // every swap, and each save copies every photo in it. Hiding or leaving the page saves at once.
   const unsaved = React.useRef(false);
   const saveCloset = React.useCallback(() => {
     if (!unsaved.current) return;
     unsaved.current = false;
+    onDisk.current.closet = closetRef.current;
     writeSaved(KEY, closetRef.current).then(
-      () => { try { localStorage.removeItem(KEY); } catch { /* the old copy can stay */ } },
-      () => say("Could not save the closet: this browser's storage is full."),
+      () => { tabs.current?.postMessage(""); try { localStorage.removeItem(KEY); } catch { /* the old copy can stay */ } },
+      // tried again with the next change, when a photo is forgotten and when the page is left
+      (e) => { unsaved.current = true; onDisk.current.closet = undefined; say(notSaved("closet", e)); },
     );
   }, [say]);
   React.useEffect(() => {
     if (!loaded) return;
-    unsaved.current = true;
+    unsaved.current = closet !== onDisk.current.closet;
+    if (!unsaved.current) return;
     const t = window.setTimeout(saveCloset, 400);
     return () => window.clearTimeout(t);
   }, [closet, loaded, saveCloset]);
@@ -165,11 +187,16 @@ export default function ClosetApp() {
     return () => { window.removeEventListener("pagehide", saveCloset); document.removeEventListener("visibilitychange", hidden); };
   }, [saveCloset]);
   React.useEffect(() => {
-    if (!loaded) return;
-    writeSaved(PHOTOS, photos).catch(() => say("Could not save the photo: this browser's storage is full."));
-  }, [photos, loaded, say]);
+    if (!loaded || photos === onDisk.current.photos) return;
+    onDisk.current.photos = photos;
+    writeSaved(PHOTOS, photos).then(
+      () => { tabs.current?.postMessage(""); saveCloset(); },
+      (e) => { onDisk.current.photos = undefined; say(notSaved("photo", e)); },
+    );
+  }, [photos, loaded, say, saveCloset]);
   React.useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   // it always opens on Wardrobe, whatever address it was left on; a section typed into the address works once it is open
+  React.useEffect(stillIn, []);
   React.useEffect(() => startBack(`#${SECTIONS[HOME]!.id}`, () => { setSection(sectionAt()); setFresh(null); }), []);
 
   const category = RAIL_CATEGORIES[selected] ?? RAIL_CATEGORIES[0];
@@ -214,6 +241,7 @@ export default function ClosetApp() {
   };
 
   const add = (cat: string, piece: RailGarment) => {
+    keepForGood();
     setCloset((c) => ({ ...c, [cat]: [...(c[cat] ?? []), piece] }));
     setAdding(null);
     setDrawing(null);
@@ -298,7 +326,6 @@ export default function ClosetApp() {
   };
 
   const keepPhoto = (p: string) => {
-    keepForGood();
     setPhotos((list) => [p, ...list.filter((x) => x !== p)].slice(0, MAX_PHOTOS));
   };
   const forgetPhoto = (p: string) => {
@@ -307,20 +334,21 @@ export default function ClosetApp() {
     say("Forgot a photo", () => setPhotos(before));
   };
 
-  const data: Backup | null = day && { closet, photos, day: day.data, taste: taste.taste, wants: wants ?? undefined };
-  const bring = (b: Backup) => {
+  const data: Backup | null = day && loaded ? { closet, photos, day: day.data, taste: taste.taste, wants: wants ?? undefined } : null;
+  const bring = (b: Backup, replaced: boolean) => {
     if (!day) return;
-    const before = { closet, photos, day: day.data, taste: taste.taste };
+    keepForGood();
+    const before = { closet, photos, day: day.data, taste: taste.taste }, brought = readCloset(b.closet);
     const came = addWants(b.wants ?? []).catch(() => null);
-    const put = (x: Backup) => {
-      setCloset(readCloset(x.closet));
+    const put = (x: Backup, now: (c: Closet) => Closet) => {
+      setCloset(now);
       setPhotos([...new Set([...x.photos, ...ownPhotos(x.closet)])]);
       day.restore(x.day);
       if (x.taste) taste.set(x.taste);
     };
-    put(b);
+    put(b, () => brought);
     const undo = () => {
-      put(before);
+      put(before, (now) => undoImport(now, before.closet, brought, replaced));
       void came.then((ids) => (ids?.length ? dropWants(ids) : undefined)).catch(() => say("The imported wants couldn’t be taken out again"));
     };
     say("Imported your data", undo);
@@ -328,12 +356,12 @@ export default function ClosetApp() {
   };
 
   const n = items.length;
-  const openAdd = (category?: string) => setAdding(category ?? id);
+  const openAdd = (category?: string) => (loaded ? setAdding(category ?? id) : say(trouble));
   const photosToCut = view === "all" ? uncut(closet).length : 0;
   const count = (s: string) => placed(closet, (g) => g.status === s).length;
 
   const askCity = () => setAsking(true);
-  const openSettings = () => setSettings(true);
+  const openSettings = () => (loaded ? setSettings(true) : say(trouble));
   const barDark = !day || section === 1 ? dark : section === 0 ? skyNow(day).tone.dark : skyTomorrow(day).tone.dark;
 
   // All / Worn / Washing / Wants: the rail, the chair, the wash or what is looked for
@@ -380,6 +408,7 @@ export default function ClosetApp() {
       </div>
       {/* on a phone, its own row under the type */}
       <div className="sm:hidden">{views}</div>
+      {trouble && <p role="alert" className="mt-2.5 max-w-[520px] text-center text-sm">{trouble}</p>}
       {photosToCut > 0 && (
         <GlassButton dark={dark} radius={20} onClick={() => setCleaning(true)} className="mt-2.5 flex w-full max-w-[520px] items-center gap-3 py-2.5 pl-3 pr-3.5 text-left">
           <Sparkles aria-hidden="true" className="size-[22px] shrink-0" />
@@ -452,7 +481,7 @@ export default function ClosetApp() {
       )}
 
       {/* with the page, so it never shows in the light theme over a dark page while the script loads */}
-      {ready && <SectionBar selected={section} onSelect={go} onAdd={() => (readSwitches().shopping ? setPlus(true) : openAdd())} dark={barDark} />}
+      {ready && <SectionBar selected={section} onSelect={go} onAdd={() => (loaded && readSwitches().shopping ? setPlus(true) : openAdd())} dark={barDark} />}
 
       {plus && <PlusSheet onAdd={() => { setPlus(false); openAdd(); }} onFind={() => { setPlus(false); setShop(true); }} onLike={() => { setPlus(false); setLike(true); }} onClose={() => setPlus(false)} />}
       {like && <LikeFlow photo={like === true ? undefined : like} onWords={(w) => { setLike(null); setShop(w); }} onClose={() => setLike(null)} />}

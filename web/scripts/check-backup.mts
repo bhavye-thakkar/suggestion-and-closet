@@ -1,7 +1,7 @@
 // Export and import, against the file the app's tests read too.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { countBackup, makeBackup, mergeBackup, readBackup } from "../components/closet/backup.ts";
+import { countBackup, makeBackup, mergeBackup, readBackup, undoImport } from "../components/closet/backup.ts";
 import { startingCloset } from "../components/closet/catalog.ts";
 
 const b = readBackup(readFileSync(new URL("../../app/test/backup_sample.json", import.meta.url), "utf8"));
@@ -32,6 +32,18 @@ assert.deepEqual(m.day.looks["2026-11-24"], { shoes: "shoe-loafer" });
 assert.equal(m.day.place!.name, "Ahmedabad, Gujarat, India");
 assert.equal(m.photos.length, 2);
 assert.deepEqual(m.wants, b.wants, "the file's wants, to join those there are");
+
+// a piece whose kind was changed since the export comes in once, and Undo keeps what was added after the import
+{
+  const g = (id: string, name = "") => ({ id, name, image: `${id}.webp` }), ids = (c: Record<string, { id: string }[]>) => ["tops", "shoes"].map((k) => (c[k] ?? []).map((x) => x.id));
+  const before = { tops: [g("a")], shoes: [g("b")] }, theirs = { tops: [g("b"), g("c")] };
+  const put = mergeBackup({ ...mine, closet: before }, { ...b, closet: theirs }).closet;
+  assert.deepEqual(ids(put), [["a", "c"], ["b"]]);
+  const back = undoImport({ ...put, tops: [g("new"), ...put.tops!], shoes: [g("b", "renamed")] }, before, put, false);
+  assert.deepEqual(ids(back), [["new", "a"], ["b"]]);
+  assert.equal(back.shoes![0]!.name, "renamed");
+  assert.deepEqual(ids(undoImport({ tops: [g("new"), g("b"), g("c")], shoes: [] }, before, { ...theirs, shoes: [] }, true)), [["a", "new"], ["b"]]);
+}
 
 // what the review says, and the taste, go out and come back
 const told = { ...mine, closet: { ...mine.closet, "tees-shirts": [{ id: "own-9", name: "Navy shirt", image: "data:image/png;base64,AAAA", type: "Shirt", colour: "Navy", pattern: "Solid", fit: "Fitted", tags: ["Office"], status: "washing", cutout: true, original: "data:image/png;base64,BBBB" }] }, taste: { who: "men" as const, wear: "both" as const, liked: ["minimal"], skipped: [], loved: ["own-9"] } };

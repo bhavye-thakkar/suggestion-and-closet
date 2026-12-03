@@ -14,6 +14,7 @@ import 'package:closet_rail/intro.dart';
 import 'package:closet_rail/laundry.dart';
 import 'package:closet_rail/main.dart';
 import 'package:closet_rail/piece_detail.dart';
+import 'package:closet_rail/rail.dart' show ClothingRail;
 import 'package:closet_rail/shop.dart';
 import 'package:closet_rail/stylist.dart';
 import 'package:closet_rail/taste.dart';
@@ -421,6 +422,7 @@ void main() {
     expect(find.byType(SpinButton), findsNothing, reason: 'no 360° on the rail (ADR-18)');
     await liftFirst(tester);
     expect(find.byType(SpinButton), findsOneWidget, reason: 'it is on the piece’s page');
+    expect(tester.getCenter(find.text('Front')).dy, tester.getCenter(find.text('Back')).dy, reason: 'side by side');
     await tester.ensureVisible(find.text('Worn').last);
     await tester.tap(find.text('Worn').last);
     await tester.pump(const Duration(milliseconds: 300));
@@ -441,6 +443,24 @@ void main() {
     await tester.tap(find.text('All clean'));
     await tester.pumpAndSettle();
     expect(find.text('The wash is empty'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Delete on a piece’s page goes back to the rail, where Undo is in reach', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(ClosetApp(day: DayModel(stored: false), taste: TasteModel(stored: false)));
+    await tester.pumpAndSettle();
+    int hung() => tester.widget<ClothingRail>(find.byType(ClothingRail)).items.length;
+    final had = hung();
+    await liftFirst(tester);
+    await tester.tap(find.byTooltip('Delete').evaluate().isNotEmpty ? find.byTooltip('Delete') : find.text('Delete'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SpinButton), findsNothing);
+    expect(hung(), had - 1);
+    await tester.tap(find.text('Undo').hitTestable());
+    await tester.pump(const Duration(seconds: 1));
+    expect(hung(), had);
     expect(tester.takeException(), isNull);
   });
 

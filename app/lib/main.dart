@@ -1,4 +1,5 @@
 // The app: three sections (Today, Wardrobe, Stylist) under one floating bar, over one closet.
+import 'dart:async' show unawaited;
 import 'dart:io' show HttpClient, HttpOverrides, SecurityContext;
 
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
@@ -231,9 +232,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       });
 
   Future<void> _import(Backup file, {required bool replace}) async {
-    final closet = _closet, day = _day.data, taste = _taste.taste, theirs = await bringIn(file);
+    final theirs = await bringIn(file);
     if (!mounted) return;
-    _setCloset(replace ? {...startingCloset(), ...theirs} : mergeClosets(closet, theirs));
+    final closet = _closet, day = _day.data, taste = _taste.taste; // as they are now: keeping the photos takes seconds
+    final put = replace ? {...startingCloset(), ...theirs} : mergeClosets(closet, theirs);
+    _setCloset(put);
     _day.restore(replace ? file.day : mergeDays(day, file.day));
     if (replace || taste.isEmpty) _taste.set(file.taste); // "Add" keeps a taste you already have
     var came = const <String>{}, said = 'Imported your data';
@@ -244,7 +247,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     if (!mounted) return;
     _say(said, undo: () {
-      _setCloset(closet);
+      _setCloset(undoImport(_closet, before: closet, put: put, replaced: replace));
       _day.restore(day);
       _taste.set(taste);
       _shop.dropAll(came).catchError((Object _) {});
@@ -274,8 +277,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<void> _shared() async {
     if (_taking) return;
     _taking = true;
+    var took = false;
     try {
       final item = await sharedIn();
+      took = item != null;
       if (item == null || !mounted || !_shop.data.shopping) return;
       if (findLink(item.text) != null) return _put(await _fromLink(text: item.text));
       final bytes = item.picture;
@@ -285,6 +290,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (mounted) _say('Could not add what was shared: $e');
     } finally {
       _taking = false;
+      if (took && mounted) unawaited(_shared()); // another may have come while that one's page was open
     }
   }
 

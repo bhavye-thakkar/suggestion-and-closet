@@ -135,6 +135,9 @@ class ShotPage extends StatefulWidget {
 class _ShotPageState extends State<ShotPage> {
   NoText? _why;
 
+  /// As tall as a phone's screen: most likely a screenshot, and an order's shows the address.
+  var _screen = false;
+
   @override
   void initState() {
     super.initState();
@@ -151,12 +154,12 @@ class _ShotPageState extends State<ShotPage> {
     try {
       final codec = await ui.instantiateImageCodec(widget.page), image = (await codec.getNextFrame()).image;
       codec.dispose();
+      _screen = image.height > image.width * 1.9;
       final (lines, why) = await textIn(image);
       if (!mounted) return;
       if (why != null) {
-        final screen = image.height > image.width * 1.9;
         image.dispose();
-        if (widget.shared && !screen) return await _photo();
+        if (widget.shared && !_screen) return await _photo();
         return setState(() => _why = why);
       }
       final engine = widget.engine, link = engine == null ? null : linkInShot(lines);
@@ -172,10 +175,10 @@ class _ShotPageState extends State<ShotPage> {
     }
   }
 
-  /// No product in it: as any photo.
+  /// No product in it: as any photo. What may be an order goes with the stores' pictures, never among "How it looks".
   Future<void> _photo() async {
     final b = widget.picture;
-    await _leave((photo: await keepPhoto(b, _ext(b)), read: null, link: null));
+    await _leave((photo: await keepPhoto(b, _ext(b), folder: _screen || _why != null ? 'store' : 'photos'), read: null, link: null));
   }
 
   static String _ext(Uint8List b) => b.firstOrNull == 0x89 ? '.png' : b.firstOrNull == 0xFF ? '.jpg' : '.webp';

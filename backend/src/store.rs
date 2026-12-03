@@ -4,7 +4,7 @@
 //! reads the answer, so the store readers stay in two languages, not three.
 //!
 //! What this side owns, because a page can't be trusted with it:
-//! - which stores: only those in web/shop-stores.json, only the exact hosts and paths below (tier C has no rule, so
+//! - which stores: only those in web/shop-stores.json (on Render: backend/shop-stores.json, the same list), only the exact hosts and paths below (tier C has no rule, so
 //!   it can't be asked), nothing robots.txt keeps bots from;
 //! - which headers: Ambara's own name and what the store needs, never a browser's;
 //! - refusals: written to data/blocks.json before the answer goes back, kept until midnight across restarts;
@@ -142,7 +142,11 @@ impl Stores {
             // no Referer: a store isn't told where the request came from
             Client::builder().user_agent(AGENT).referer(false).redirect(p).timeout(Duration::from_secs(12)).build().expect("the TLS provider is installed")
         };
-        let until = std::fs::read(&blocks).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        // no file: nobody said no. One that can't be read: anyone may have, so none is asked today
+        let until = match std::fs::read(&blocks) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+            b => b.ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(|| STORES.iter().map(|s| (s.to_string(), next_midnight(now()))).collect()),
+        };
         let follow = Policy::custom(|a| match a.previous().last().filter(|_| a.previous().len() <= 5).map(|from| moved(from, a.url())) {
             Some(Next::Follow) => a.follow(),
             Some(Next::Enough) => a.stop(), // the 3xx itself is the answer
@@ -557,6 +561,8 @@ mod tests {
         assert_eq!(list("app/lib/link.dart", "kPageStores"), PAGE_STORES);
         let on: Value = serde_json::from_str(&text("web/shop-stores.json")).unwrap();
         assert!(on["on"].as_array().unwrap().iter().all(|s| STORES.contains(&s.as_str().unwrap())));
+        let render: Value = serde_json::from_str(&text("backend/shop-stores.json")).unwrap();
+        assert_eq!(render["on"], on["on"], "the copy for Render");
     }
 
     /// Every search the app and the site make passes, as recorded.
@@ -783,6 +789,8 @@ mod tests {
         let again = stores(&p, clock); // a restart
         assert_eq!(again.ask(ask("hm", HM, None), no).await, Reply::Blocked);
         assert_eq!(asked.load(Ordering::SeqCst), 1, "not asked again that day");
+        std::fs::write(&p.0, "{").unwrap(); // half written
+        assert_eq!(stores(&p, clock).ask(ask("myntra", "https://www.myntra.com/shirt", None), no).await, Reply::Blocked, "unreadable: nobody is asked");
         NOW.store(1_796_236_200, Ordering::SeqCst);
         assert!(matches!(again.ask(ask("hm", HM, None), no).await, Reply::Answered(_)), "asked again after midnight");
     }

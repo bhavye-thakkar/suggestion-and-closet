@@ -495,6 +495,9 @@ export function PieceReview({ category, photo: firstPhoto, pasted = false, piece
     const wait = window.setTimeout(() => void studioPictures({ slot: cat, type, name: shownName, fit }, shot, cut!.gain, ["front"]).catch(() => null).then((p) => { if (!gone) setLooks(p?.[0] ?? null); }), 300); // not on every dab of a brush
     return () => { gone = true; window.clearTimeout(wait); };
   }, [shot, cat, type, shownName, fit, unseen, cut]);
+  /** Left while it was saving: then nothing is saved. */
+  const gone = React.useRef(false);
+  React.useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
   const save = async () => {
     setSaving(true);
     setError("");
@@ -534,7 +537,7 @@ export function PieceReview({ category, photo: firstPhoto, pasted = false, piece
       else delete out.details;
       if (cutout) out.cutout = true;
       else delete out.cutout;
-      onSave(cat, out);
+      if (!gone.current) onSave(cat, out);
     } catch (e) {
       setSaving(false);
       setError(e instanceof Error ? `Could not save the piece: ${e.message}` : "Could not save the piece.");

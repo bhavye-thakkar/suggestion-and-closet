@@ -106,7 +106,7 @@ export function AddPieceDialog({ category, closet, photos, onPhoto, onForget, on
     if (!title) { setError("Give the piece a name."); nameRef.current?.focus(); return; }
     const piece: RailGarment = { id: `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, name: title };
     if (description.trim()) piece.description = description.trim();
-    const facts = details.split(",").map((d) => d.trim()).filter(Boolean);
+    const facts = details.split(",").map((d) => d.trim().slice(0, 60)).filter(Boolean).slice(0, 12); // as an import keeps them (backup.ts)
     if (facts.length) piece.details = facts;
     if (look === "photo") {
       if (!photo) { setError("Choose a photo, or pick another look."); return; }
@@ -146,11 +146,11 @@ export function AddPieceDialog({ category, closet, photos, onPhoto, onForget, on
 
         <label className="flex flex-col gap-1.5 text-sm font-medium" htmlFor={`${uid}-name`}>
           Name
-          <input id={`${uid}-name`} ref={nameRef} required value={name} onChange={(e) => setName(e.target.value)} placeholder="Linen shirt · Sand" className={field} />
+          <input id={`${uid}-name`} ref={nameRef} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Linen shirt · Sand" className={field} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium" htmlFor={`${uid}-desc`}>
           Description <span className="font-normal text-muted-foreground">optional</span>
-          <textarea id={`${uid}-desc`} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className={field} />
+          <textarea id={`${uid}-desc`} rows={2} maxLength={600} value={description} onChange={(e) => setDescription(e.target.value)} className={field} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium" htmlFor={`${uid}-details`}>
           Details <span className="font-normal text-muted-foreground">optional, separated by commas</span>

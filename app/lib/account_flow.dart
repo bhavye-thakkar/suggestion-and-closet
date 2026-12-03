@@ -256,7 +256,7 @@ class _StoreItemsPageState extends State<StoreItemsPage> {
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: cs.onSurface)),
               if (_left.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text('Tick the ones to add. A piece opens for you to check before it is saved.', style: small),
+                Text('Tick the ones to add. Each is made and hung by itself; one that needs a hand opens first.', style: small),
                 const SizedBox(height: 8),
                 for (final i in _left)
                   CheckboxListTile(

@@ -491,6 +491,24 @@ void main() {
     expect(checkedAgo(now.subtract(const Duration(hours: 30)), now), 'checked yesterday');
   });
 
+  testWidgets('left before the last store answered: what the others found is kept, and the want says so', (tester) async {
+    phone(tester, dp: const Size(400, 9000));
+    final slow = Completer<void>(), asked = <http.Request>[], shop = shopWith(asked: asked, hold: {kRareRabbit: slow});
+    final w = Want(id: 'w', words: 'linen shirt', forWhom: 'men', stores: {kRareRabbit, 'myntra'});
+    await tester.pumpWidget(app(ShopResults(engine: shop, closet: const {}, want: w, openLink: (_) {})));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final found = tester.widgetList(find.text('View on store')).length;
+    expect((found > 0, asked.length), (true, 2));
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.pump(const Duration(seconds: 1));
+    expect((await shop.finds('w')).keys, ['myntra']);
+    expect(shop.data.wants.single.count, found);
+    slow.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a want’s finds are there at once the next time: whole for 10 minutes, then the stores are asked again', (tester) async {
     phone(tester, dp: const Size(400, 9000));
     final asked = <http.Request>[], say = <String, (int, String)>{};

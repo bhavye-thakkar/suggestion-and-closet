@@ -514,6 +514,7 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
       if (_early case final at?) _lift(((at.dx * pix.w).floor().clamp(0, pix.w - 1), (at.dy * pix.h).floor().clamp(0, pix.h - 1)));
     } catch (e) {
       if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent != true) return; // left already
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not read that photo: $e')));
       if (widget.piece == null) {
         Navigator.of(context).pop();
@@ -785,7 +786,9 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
         original: original,
         link: _known?.link,
       );
-      if (mounted) Navigator.of(context).pop((_category, out));
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent == true) return Navigator.of(context).pop((_category, out));
+      setState(() => _saving = _making = false); // left while it saved: a pop would take the page below
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = _making = false);

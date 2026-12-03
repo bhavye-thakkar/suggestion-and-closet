@@ -9,15 +9,17 @@
 // - A search is sent by the Rust backend on this PC (backend/src/store.rs), a product link from ../stores.ts. They carry only "Ambara/1.0 (personal wardrobe
 //   app)", Accept, and what the store needs.
 // - One memory for the whole server, so a store is asked one thing at a time and a no is seen before the next one.
-// - It answers only on this PC (localhost) and only to this site's own pages; run the site with -H 127.0.0.1 too.
+// - It answers only on this PC (localhost) and only to this site's own pages; run the site with -H 127.0.0.1 too. On
+//   Vercel: only to who entered the owner's password, through the backend on Render (../hosted.ts, ADR-64).
 // by its path, not "@/…": scripts/check-shop.mts runs this file in plain node
 import { makeWant, servedBy, type Want } from "../../../components/closet/shop.ts";
-import { allowed, engine, fromHere, reply } from "../stores.ts";
+import { allowed, awake, closed, engine, mayShop, noted, reply } from "../stores.ts";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // on Vercel: the backend may have to wake first
 
 export async function GET(req: Request) {
-  if (!fromHere(req)) return reply({ error: "This answers only on the PC it runs on." }, 403);
+  if (!mayShop(req)) return closed();
   const q = new URL(req.url).searchParams, store = q.get("store") ?? "", words = (q.get("words") ?? "").trim().slice(0, 200);
   if (!words) return reply({ error: "Say what to look for." }, 400);
   if (!(await allowed()).includes(store)) return reply({ store, outcome: "off", products: [] });
@@ -31,5 +33,6 @@ export async function GET(req: Request) {
     forWhom: who === "men" || who === "women" ? who : undefined,
     stores: [store],
   });
-  return reply(await (await engine(servedBy(store))).searchStore(store, w));
+  await awake();
+  return noted(req, reply(await (await engine(req, servedBy(store))).searchStore(store, w)));
 }

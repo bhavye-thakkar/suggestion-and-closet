@@ -91,8 +91,8 @@ pub enum Gate {
 const KEY_LENGTH: usize = 32;
 
 /// Only this PC, and only Ambara's own pages: not another site open in the same browser, not a renamed host. The site
-/// passes requests on (next.config.ts rewrites), so the host the browser asked for is in X-Forwarded-Host. A phone on
-/// the USB cable (`adb reverse tcp:8787 tcp:8787`) asks for 127.0.0.1 too.
+/// asks from its own server, where `fromHere` (web/app/api/stores.ts) checks who asked it; this is for requests that come
+/// straight here. A phone on the USB cable (`adb reverse tcp:8787 tcp:8787`) asks for 127.0.0.1 too.
 async fn let_in(State(gate): State<Gate>, req: Request, next: Next) -> Response {
     let (ok, no) = match &gate {
         Gate::ThisPc => (from_here(req.headers()), "This answers only on the PC it runs on."),
@@ -139,20 +139,21 @@ async fn item(State(c): State<Shared>, Path(id): Path<String>) -> Result<Json<Pi
 async fn main() {
     // On a PC, that PC only, with no setting to change it: from_here trusts headers, which anything on the Wi-Fi could fake.
     // Render (it sets RENDER itself) needs every address open, so there AMBARA_KEY is asked for instead.
-    let (ip, gate) = if std::env::var_os("RENDER").is_some() {
+    // There web/ isn't there either (files outside the root directory aren't), so it has its own copy of the store list.
+    let (ip, gate, list) = if std::env::var_os("RENDER").is_some() {
         let key = std::env::var("AMBARA_KEY").unwrap_or_default();
         if key.len() < KEY_LENGTH {
             println!("AMBARA_KEY is missing or under {KEY_LENGTH} characters: only /health answers.");
         }
-        ("0.0.0.0", Gate::Key(key.into()))
+        ("0.0.0.0", Gate::Key(key.into()), "backend/shop-stores.json")
     } else {
-        ("127.0.0.1", Gate::ThisPc)
+        ("127.0.0.1", Gate::ThisPc, "web/shop-stores.json")
     };
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8787);
     let listener = tokio::net::TcpListener::bind((ip, port)).await.expect("port is free");
     println!("Ambara's backend on http://{ip}:{port}");
     rustls::crypto::ring::default_provider().install_default().expect("set once");
-    let stores = store::Stores::new(store::project("backend/data/blocks.json"), store::project("web/shop-stores.json"), store::now);
+    let stores = store::Stores::new(store::project("backend/data/blocks.json"), store::project(list), store::now);
     let gpt = chatgpt::Gpt::new(store::project("backend/data/chatgpt.bin"));
     axum::serve(listener, app(load(), stores, gpt, gate)).await.expect("server runs");
 }

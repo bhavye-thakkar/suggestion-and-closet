@@ -111,7 +111,7 @@ class _SettingsState extends State<_Settings> {
 
   Future<void> _bring({required bool replace}) => _run('Importing…', () async {
         await widget.onImport(_file!, replace: replace);
-        if (mounted) Navigator.of(context).pop();
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop(); // not the page below, when it was swiped away
         return '';
       });
 

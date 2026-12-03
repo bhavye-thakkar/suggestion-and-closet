@@ -1,0 +1,4 @@
+{
+  "about": "The copy of web/shop-stores.json for Render, which sees only backend/. Change both: a test fails until 'on' is the same.",
+  "on": ["shopify:thehouseofrare.com", "shopify:vahro.in", "shopify:www.bonkerscorner.com", "shopify:thebearhouse.com", "shopify:nobero.com", "shopify:www.powerlook.in", "shopify:levi.in", "shopify:spykar.com", "shopify:shop.timexindia.com", "shopify:www.gonoise.com", "shopify:heelium.in", "shopify:socksxpress.com", "shopify:www.mintandoak.in", "shopify:soxytoes.com", "shopify:www.jockey.in", "shopify:xyxxcrew.com", "shopify:bummer.in", "shopify:freecultr.com", "myntra", "hm", "uniqlo", "zara", "flipkart"]
+}

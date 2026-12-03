@@ -99,7 +99,6 @@ struct Kept {
     email: Option<String>,
     /// false: signed in before without letting the plan be used.
     plan: Option<bool>,
-    id: Option<String>,
     access: Option<String>,
     refresh: Option<String>,
     until: u64,
@@ -194,17 +193,20 @@ impl Gpt {
         self.kept.read().unwrap().clone()
     }
 
-    /// Changes the kept sign-in, in memory and then on the disk, whole.
-    fn keep(&self, change: impl FnOnce(&mut Kept)) {
+    /// Changes the kept sign-in, in memory and then on the disk, whole; false when the disk didn't take it.
+    fn keep(&self, change: impl FnOnce(&mut Kept)) -> bool {
         let mut k = self.kept.write().unwrap();
         change(&mut k);
         let saved = serde_json::to_vec(&*k).ok().and_then(|b| sealed(&b, true)).is_some_and(|b| {
             let tmp = self.file.with_extension("tmp");
-            self.file.parent().is_none_or(|d| std::fs::create_dir_all(d).is_ok()) && std::fs::write(&tmp, b).is_ok() && std::fs::rename(&tmp, &self.file).is_ok()
+            self.file.parent().is_none_or(|d| std::fs::create_dir_all(d).is_ok()) && std::fs::write(&tmp, &b).is_ok()
+                // a virus scan can hold the file on Windows: write it directly instead
+                && (std::fs::rename(&tmp, &self.file).is_ok() || std::fs::write(&self.file, &b).is_ok())
         });
         if !saved {
             eprintln!("the ChatGPT sign-in couldn't be saved: it ends with this program");
         }
+        saved
     }
 
     /// What a page may know: never a token.
@@ -283,9 +285,6 @@ impl Gpt {
         if k.client.is_none() {
             ask.push(("agent_name_hint", "Ambara"));
         }
-        if let Some(id) = &k.id {
-            ask.push(("id_token_hint", id));
-        }
         if k.client.is_some() && k.plan == Some(false) {
             ask.push(("prompt", "consent"));
         }
@@ -342,7 +341,7 @@ impl Gpt {
             return Err("You signed in, but using your ChatGPT plan wasn’t allowed. Continue again and allow it.".into());
         }
         self.keep(|k| {
-            *k = Kept { sub, email: who["email"].as_str().map(str::to_string), id: Some(jwt.into()), plan: Some(true), ..k.clone() };
+            *k = Kept { sub, email: who["email"].as_str().map(str::to_string), plan: Some(true), ..k.clone() };
             k.take(&t);
         });
         Ok(())
@@ -386,7 +385,9 @@ impl Gpt {
 
     fn out(&self) {
         *self.model.lock().unwrap() = None;
-        self.keep(|k| *k = Kept { host: k.host.take(), client: k.client.take(), sub: k.sub.take(), told: k.told, ..Kept::default() });
+        if !self.keep(|k| *k = Kept { host: k.host.take(), client: k.client.take(), sub: k.sub.take(), told: k.told, ..Kept::default() }) {
+            let _ = std::fs::remove_file(&self.file); // else a restart would sign in again
+        }
     }
 
     /// The tokens are gone from this PC whatever OpenAI answers; if it doesn't, the problem says where to disconnect.
@@ -398,7 +399,13 @@ impl Gpt {
     }
 
     /// A token that still works, renewed shortly before it ends. `old`: one OpenAI no longer takes.
-    async fn access(&self, old: Option<&str>) -> Result<String, Problem> {
+    async fn access(self: &Arc<Self>, old: Option<&str>) -> Result<String, Problem> {
+        let (me, old) = (self.clone(), old.map(str::to_string));
+        // on its own: a renewal is finished and kept even when the page that asked is gone, as the old key is used up
+        tokio::spawn(async move { me.renewed(old.as_deref()).await }).await.map_err(offline)?
+    }
+
+    async fn renewed(&self, old: Option<&str>) -> Result<String, Problem> {
         let good = || {
             let k = self.kept.read().unwrap();
             let t = k.access.clone().ok_or(Problem::from("Continue with ChatGPT first."))?;
@@ -415,8 +422,17 @@ impl Gpt {
         let (client, refresh) = (k.client.as_deref().unwrap_or(""), k.refresh.as_deref().unwrap_or(""));
         let (status, j) = self.post("token", &[("grant_type", "refresh_token"), ("client_id", client), ("refresh_token", refresh), ("resource", RESOURCE)]).await?;
         if let (200, Some(t)) = (status, j["access_token"].as_str()) {
-            // not over a sign-out that came in between
-            self.keep(|now| if now.refresh == k.refresh { now.take(&j) });
+            let mut on = false;
+            self.keep(|now| {
+                on = now.access == k.access;
+                if on {
+                    now.take(&j);
+                }
+            });
+            if !on {
+                self.end(j["refresh_token"].as_str(), client).await; // signed out meanwhile: this one ends too
+                return Err("Continue with ChatGPT first.".into());
+            }
             return Ok(t.into());
         }
         const ENDED: [&str; 6] = ["invalid_grant", "invalid_refresh_token", "token_expired", "refresh_token_expired", "refresh_token_invalidated", "refresh_token_reused"];
@@ -446,7 +462,7 @@ impl Gpt {
     }
 
     /// `text` to ChatGPT, as it is; its whole answer.
-    pub async fn ask(&self, text: &str) -> Result<String, Problem> {
+    pub async fn ask(self: &Arc<Self>, text: &str) -> Result<String, Problem> {
         if text.trim().is_empty() || text.len() > MAX_TEXT {
             return Err("Nothing to ask, or too much at once.".into());
         }
@@ -558,7 +574,7 @@ pub async fn route(State(g): State<Arc<Gpt>>, Json(d): Json<Do>) -> Result<Json<
         "status" => {}
         "start" | "another" => url = g.start(d.what == "another").await.ok(), // why not: in the status
         "stop" => g.stop(),
-        "told" => g.keep(|k| k.told = true),
+        "told" => _ = g.keep(|k| k.told = true),
         "out" => g.sign_out().await,
         _ => return Err(fail(StatusCode::BAD_REQUEST, "Not something ChatGPT’s page asks.")),
     }
@@ -589,6 +605,8 @@ pub mod tests {
         /// What /responses answers, in turn; the last one stays.
         pub says: Mutex<Vec<(u16, String)>>,
         tokens: AtomicUsize,
+        /// How long a token takes, in ms.
+        slow: AtomicUsize,
     }
 
     const FULL: &str = "openid chatgpt.tokens.use.direct";
@@ -605,7 +623,7 @@ pub mod tests {
 
     pub async fn openai() -> (String, Arc<Openai>) {
         let key = RsaKeyPair::from_pkcs8(include_bytes!("test-key.p8")).unwrap();
-        let o = Arc::new(Openai { key, forms: Mutex::default(), asked: Mutex::default(), claims: Mutex::default(), scope: Mutex::new(FULL.into()), says: Mutex::new(vec![sse("hello")]), tokens: AtomicUsize::new(0) });
+        let o = Arc::new(Openai { key, forms: Mutex::default(), asked: Mutex::default(), claims: Mutex::default(), scope: Mutex::new(FULL.into()), says: Mutex::new(vec![sse("hello")]), tokens: AtomicUsize::new(0), slow: AtomicUsize::new(0) });
         let app = Router::new()
             .route("/.well-known/jwks.json", get(async |State(o): State<Arc<Openai>>| {
                 let k: PublicKeyComponents<Vec<u8>> = o.key.public().into();
@@ -615,6 +633,7 @@ pub mod tests {
             .route("/api/accounts/oauth/token", post(async |State(o): State<Arc<Openai>>, b: Bytes| {
                 o.forms.lock().unwrap().push(("token", read_form(&b)));
                 let n = o.tokens.fetch_add(1, Ordering::SeqCst) + 1;
+                tokio::time::sleep(Duration::from_millis(o.slow.load(Ordering::SeqCst) as u64)).await;
                 let claims = o.claims.lock().unwrap().clone();
                 if claims["error"].is_string() {
                     return (StatusCode::BAD_REQUEST, Json(claims));
@@ -717,6 +736,43 @@ pub mod tests {
         // the next one goes with the id OpenAI gave
         let asked = sign_in(&g, &o, json!({}), &[]).await;
         assert_eq!((asked["client_id"].as_str(), asked.contains_key("agent_name_hint"), g.status()["on"].clone()), ("app-7", false, json!(true)));
+    }
+
+    /// Each renewal uses up the key before it: the owner leaving the page or signing out meanwhile mustn't lose or keep the new one.
+    #[tokio::test]
+    async fn a_renewal_under_way() {
+        let (url, o) = openai().await;
+        let (g, file) = gpt(&url);
+        let asked = sign_in(&g, &o, json!({}), &NEW).await;
+        assert!(!asked.contains_key("id_token_hint"));
+        o.slow.store(300, Ordering::SeqCst);
+        g.keep(|k| k.until = 0);
+        assert!(timeout(Duration::from_millis(100), g.ask("x")).await.is_err(), "the page is closed");
+        tokio::time::sleep(Duration::from_millis(600)).await;
+        let again = Gpt::at(&url, &format!("{url}/v1"), file.0.clone());
+        assert_eq!((again.kept().refresh.as_deref(), o.asked.lock().unwrap().len()), (Some("REFRESH-2"), 0));
+
+        g.keep(|k| k.until = 0);
+        let (answer, ()) = tokio::join!(g.ask("x"), async {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            g.sign_out().await;
+        });
+        assert_eq!(answer.unwrap_err().words, "Continue with ChatGPT first.");
+        assert_eq!((g.status()["on"].clone(), o.asked.lock().unwrap().len()), (json!(false), 0));
+        let ended: Vec<String> = o.forms.lock().unwrap().iter().filter(|f| f.0 == "revoke").map(|f| f.1["token"].clone()).collect();
+        assert_eq!(ended, ["REFRESH-2", "REFRESH-3"]);
+    }
+
+    /// Signed out stays signed out, also when the disk won't take it.
+    #[tokio::test]
+    async fn signed_out_for_good() {
+        let (url, o) = openai().await;
+        let (g, file) = gpt(&url);
+        sign_in(&g, &o, json!({}), &NEW).await;
+        std::fs::create_dir(file.0.with_extension("tmp")).unwrap(); // nothing can be written there now
+        g.sign_out().await;
+        std::fs::remove_dir(file.0.with_extension("tmp")).unwrap();
+        assert_eq!(Gpt::at(&url, &format!("{url}/v1"), file.0.clone()).status()["on"], false);
     }
 
     #[tokio::test]

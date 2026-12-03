@@ -322,6 +322,10 @@ class ChatGpt extends ChangeNotifier {
       try {
         final (status, j) = await _post(_token, {'grant_type': 'refresh_token', 'client_id': '${_r['client']}', 'refresh_token': '${_r['refresh']}', 'resource': _api});
         if (status == 200 && j['access_token'] is String) {
+          if (_r['access'] != t) {
+            await _end(j['refresh_token'], '${_r['client']}'); // signed out meanwhile: this one ends too
+            throw const GptError('Continue with ChatGPT first.');
+          }
           await _keep({..._r, ..._tokens(j)});
           return j['access_token']! as String;
         }

@@ -776,6 +776,135 @@
  ],
  "bought": [
   {
+   "page": {
+    "store": "shopify:vahro.in",
+    "name": "The Everyday Shirt",
+    "link": "https://vahro.in/products/everyday",
+    "brand": "Vahro",
+    "type": "Shirt",
+    "colour": "White",
+    "pattern": "Solid",
+    "fit": "Regular",
+    "occasions": [],
+    "price": 999,
+    "sizes": [
+     "M",
+     "L"
+    ],
+    "inStock": [
+     "M",
+     "L"
+    ],
+    "images": [
+     "https://cdn.shopify.com/white.jpg?height=1024",
+     "https://cdn.shopify.com/white-back.jpg?height=1024"
+    ]
+   },
+   "product": {
+    "store": "shopify:vahro.in",
+    "id": "everyday",
+    "name": "The Everyday Shirt",
+    "url": "https://vahro.in/products/everyday?variant=6",
+    "brand": "Vahro",
+    "image": "https://cdn.shopify.com/pink.jpg",
+    "price": 999,
+    "sizes": [
+     "L"
+    ],
+    "sizesInStock": true,
+    "colour": "Pink",
+    "type": "Shirts"
+   },
+   "got": {
+    "store": "shopify:vahro.in",
+    "name": "The Everyday Shirt",
+    "link": "https://vahro.in/products/everyday",
+    "brand": "Vahro",
+    "type": "Shirt",
+    "colour": "Pink",
+    "pattern": "Solid",
+    "fit": "Regular",
+    "occasions": [],
+    "price": 999,
+    "sizes": [
+     "M",
+     "L"
+    ],
+    "inStock": [
+     "M",
+     "L"
+    ],
+    "images": [
+     "https://cdn.shopify.com/pink.jpg?height=1024"
+    ]
+   }
+  },
+  {
+   "page": {
+    "store": "shopify:vahro.in",
+    "name": "The Everyday Shirt",
+    "link": "https://vahro.in/products/everyday",
+    "brand": "Vahro",
+    "type": "Shirt",
+    "colour": "White",
+    "pattern": "Solid",
+    "fit": "Regular",
+    "occasions": [],
+    "price": 999,
+    "sizes": [
+     "M",
+     "L"
+    ],
+    "inStock": [
+     "M",
+     "L"
+    ],
+    "images": [
+     "https://cdn.shopify.com/white.jpg?height=1024",
+     "https://cdn.shopify.com/white-back.jpg?height=1024"
+    ]
+   },
+   "product": {
+    "store": "shopify:vahro.in",
+    "id": "everyday",
+    "name": "The Everyday Shirt",
+    "url": "https://vahro.in/products/everyday",
+    "brand": "Vahro",
+    "image": "https://cdn.shopify.com/pink.jpg",
+    "price": 999,
+    "sizes": [
+     "L"
+    ],
+    "sizesInStock": true,
+    "colour": "White",
+    "type": "Shirts"
+   },
+   "got": {
+    "store": "shopify:vahro.in",
+    "name": "The Everyday Shirt",
+    "link": "https://vahro.in/products/everyday",
+    "brand": "Vahro",
+    "type": "Shirt",
+    "colour": "White",
+    "pattern": "Solid",
+    "fit": "Regular",
+    "occasions": [],
+    "price": 999,
+    "sizes": [
+     "M",
+     "L"
+    ],
+    "inStock": [
+     "M",
+     "L"
+    ],
+    "images": [
+     "https://cdn.shopify.com/white.jpg?height=1024",
+     "https://cdn.shopify.com/white-back.jpg?height=1024"
+    ]
+   }
+  },
+  {
    "product": {
     "store": "hm",
     "id": "1234567001",

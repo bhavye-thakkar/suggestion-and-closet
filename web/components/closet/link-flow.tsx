@@ -19,7 +19,7 @@ import { MASK_SIDE, autoMask } from "./cutout.ts";
 import { FullDialog, OUTLINE, QUIET, SOLID, chip, escapes } from "./full-dialog";
 import { PAGE_STORES, addedOn, askLink, askPicture, findLink, guessViews, importedFrom, legsLook, linkTo, reads, searchOnly, shotLook, turnView, type Imported, type LinkTo, type ShotLook, type View } from "./link.ts";
 import { rupees, slotOf, type Product } from "./shop.ts";
-import { readSwitches } from "./shop-settings";
+import { NOT_HERE, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
 import { BOTTOM } from "./stylist.ts";
 
 /** At most this many of a product's pictures are looked at (a back is often the fifth). */
@@ -103,19 +103,20 @@ function SizeQuestion({ sizes, inStock, onDone }: { sizes: string[]; inStock: st
 // ---- reading, and which photo is which ------------------------------------------------------------
 
 /** What the page read: the product (null: only its link is known), its photos and a guess at each; or `why` not. */
-type Reading = { to: LinkTo; got: Imported | null; why?: string; photos: string[]; views: View[] };
+type Reading = { to: LinkTo; got: Imported | null; why?: string; photos: string[]; views: View[]; /** Its store was read for the first time (shop-settings.tsx). */ told?: boolean };
 /** What the owner chose of it; `auto`: nobody had to choose. */
 type LinkPick = { to: LinkTo; got: Imported | null; front: string; views: Views; auto?: boolean };
 
 async function readAll(link: URL, bought: Product | undefined, signal: AbortSignal): Promise<Reading> {
+  if (!mayShop()) return { to: linkTo(link), got: bought ? importedFrom(bought) : null, why: NOT_HERE, photos: [], views: [] };
   const a = await askLink(link, readSwitches(), signal), { to, outcome } = a, name = to.name;
   // no answer, but the find in hand has its name, its price and a picture; after a no the store is left alone
-  const got = a.got ?? (bought && (outcome === "failed" || (searchOnly(to) && outcome === null)) ? importedFrom(bought) : null);
+  const got = bought && (a.got || outcome === "failed" || (searchOnly(to) && outcome === null)) ? importedFrom(bought, a.got) : a.got;
   const no = (why: string): Reading => ({ to, got, why, photos: [], views: [] });
   if (!got) {
     if (outcome === null) return no(to.ask && !reads(to, readSwitches()) ? `${name} is switched off in Settings.` : `Ambara can’t read ${PAGE_STORES.has(to.store!) ? `this ${name} link` : name}.`);
     if (outcome === "refused" || outcome === "blocked") return no(`${name} didn’t want to be read today. Ambara leaves it alone until tomorrow.`);
-    return no((outcome as string) === "off" ? `${name} is off on this PC (web/shop-stores.json).` : `${name} didn’t answer.`);
+    return no((outcome as string) === "off" ? `${name} ${onPc() ? "is off on this PC (web/shop-stores.json)" : "isn’t read from here"}.` : `${name} didn’t answer.`);
   }
   const photos: string[] = [], shots: ShotLook[] = [];
   for (const url of got.images.slice(0, STORE_PICTURES)) {
@@ -130,7 +131,7 @@ async function readAll(link: URL, bought: Product | undefined, signal: AbortSign
       shots.push(slotOf(got.type) === BOTTOM ? legsLook(look, autoMask(pix, cls, undefined, aimFor(BOTTOM)).mask, pix.w, pix.h, got.type === "Shorts") : look);
     } catch { /* not a picture */ }
   }
-  return photos.length ? { to, got, photos, views: guessViews(shots) } : no(`${name}’s pictures didn’t come.`);
+  return photos.length ? { to, got, photos, views: guessViews(shots), told: !signal.aborted && firstTime([got.store]).length > 0 } : no(`${name}’s pictures didn’t come.`);
 }
 
 /** The photos as `views` says; one of them is the front. */
@@ -202,6 +203,7 @@ function LinkPage({ name, reading, auto, onDone }: { name: string; reading: Prom
             </div>
             <button type="button" disabled={!front} onClick={() => onDone(picked(read, views))} className={`${SOLID} mt-5 w-auto! min-w-[220px]`}>Use these</button>
             {!front && <p className={`mt-2 ${small}`}>One of them must be the front.</p>}
+            {read.told && <p className={`mt-4 max-w-[420px] ${small}`}>First link from {read.to.name}: its terms don’t allow apps to read it automatically. Ambara does it only when you search, re-check your wants or add a piece from a link, at your own risk. Its switch is in Settings, Shopping.</p>}
           </>
         )}
       </div>

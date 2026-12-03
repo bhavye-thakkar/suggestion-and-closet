@@ -420,9 +420,29 @@ Imported _readFlipkartPage(LinkTo to, String body) {
   throw const FormatException('Not the product asked for');
 }
 
-/// Bought from a result whose page didn't answer: what the result itself says.
-Imported importedFrom(Product p) {
+/// The find [p] that was bought: what its [page] said, else what the result itself says. A Shopify page opens on the
+/// product's first colour, so of a find in another one (`?variant=`) the colour and the pictures are the find's.
+Imported importedFrom(Product p, [Imported? page]) {
+  if (page != null && !p.url.contains('?variant=')) return page;
   final store = servedBy(p.store), look = readLook(p);
+  final images = [for (final i in [p.image, ...p.images]) if (_picture(store, i) case final u?) u];
+  if (page != null) {
+    return Imported(
+      store: page.store,
+      name: page.name,
+      link: page.link,
+      brand: page.brand,
+      type: page.type,
+      colour: look.colour ?? page.colour,
+      pattern: page.pattern,
+      fit: page.fit,
+      occasions: page.occasions,
+      price: page.price,
+      sizes: page.sizes,
+      inStock: page.inStock,
+      images: images,
+    );
+  }
   return Imported(
     store: store,
     name: _shortName(p.name, p.brand),
@@ -435,7 +455,7 @@ Imported importedFrom(Product p) {
     price: p.price,
     sizes: p.sizes,
     inStock: p.sizesInStock ? p.sizes : const [],
-    images: [for (final i in [p.image, ...p.images]) if (_picture(store, i) case final u?) u],
+    images: images,
   );
 }
 

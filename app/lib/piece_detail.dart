@@ -211,17 +211,8 @@ class _PieceDetailState extends State<PieceDetail> with SingleTickerProviderStat
     final gone = _items[_index];
     HapticFeedback.mediumImpact();
     widget.onDelete(gone);
-    if (_total == 1) {
-      Navigator.of(context).maybePop();
-      return;
-    }
-    setState(() {
-      _items.removeAt(_index);
-      _dir = 1;
-      if (_index >= _total) _index = _total - 1;
-      _fresh();
-    });
-    widget.onShow(_items[_index].id);
+    // always: the page behind says it, with Undo, and this one would cover that
+    Navigator.of(context).maybePop();
   }
 
   void _status(String s) {
@@ -270,7 +261,7 @@ class _PieceDetailState extends State<PieceDetail> with SingleTickerProviderStat
     final fg = cs.onSurface;
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 760;
-    const arrowSize = 44.0, arrowGap = 8.0;
+    const arrowSize = 48.0, arrowGap = 8.0;
     final it = _items[_index];
     var figH = math.min(size.height * (wide ? 0.62 : 0.5), 560.0);
     var figW = figH * kAspect;
@@ -446,13 +437,15 @@ class _PieceDetailState extends State<PieceDetail> with SingleTickerProviderStat
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 64),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(99),
                 color: on ? fg : Colors.transparent,
                 border: Border.all(color: fg.withValues(alpha: on ? 1 : 0.18)),
               ),
-              child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: on ? cs.surface : fg)),
+              // (an alignment would make each as wide as the page)
+              child: Center(widthFactor: 1, heightFactor: 1, child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: on ? cs.surface : fg))),
             ),
           ),
         );
@@ -702,7 +695,7 @@ class _StatusGrid extends StatelessWidget {
             onTap: on ? null : () => onPick(s),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              height: 44,
+              height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(99), color: on ? fg : Colors.transparent, border: Border.all(color: fg.withValues(alpha: on ? 1 : 0.18))),

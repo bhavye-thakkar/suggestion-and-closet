@@ -68,15 +68,18 @@ export function useDay(closet: Closet, taste: Taste = NO_TASTE) {
     const back = () => { tick(); if (!document.hidden) setVisits((n) => n + 1); };
     const timer = window.setInterval(tick, 60_000);
     document.addEventListener("visibilitychange", back);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", back); };
+    const other = (e: StorageEvent) => { if (e.key === KEY) setSaved(load()); }; // another tab saved
+    window.addEventListener("storage", other);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", back); window.removeEventListener("storage", other); };
   }, []);
 
+  const oldest = now ? dayKey(addDays(now, -30)) : "";
+
   React.useEffect(() => {
-    if (!now) return;
-    const oldest = dayKey(addDays(now, -30));
+    if (!oldest) return;
     const looks = Object.fromEntries(Object.entries(saved.looks).filter(([day]) => day >= oldest));
     try { localStorage.setItem(KEY, JSON.stringify({ ...saved, looks })); } catch { /* storage full or blocked: keep working in memory */ }
-  }, [saved, now]);
+  }, [saved, oldest]); // not each minute: an old tab would write what it has over the others'
 
   const forecast = React.useMemo(() => read(saved.raw), [saved.raw]);
   const weatherOn = (d: Date): DayWeather | null => forecast?.days.find((w) => w.date === dayKey(d)) ?? null;

@@ -355,18 +355,24 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
     }
     _read = true;
     _collect();
-    final came = <StoreAnswer>[];
     _sub = _shop.search(_w, skip: _answers.keys.toSet()).listen((a) {
       _answers[a.store] = a;
-      if (a.outcome == ShopOutcome.found) came.add(a);
+      if (a.outcome == ShopOutcome.found) {
+        _came = true;
+        _shop.keepFinds(_w.id, [a]); // at once: the owner may leave before the last store answers
+      }
       _collect();
-    }, onDone: () {
-      // offline, switched off, or every store kept away: nothing was checked
-      if (came.isEmpty) return;
-      _shop.keepFinds(_w.id, came);
-      _w = _w.checked(_all.length, _shop.now(), [for (final p in _all) p.key]);
-      if (_saved ?? true) _keep(_w);
-    });
+    }, onDone: _checked);
+  }
+
+  /// A store answered since it was last said so in Wants.
+  bool _came = false;
+  void _checked() {
+    // offline, switched off, or every store kept away: nothing was checked
+    if (!_came) return;
+    _came = false;
+    _w = _w.checked(_all.length, _shop.now(), [for (final p in _all) p.key]);
+    if (_saved ?? true) _keep(_w);
   }
 
   /// Every find there is now, the stores in the order asked: each one's answer, or what it had the last time.
@@ -396,6 +402,7 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _sub?.cancel();
+    _checked(); // left halfway
     super.dispose();
   }
 

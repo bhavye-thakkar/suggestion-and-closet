@@ -137,7 +137,10 @@ class MainActivity : FlutterActivity() {
                     contentResolver.openOutputStream(uri, "wt")!!.use { it.write(out!!) }
                     true
                 } else {
-                    contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                    // by way of a file (lib/files.dart reads it, then deletes it): as bytes it would be three times in Java's small memory
+                    val copy = java.io.File(cacheDir, "import.json")
+                    contentResolver.openInputStream(uri)!!.use { from -> copy.outputStream().use { from.copyTo(it) } }
+                    copy.path
                 }
                 runOnUiThread { result.success(done) }
             } catch (e: Throwable) { // a huge file can also run out of memory

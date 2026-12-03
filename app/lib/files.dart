@@ -1,5 +1,7 @@
 // The phone's own "save as" and "open" windows (MainActivity.kt answers; no plugin needed).
 
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -80,7 +82,14 @@ Future<void> toFront() async {
 /// Lets the owner choose a file; null when cancelled.
 Future<Uint8List?> openFile() async {
   try {
-    return await _files.invokeMethod<Uint8List>('open');
+    final copy = await _files.invokeMethod<String>('open');
+    if (copy == null) return null;
+    final f = File(copy);
+    try {
+      return await f.readAsBytes();
+    } finally {
+      f.delete().ignore();
+    }
   } on MissingPluginException {
     throw const FormatException('Import works in the Android app and on the website.');
   }

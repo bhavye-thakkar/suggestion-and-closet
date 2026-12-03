@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
-    "check": "node --experimental-strip-types --no-warnings scripts/check-stylist.mts && node --experimental-strip-types --no-warnings scripts/check-backup.mts && node --experimental-strip-types --no-warnings scripts/check-spin.mts && node --experimental-strip-types --no-warnings scripts/check-cutout.mts && node --experimental-strip-types --no-warnings scripts/check-shop.mts && node --experimental-strip-types --no-warnings scripts/check-link.mts && node --experimental-strip-types --no-warnings scripts/check-back.mts && node --experimental-strip-types --no-warnings scripts/check-suggest.mts && node --experimental-strip-types --no-warnings scripts/check-studio.mts"
+    "check": "node --experimental-strip-types --no-warnings scripts/check-stylist.mts && node --experimental-strip-types --no-warnings scripts/check-backup.mts && node --experimental-strip-types --no-warnings scripts/check-spin.mts && node --experimental-strip-types --no-warnings scripts/check-cutout.mts && node --experimental-strip-types --no-warnings scripts/check-shop.mts && node --experimental-strip-types --no-warnings scripts/check-link.mts && node --experimental-strip-types --no-warnings scripts/check-back.mts && node --experimental-strip-types --no-warnings scripts/check-suggest.mts && node --experimental-strip-types --no-warnings scripts/check-studio.mts && node --experimental-strip-types --no-warnings scripts/check-hosted.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

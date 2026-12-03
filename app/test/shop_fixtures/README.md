@@ -23,8 +23,7 @@ they are public search results. Pictures are only their https addresses; nothing
 | `link_uniqlo.json`, `link_uniqlo_l2s.json` | E476857-000: its details, and its stock by colour and size (all sold out that day) | `resp/uq_det.json`, `resp/uq_l2s.json` |
 | `link_flipkart.html` | A product page opened with its `pid=`: its JSON-LD, and an empty `window.__INITIAL_STATE__` in place of the real one | `resp/fk_pdp.html` |
 
-The scratchpad was `C:\Users\bhavy\AppData\Local\Temp\claude\18d1e56478f19588\8d13b3ba-fd85-4b55-8f32-58fa51fd0b8b\scratchpad`
-(subfolders `shop`, `stores`, `resp`, `fc`); it may be cleared, these copies are the ones that count.
+These copies are the ones that count.
 
 When a store changes its answer: record one new answer the same way (one request, the Ambara user agent), trim it,
 replace the file, run `UPDATE_CASES=1 flutter test test/shop_test.dart` (a product page: `test/link_test.dart`), and read the diff of

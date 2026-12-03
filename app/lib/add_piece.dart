@@ -227,7 +227,7 @@ class _AddPieceState extends State<_AddPiece> {
                     tile(on: _photo == p, label: 'Your photo ${i + 1}', onTap: () => setState(() => _photo = p), child: photo(p)),
                     if (!widget.worn.contains(p))
                       Positioned(
-                        right: 10,
+                        right: 4,
                         top: 0,
                         child: Semantics(
                           button: true,
@@ -237,7 +237,7 @@ class _AddPieceState extends State<_AddPiece> {
                             behavior: HitTestBehavior.opaque,
                             onTap: () => _forget(p),
                             child: Padding(
-                              padding: const EdgeInsets.all(5),
+                              padding: const EdgeInsets.fromLTRB(15, 5, 11, 21), // 48 to press
                               child: Container(
                                 width: 22,
                                 height: 22,

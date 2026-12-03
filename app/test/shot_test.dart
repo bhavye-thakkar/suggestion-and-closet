@@ -295,7 +295,8 @@ void main() {
     final shop = ShopEngine(ShopData(), client: shopNet(const [], []), clock: () => now, save: (_) async {});
     await tester.pumpWidget(ClosetApp(day: DayModel(stored: false), taste: TasteModel(stored: false), shop: shop));
     await until(tester, find.text('Review piece'));
-    expect(await tester.runAsync(savedPhotos), hasLength(1));
+    expect(await tester.runAsync(savedPhotos), isEmpty, reason: 'shaped like a screen it may be an order: with the stores’ pictures, not among “How it looks”');
+    expect(Directory('${tmp.path}/store').listSync(), hasLength(1));
     expect(find.byType(InputChip), findsNothing);
     await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();

@@ -301,6 +301,7 @@ class _LinkPageState extends State<LinkPage> {
   String? _why; // it can't be read: the line that says so
   List<String>? _photos;
   List<Face?> _faces = const []; // what each photo shows (null: skipped)
+  bool _told = false; // its store's terms, at the first link from it
 
   @override
   void initState() {
@@ -318,7 +319,7 @@ class _LinkPageState extends State<LinkPage> {
     final outcome = searchOnly && widget.engine.blocked(store) ? ShopOutcome.blocked : a.outcome;
     // no answer (or its switch is off), but the result in hand has its name, its price and a picture; after a no the
     // store is left alone
-    final got = a.got ?? (bought != null && (outcome == ShopOutcome.failed || outcome == null && (searchOnly || a.to.ask != null || kLinkStores.contains(store))) ? importedFrom(bought) : null);
+    final got = bought != null && (a.got != null || outcome == ShopOutcome.failed || outcome == null && (searchOnly || a.to.ask != null || kLinkStores.contains(store))) ? importedFrom(bought, a.got) : a.got;
     if (got == null) {
       return setState(() => _why = switch (outcome) {
             null when a.to.ask != null && !widget.engine.reads(a.to) => '$name is switched off in Settings.',
@@ -333,14 +334,18 @@ class _LinkPageState extends State<LinkPage> {
       final path = r == null ? null : await keepStorePicture(r.bodyBytes);
       if (!mounted) return;
       if (path == null || photos.contains(path)) continue;
-      final small = await decodePhoto(path, side: kMaskSide), pix = await pixelsOf(small);
-      small.dispose();
-      photos.add(path);
-      final legs = slotOf(got.type) == kBottom ? await firstLook(pix, aim: aimFor(kBottom)) : null;
-      final look = shotLook(legs == null ? await classesOf(pix) : legs.classes, pix.w, pix.h);
-      shots.add(legs == null ? look : legsLook(look, legs.mask, pix.w, pix.h, short: got.type == 'Shorts'));
+      try {
+        final small = await decodePhoto(path, side: kMaskSide), pix = await pixelsOf(small);
+        small.dispose();
+        final legs = slotOf(got.type) == kBottom ? await firstLook(pix, aim: aimFor(kBottom)) : null;
+        final look = shotLook(legs == null ? await classesOf(pix) : legs.classes, pix.w, pix.h);
+        photos.add(path);
+        shots.add(legs == null ? look : legsLook(look, legs.mask, pix.w, pix.h, short: got.type == 'Shorts'));
+      } catch (_) {} // it came cut short: the others do
     }
     if (!mounted) return;
+    _told = photos.isNotEmpty && widget.engine.data.firstTime([got.store]).isNotEmpty;
+    if (_told) widget.engine.save().catchError((Object _) {});
     setState(() {
       _got = got;
       if (photos.isEmpty) {
@@ -369,6 +374,7 @@ class _LinkPageState extends State<LinkPage> {
   }
 
   void _use({bool auto = false}) {
+    if (ModalRoute.of(context)?.isCurrent != true) return; // closing already: that would take the page below
     final photos = _photos!;
     String? of(Face f) => _faces.contains(f) ? photos[_faces.indexOf(f)] : null;
     Navigator.of(context).pop<LinkPick>(
@@ -436,6 +442,15 @@ class _LinkPageState extends State<LinkPage> {
                   ),
                   if (!_faces.contains(Face.front))
                     Padding(padding: const EdgeInsets.only(top: 8), child: Text('One of them must be the front.', textAlign: TextAlign.center, style: small)),
+                  if (_told)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text(
+                          'First link from ${_to.name}: its terms don’t allow apps to read it automatically. Ambara does it only when you search, '
+                          're-check your wants or add a piece from a link, at your own risk. It has a switch in Settings, Shopping.',
+                          textAlign: TextAlign.center,
+                          style: small),
+                    ),
                 ],
               ]),
             ),

@@ -12,12 +12,18 @@ export function useTaste() {
   /** null until it was read in the browser: first-run screens wait for it. */
   const [saved, setSaved] = React.useState<Saved | null>(null);
   React.useEffect(() => {
-    let s: Saved = { taste: NO_TASTE, seen: [] };
-    try {
-      const j = JSON.parse(localStorage.getItem(KEY) ?? "null") as Record<string, unknown> | null;
-      if (j) s = { taste: readTaste(j.taste), seen: Array.isArray(j.seen) ? j.seen.filter((v): v is string => typeof v === "string") : [] };
-    } catch { /* unreadable: start as new */ }
-    setSaved(s);
+    const read = () => {
+      let s: Saved = { taste: NO_TASTE, seen: [] };
+      try {
+        const j = JSON.parse(localStorage.getItem(KEY) ?? "null") as Record<string, unknown> | null;
+        if (j) s = { taste: readTaste(j.taste), seen: Array.isArray(j.seen) ? j.seen.filter((v): v is string => typeof v === "string") : [] };
+      } catch { /* unreadable: start as new */ }
+      setSaved(s);
+    };
+    read();
+    const other = (e: StorageEvent) => { if (e.key === KEY) read(); }; // another tab saved
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
   }, []);
   React.useEffect(() => {
     if (!saved) return;

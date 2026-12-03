@@ -132,8 +132,10 @@ Future<List<String>> savedPhotos() async {
 }
 
 /// Throws away the store pictures (store/: link_flow.dart's) that no piece in [closet] shows and that were there before
-/// this start: the ones skipped, and those of pieces deleted since.
+/// this start: the ones skipped, and those of pieces deleted since. None while a closet that couldn't be read is kept aside:
+/// its pieces may be got back, and they need theirs.
 Future<void> sweepStore(Iterable<RailGarment> closet) async {
+  if ((await savedNames('unreadable-')).any((n) => n.endsWith('-closet.json'))) return;
   final dir = await _photoDir('store');
   if (dir == null) return;
   String name(String path) => path.split(RegExp(r'[/\\]')).last;

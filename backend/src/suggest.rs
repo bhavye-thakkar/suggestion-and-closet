@@ -90,10 +90,11 @@ fn codes(closet: &[Owned]) -> impl Iterator<Item = (String, &'static str, &Owned
     PLACES.iter().flat_map(move |&(slot, letter, label)| closet.iter().filter(move |p| p.slot == slot).enumerate().map(move |(i, p)| (format!("{letter}{}", i + 1), label, p)))
 }
 
-/// One line of plain text, at most `most` letters: a store's product name can't add lines of its own to the message.
+/// One line of plain text, at most `most` letters: a store's product name can't add lines of its own to the message, nor
+/// letters nobody sees (the two joiners of Indian scripts stay).
 fn clean(s: &str, most: usize) -> String {
     let one = s.split_whitespace().collect::<Vec<_>>().join(" ");
-    one.chars().filter(|c| !c.is_control()).take(most).collect()
+    one.chars().filter(|c| !c.is_control() && !matches!(c, '\u{200b}' | '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{e0000}'..='\u{e007f}')).take(most).collect()
 }
 
 fn line(parts: &[Option<&String>]) -> String {

@@ -88,7 +88,8 @@ void main() {
       pin(c, 'got', got);
     }
     for (final c in section('bought')) {
-      final p = c['product'] as Map<String, dynamic>;
+      final p = c['product'] as Map<String, dynamic>, page = c['page'] as Map<String, dynamic>?;
+      List<String> list(String k) => (page![k] as List).cast();
       pin(
           c,
           'got',
@@ -105,6 +106,20 @@ void main() {
             sizesInStock: p['sizesInStock'] as bool,
             colour: p['colour'] as String?,
             type: p['type'] as String?,
+          ), page == null ? null : Imported(
+            store: page['store'] as String,
+            name: page['name'] as String,
+            link: page['link'] as String,
+            brand: page['brand'] as String?,
+            type: page['type'] as String?,
+            colour: page['colour'] as String?,
+            pattern: page['pattern'] as String?,
+            fit: page['fit'] as String?,
+            occasions: list('occasions'),
+            price: page['price'] as int?,
+            sizes: list('sizes'),
+            inStock: list('inStock'),
+            images: list('images'),
           )).toJson());
     }
   });

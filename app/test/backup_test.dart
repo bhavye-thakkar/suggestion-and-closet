@@ -156,6 +156,12 @@ void main() {
     final fresh = await keepPhoto(picture(6), '.png', folder: 'store');
     await sweepStore([g, p]);
     expect([left.existsSync(), File(p.image).existsSync(), File(fresh).existsSync()], [false, true, true]);
+
+    // nor any while a closet that couldn't be read is kept aside: its pieces may come back
+    File('${tmp.path}/unreadable-1-closet.json').writeAsStringSync('{');
+    File(fresh).setLastModifiedSync(DateTime(2026));
+    await sweepStore([g, p]);
+    expect(File(fresh).existsSync(), isTrue);
   });
 
   test('a file from the site comes in with its photo kept on the phone', () async {
@@ -182,6 +188,19 @@ void main() {
     expect(day.looks['2026-11-24'], {kShoes: 'shoe-loafer'});
     expect(day.place!.name, 'Ahmedabad, Gujarat, India');
     expect(day.fahrenheit, isFalse);
+  });
+
+  test('a piece whose kind was changed since the export comes in once; Undo keeps what was added after the import', () {
+    RailGarment g(String id, [String name = '']) => RailGarment(id: id, name: name, image: '$id.webp');
+    final before = {kTop: [g('a')], kShoes: [g('b')]}, theirs = {kTop: [g('b'), g('c')]};
+    List<List<String>> ids(Closet c) => [for (final k in const [kTop, kShoes]) [for (final x in c[k] ?? const <RailGarment>[]) x.id]];
+    final put = mergeClosets(before, theirs);
+    expect(ids(put), [['a', 'c'], ['b']]);
+    final since = {...put, kTop: [g('new'), ...put[kTop]!], kShoes: [g('b', 'renamed')]};
+    final back = undoImport(since, before: before, put: put, replaced: false);
+    expect(ids(back), [['new', 'a'], ['b']]);
+    expect(back[kShoes]!.single.name, 'renamed');
+    expect(ids(undoImport({kTop: [g('new'), g('b'), g('c')], kShoes: const []}, before: before, put: {...theirs, kShoes: const []}, replaced: true)), [['a', 'new'], ['b']]);
   });
 
   test('photos are remembered, the same one only once, and can be forgotten', () async {
@@ -227,7 +246,7 @@ void main() {
     String? savedName;
     Uint8List? saved;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('closet/files'), (c) async {
-      if (c.method == 'open') return open;
+      if (c.method == 'open') return (File('${Directory.systemTemp.path}/ambara-import-test.json')..writeAsBytesSync(open)).path;
       savedName = (c.arguments as Map)['name'] as String;
       saved = (c.arguments as Map)['bytes'] as Uint8List;
       return true;

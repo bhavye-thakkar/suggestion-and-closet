@@ -274,15 +274,34 @@ Future<Closet> bringIn(Backup b) async {
 }
 
 /// What is there plus what came in; on a clash, what is there stays.
-Closet mergeClosets(Closet mine, Closet theirs) => {
-      ...mine,
-      for (final MapEntry(:key, :value) in theirs.entries)
-        key: [
-          ...?mine[key],
-          for (final g in value)
-            if (!(mine[key] ?? const <RailGarment>[]).any((m) => m.id == g.id)) g,
-        ],
-    };
+Closet mergeClosets(Closet mine, Closet theirs) {
+  final have = idsOf(mine); // on any rail: the kind of a piece may have been changed since the export
+  return {
+    ...mine,
+    for (final MapEntry(:key, :value) in theirs.entries)
+      key: [
+        ...?mine[key],
+        for (final g in value)
+          if (!have.contains(g.id)) g,
+      ],
+  };
+}
+
+Set<String> idsOf(Closet c) => {for (final l in c.values) for (final g in l) g.id};
+
+/// [now] without an import: [before] it, and what it [put] there. What was added since stays; after "Add" so do other
+/// changes since.
+Closet undoImport(Closet now, {required Closet before, required Closet put, required bool replaced}) {
+  final had = idsOf(before), came = idsOf(put);
+  return {
+    for (final MapEntry(:key, :value) in now.entries)
+      key: [
+        if (replaced) ...?before[key],
+        for (final g in value)
+          if (had.contains(g.id) ? !replaced : !came.contains(g.id)) g,
+      ],
+  };
+}
 
 DayState mergeDays(DayState mine, DayState theirs) => (
       fahrenheit: mine.fahrenheit,

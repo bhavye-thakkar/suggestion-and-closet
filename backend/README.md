@@ -32,8 +32,23 @@ Root directory `backend`, build `cargo build --release`, start `./target/release
 
 Set one environment variable there, `AMBARA_KEY`: 32 characters or more, made up and used nowhere else. Each request then needs `Authorization: Bearer <that key>`; `/health` answers without it. Not set or shorter: only `/health` answers, and the log says so. Never put the key in the website's browser code: only the site's own server may hold it.
 
+With root directory `backend`, Render has no `../web/shop-stores.json` (files outside the root directory aren't there, render.com/docs/monorepo-support), so it reads `backend/shop-stores.json`, the same list; `cargo test` fails when the two differ. Live since 3 Dec 2026: `/health` answers, the rest 403 without the key.
+
 Not there: the owner's ChatGPT sign-in (it comes back to 127.0.0.1 and is sealed for the PC's Windows user), and `data/` (gitignored; Render's disk is empty again after each deploy, so refusals are forgotten too).
-The website on Vercel doesn't use it yet: `web/app/api` still asks 127.0.0.1 and answers only on the PC.
+
+### The website on Vercel uses it (ADR-64)
+
+`web/app/api/hosted.ts`. The owner types three settings in on Vercel (Project, Settings, Environment Variables, for Production) and deploys again:
+
+| Setting | Value |
+|---|---|
+| `AMBARA_BACKEND` | `https://suggestion-and-closet.onrender.com` |
+| `AMBARA_KEY` | exactly the one on Render, 32 characters or more |
+| `AMBARA_PASSWORD` | a new one, 16 characters or more; asked for on the site in Settings, Shopping, and kept for 30 days in that browser |
+
+One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there. To lock every browser out: change the password or the key, and deploy.
+
+There: searches through Render; product pages and their pictures straight from Vercel, as on the PC they go from the site's own server. Not Zara (its category list is kept for a week, and nothing is kept there), not ChatGPT. A store that says no is left alone until midnight in India by the browser (a cookie each), because Vercel and a free Render forget. Render's free service sleeps after 15 minutes without a visit and took about 75 seconds to wake on 3 Dec 2026: the site wakes it when it opens, and a search waits up to 45 seconds more, so the first one after a quiet time can fail. Search again a minute later. (A longer wait could pass the time Vercel's free plan gives one request.) Not seen yet: whether the stores answer a data centre at all.
 
 ## Connecting it (next)
 
@@ -42,13 +57,13 @@ The website on Vercel doesn't use it yet: `web/app/api` still asks 127.0.0.1 and
 3. **ChatGPT on the website: done, 3 Dec 2026 (ADR-59).** "Ask ChatGPT which one to buy" → draft → the owner reads it → ask → cards from our own data. Put only pieces that pass `offered()` (which must also leave out `arriving`) and the weather rule in `closet`, and check each piece again when the answer comes.
 4. **The phone.** On the USB cable, `adb reverse tcp:8787 tcp:8787` is enough and opens nothing to the network. Over Wi-Fi it needs the owner's yes and a shared secret: on a PC it listens on 127.0.0.1 only, with no setting to change that.
 
-## Decision (for NOTES.md as an ADR when connected)
+## Decision (NOTES.md, ADR-52)
 
-**The backend sends; it doesn't read. The AI's message and its check live here, once.** Proposed 2 Dec 2026.
+**The backend sends; it doesn't read. The AI's message and its check live here, once.** 2 Dec 2026.
 
 | Option | For | Against |
 |---|---|---|
-| **Rust sends, the site's TypeScript reads (chosen)** | No third copy of six store readers; allow-list and refusals pinned to `shop_cases.json`, `link_cases.json` and the store lists in `app/lib` | The page gets a store's whole answer (up to 8 MB, on this PC only) |
+| **Rust sends, the site's TypeScript reads (chosen)** | No third copy of six store readers; allow-list and refusals pinned to `shop_cases.json`, `link_cases.json` and the store lists in `app/lib` | The site's own server gets a store's whole answer (up to 8 MB, on this PC only) |
 | Rust reads the stores too | Small answers to the page | About 600 lines a third time, kept in step for ever |
 | Stay in Next.js | Nothing to do | The owner asked for Rust |
 
@@ -58,7 +73,7 @@ Two rules here are stricter than the app's, on purpose: `kept_out` is checked be
 
 A new shop goes in `STORES` (and `PAGE_STORES`) in `src/store.rs`: a test fails until the lists are the app's, in the same order.
 
-Guards: on the PC localhost only, hosted only with the key; this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json`; a refusal is saved before the answer goes back; the ChatGPT sign-in never leaves in an answer, an error or a log.
+Guards: on the PC localhost only, hosted only with the key; this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json` (hosted: its copy here); a refusal is saved before the answer goes back; the ChatGPT sign-in never leaves in an answer, an error or a log.
 
 Gone with it: `/ai`, a plain "ask anything" endpoint. Any page that reached it could have spent the owner's free quota.
 
@@ -67,7 +82,7 @@ Gone with it: `/ai`, a plain "ask anything" endpoint. Any page that reached it c
 | Item | Score | Fix |
 |---|---|---|
 | Not yet tried with the real OpenAI: the owner's sign-in | (3+2)x5 = 25 | He signs in and asks once; then the answers he gets go into the tests |
-| 22 of the 23 stores, every product page, short link and picture not tried live through Rust (Rare Rabbit's search was, 2 Dec: 20 products) | (2+2)x5 = 20 | One of each on the website once connected; not on 2 Dec, when seven shops answered 429 |
+| Every product page, short link and picture not tried live through Rust (searches tried: Rare Rabbit, Vahro, Nobero, and Levi's and Nike at Myntra, 2 and 3 Dec) | (2+2)x5 = 20 | One of each, once product links go through here |
 | A store that sends a compressed answer unasked reads as "didn't answer" | (2+1)x5 = 15 | reqwest's `gzip` feature (a download) |
 | Midnight is India's, written in | (1+1)x5 = 10 | The `time` crate, if Ambara is used elsewhere |
 | ChatGPT may keep and learn from what it is sent, unless the owner turns that off in its Data controls | (1+2)x1 = 3 | Can't be fixed here; the website says it before the sign-in |

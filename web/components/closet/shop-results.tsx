@@ -18,7 +18,7 @@ import { FullDialog, QUIET, chip } from "./full-dialog";
 import { GlassMenu, type GlassItem } from "./glass";
 import { WornPhoto } from "./outfit";
 import { AT_MYNTRA, COD, LINK_STORES, SORTS, STORE_NAMES, aged, alreadyOwn, alsoLookOn, askSite, cartLink, checked, fitsSize, goesWith, inSize, isFresh, keyOf, kindOf, mySizes, noSizes, once, percentOff, priceLine, priceSeen, readLook, rupees, sellsIt, sift, soldAt, storeLink, storesFor, type Finds, type Product, type Sift, type Sort, type StoreAnswer, type Want } from "./shop.ts";
-import { firstTime, onPc, readSwitches } from "./shop-settings";
+import { firstTime, onPc, readSwitches, wake } from "./shop-settings";
 import { briefFor } from "./suggest.ts";
 import { dropWant, keepFinds, keepWant, readFinds, updateWant, useWants } from "./wants-view";
 import type { DayWeather } from "./weather.ts";
@@ -190,6 +190,10 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
   ));
   const unsaid = size ? stores.filter((s) => every.some((p) => p.store === s && noSizes(p)) && !all.some((p) => p.store === s)) : NONE;
   const offline = done && stores.length > 0 && answers.every((a) => a.outcome === "failed"), cut = offline && !navigator.onLine;
+  // on the copy on Vercel: is it the stores, or is something missing there? (with a wrong key every store but Zara fails)
+  const none = done && stores.length > 0 && !answers.some((a) => ["found", "refused", "blocked"].includes(a.outcome));
+  const [problem, setProblem] = React.useState<string>();
+  React.useEffect(() => { if (none) void wake().then(setProblem); }, [none]);
   const toggle = () => {
     if (!search) return;
     if (kept) return void dropWant(want.id).catch(() => {});
@@ -269,6 +273,15 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
         </ul>
         {shown.length > drawn && <More key={drawn} onSeen={() => setDrawn((n) => n + PAGE)} />}
 
+        {none && !onPc() && !cut && (
+          <p role="status" className="pt-6 text-[14px] font-semibold">
+            {problem === "settings"
+              ? "Shopping isn’t set up on this website yet. On Vercel, AMBARA_BACKEND or AMBARA_KEY is missing or too short, or the site wasn’t deployed again after they were added."
+              : problem === "key"
+                ? "The server on Render doesn’t accept this website’s key. AMBARA_KEY must be the same on Render and on Vercel, 32 characters or more."
+                : "The server may still be waking up. Wait a minute, then search again from Wants."}
+          </p>
+        )}
         {done && !shown.length && (
           <p className="py-6 text-center text-[14px] text-muted-foreground">
             {offline

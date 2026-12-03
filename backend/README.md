@@ -45,7 +45,7 @@ Not there: the owner's ChatGPT sign-in (it comes back to 127.0.0.1 and is sealed
 | `AMBARA_BACKEND` | `https://suggestion-and-closet.onrender.com` |
 | `AMBARA_KEY` | exactly the one on Render, 32 characters or more |
 
-One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there (the site's `/api/awake` then says `"ready":false`). To close it again: take out `AMBARA_KEY` there, and deploy. `AMBARA_PASSWORD` does nothing any more and can be taken out.
+One missing or too short, or Vercel's "Automatically expose System Environment Variables" switched off (it sets `VERCEL`): shopping stays closed there (the site's `/api/awake` then says `"ready":false` and `"problem":"settings"`; `"problem":"key"` means Render doesn't take this key; the results page says the same in words). To close it again: take out `AMBARA_KEY` there, and deploy. `AMBARA_PASSWORD` does nothing any more and can be taken out.
 
 There: searches through Render; product pages and their pictures straight from Vercel, as on the PC they go from the site's own server. Not Zara (its category list is kept for a week, and nothing is kept there), not ChatGPT. A store that says no is left alone until midnight in India by the browser (a cookie each), because Vercel and a free Render forget. Render's free service sleeps after 15 minutes without a visit and took about 75 seconds to wake on 3 Dec 2026: the site wakes it when it opens, and a search waits up to 45 seconds more, so the first one after a quiet time can fail. Search again a minute later. (A longer wait could pass the time Vercel's free plan gives one request.) Not seen yet: whether the stores answer a data centre at all.
 

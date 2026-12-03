@@ -196,7 +196,7 @@ export default function ClosetApp() {
   }, [photos, loaded, say, saveCloset]);
   React.useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   // it always opens on Wardrobe, whatever address it was left on; a section typed into the address works once it is open
-  React.useEffect(wake, []);
+  React.useEffect(() => { void wake(); }, []);
   React.useEffect(() => startBack(`#${SECTIONS[HOME]!.id}`, () => { setSection(sectionAt()); setFresh(null); }), []);
 
   const category = RAIL_CATEGORIES[selected] ?? RAIL_CATEGORIES[0];

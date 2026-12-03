@@ -16,9 +16,10 @@ const req = (path: string, { body, ...headers }: Record<string, string | object 
   new Request(`https://${SITE}${path}`, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { host: SITE, "sec-fetch-site": "same-origin", ...(headers as Record<string, string>) } });
 const said = async (res: Response) => [res.status, (await res.json()) as C] as const;
 
-let posted: [string, string | null, C][] = [], says: C = { outcome: "answered", status: 200, body: "{}" }, sleepy = 0, woken = 0;
+let posted: [string, string | null, C][] = [], says: C = { outcome: "answered", status: 200, body: "{}" }, sleepy = 0, woken = 0, theirs = key;
 globalThis.fetch = (async (to: string, o: RequestInit) => {
-  if (to === `${AT}/health`) return woken++, new Response(sleepy-- > 0 ? "<html>Starting…</html>" : "ok");
+  if (to === `${AT}/health`) return new Response(sleepy-- > 0 ? "<html>Starting…</html>" : "ok");
+  if (to === `${AT}/awake`) return woken++, new Response(null, { status: new Headers(o.headers).get("authorization") === `Bearer ${theirs}` ? 404 : 403 });
   posted.push([to, new Headers(o.headers).get("authorization"), JSON.parse(String(o.body)) as C]);
   return Response.json(says);
 }) as typeof fetch;
@@ -27,7 +28,7 @@ const search = (store: string, headers = {}) => shop.GET(req(`/api/shop?store=${
 // one setting missing or too short, or not on Vercel: it stays closed, whatever a request says of itself
 for (const e of [{}, { VERCEL: "1" }, { ...all, VERCEL: "" }, { ...all, AMBARA_KEY: "short" }, { ...all, AMBARA_BACKEND: "http://backend.example" }, { ...all, AMBARA_BACKEND: "https://me@backend.example" }] as Record<string, string>[]) {
   env(e);
-  assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false }], JSON.stringify(e));
+  assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "settings" }], JSON.stringify(e));
   for (const host of [SITE, ...(e.VERCEL ? ["localhost", "127.0.0.1:3017"] : [])]) assert.equal((await search("hm", { host })).status, 403, host);
 }
 env(all);
@@ -38,6 +39,8 @@ assert.deepEqual(await said(await awake.GET(req("/api/awake", { "sec-fetch-site"
 assert.equal(woken, 0);
 assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: true }]);
 assert.equal(woken, 1);
+theirs = "another key on Render";
+assert.deepEqual(await said(await awake.GET(req("/api/awake"))), [200, { ready: false, problem: "key" }]);
 
 // anyone on the site's own pages: a search goes to the backend with its key, once it is awake; never Zara, nor a store Ambara doesn't ask
 assert.equal((await search("hm", { "sec-fetch-site": "cross-site" })).status, 403);

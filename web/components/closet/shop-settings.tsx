@@ -22,8 +22,12 @@ export function readSwitches(): ShopSwitches {
 
 /** Whether this page runs on the owner's PC. */
 export const onPc = () => ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-/** When the site opens elsewhere than on the PC: its backend sleeps when nobody asks, and starts waking. */
-export const wake = () => { if (!onPc()) void fetch("/api/awake", { cache: "no-store" }).catch(() => {}); };
+/** Elsewhere than on the PC: starts waking the backend, which sleeps when nobody asks, and says what is missing there (app/api/awake). */
+export const wake = async (): Promise<string | undefined> => {
+  if (onPc()) return undefined;
+  const j = (await fetch("/api/awake", { cache: "no-store" }).then((r) => r.json()).catch(() => null)) as { problem?: string } | null;
+  return j?.problem;
+};
 
 /** The switches, read once in the browser (all on until then). */
 export function useShopSwitches() {

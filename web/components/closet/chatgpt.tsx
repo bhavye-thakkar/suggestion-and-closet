@@ -5,6 +5,7 @@
 // the backend waits for its answer and keeps the sign-in (backend/src/chatgpt.rs). Nothing of it is in this browser.
 import * as React from "react";
 import { OUTLINE, SOLID } from "./full-dialog";
+import { onPc } from "./shop-settings";
 
 export type GptProblem = { words: string; usage: boolean };
 type Gpt = { on: boolean; email: string | null; known: boolean; told: boolean; busy: boolean; problem: GptProblem | null };
@@ -115,13 +116,16 @@ export function GptSignIn({ chat }: { chat: ChatGpt }) {
   );
 }
 
-/** The ChatGPT part of Settings. */
+function OnThisPc() {
+  return <GptSignIn chat={useChatGpt()} />;
+}
+
+/** The ChatGPT part of Settings. Elsewhere than on the PC nothing is asked: the sign-in can't come back there (ADR-64). */
 export function ChatGptSettings() {
-  const chat = useChatGpt();
   return (
     <section aria-labelledby="set-gpt" className="flex flex-col gap-1.5">
       <h3 id="set-gpt" className="text-xs font-medium text-muted-foreground">ChatGPT</h3>
-      <GptSignIn chat={chat} />
+      {onPc() ? <OnThisPc /> : <p className={SMALL}>ChatGPT works in the phone’s app and on the website on your PC, not on this copy: OpenAI’s sign-in comes back only to your own device.</p>}
     </section>
   );
 }

@@ -17,7 +17,7 @@ import { FullDialog, OUTLINE, QUIET, chip } from "./full-dialog";
 import { GlassMenu, type GlassItem } from "./glass";
 import { WornPhoto } from "./outfit";
 import { AT_MYNTRA, COD, LINK_STORES, SORTS, STORE_NAMES, aged, alreadyOwn, alsoLookOn, askSite, cartLink, checked, fitsSize, goesWith, inSize, isFresh, keyOf, kindOf, mySizes, noSizes, once, percentOff, priceLine, priceSeen, readLook, rupees, sellsIt, sift, soldAt, storeLink, storesFor, type Finds, type Product, type Sift, type Sort, type StoreAnswer, type Want } from "./shop.ts";
-import { NOT_HERE, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
+import { Password, firstTime, mayShop, onPc, readSwitches } from "./shop-settings";
 import { briefFor } from "./suggest.ts";
 import { dropWant, keepFinds, keepWant, readFinds, updateWant, useWants } from "./wants-view";
 import type { DayWeather } from "./weather.ts";
@@ -46,7 +46,7 @@ export type OnBought = (p: Product, size?: string, owned?: boolean) => void;
 // One search per want, however often React runs the effect (twice in development) and when it is closed and opened again
 // meanwhile: one request per store. It goes when its stores have answered and nobody looks at it.
 const searches = new Map<string, Search>();
-const left = (s: Search) => { if (s.done && !s.listeners.size) searches.delete(s.want.id); };
+const left = (s: Search) => { if (s.done && !s.listeners.size && searches.get(s.want.id) === s) searches.delete(s.want.id); };
 
 function start(want: Want): Search {
   const had = searches.get(want.id);
@@ -116,6 +116,8 @@ function tally(finds: Product[], of: (p: Product) => string | null) {
 export function ShopResults({ want, closet, weather, onBought, onClose }: { want: Want; closet: Record<string, RailGarment[]>; weather: DayWeather | null; onBought: OnBought; onClose: () => void }) {
   const [search, setSearch] = React.useState<Search | null>(null);
   const [, bump] = React.useReducer((x: number) => x + 1, 0);
+  /** Goes up when the password is entered right here: the search runs again, now with stores. */
+  const [again, unlock] = React.useReducer((x: number) => x + 1, 0);
   const [by, setBy] = React.useState<Sift>({});
   const [drawn, setDrawn] = React.useState(PAGE);
   /** What ChatGPT is asked about: the finds as they stood at the tap. */
@@ -133,7 +135,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
       // closed for good (not React running the effect again): opening it later starts from what was kept
       window.setTimeout(() => left(s), 0);
     };
-  }, [want]);
+  }, [want, again]);
 
   // Ambara can't see a purchase (the shop's pages are the browser's), so it asks, once, on coming back from one
   const [went, setWent] = React.useState<Went | null>(null);
@@ -266,12 +268,17 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
         </ul>
         {shown.length > drawn && <More key={drawn} onSeen={() => setDrawn((n) => n + PAGE)} />}
 
-        {done && !shown.length && (
+        {done && !stores.length && !mayShop() && readSwitches().shopping ? (
+          <div className="mx-auto flex w-full max-w-sm flex-col gap-2 py-6">
+            <p className="text-[14px] text-muted-foreground">Shopping on this website is locked. Your password opens it in this browser for 30 days.</p>
+            <Password onIn={() => { searches.delete(want.id); unlock(); }} />
+          </div>
+        ) : done && !shown.length && (
           <p className="py-6 text-center text-[14px] text-muted-foreground">
             {offline
               ? cut ? "No connection. Your wants are saved; search again from Wants when you’re online." : "No store answered. Your wants are saved; search again from Wants."
               : !stores.length
-                ? `${mayShop() ? "No store is switched on for this." : NOT_HERE} The stores below open in your browser.`
+                ? "No store is switched on for this. The stores below open in your browser."
                 : filtered
                   ? "Nothing left with these filters. Take one off to see more."
                   : every.length

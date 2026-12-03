@@ -48,16 +48,21 @@ async function entry(body?: object): Promise<(Entry & { error?: string }) | null
 /** When the site opens elsewhere, in already: is it still so? It also starts waking the backend. */
 export const stillIn = () => { if (!onPc() && mayShop()) void entry(); };
 
-/** Elsewhere than on the PC: the password that opens shopping. */
-function Password() {
+/** Elsewhere than on the PC: the password that opens shopping. In Settings, and in a search that is locked: `onIn` then
+ *  runs it. */
+export function Password({ onIn }: { onIn?: () => void }) {
   const [e, setE] = React.useState<Awaited<ReturnType<typeof entry>>>(), [busy, setBusy] = React.useState(false), [word, setWord] = React.useState("");
-  React.useEffect(() => { void entry().then(setE); }, []);
+  const opened = React.useRef(onIn);
+  opened.current = onIn;
+  React.useEffect(() => { void entry().then((now) => { setE(now); if (now?.until) opened.current?.(); }); }, []);
   const ask = async (body: object) => {
     setBusy(true);
     const now = await entry(body);
     setBusy(false);
     setE((was) => now ?? { ready: true, until: was?.until ?? 0, error: "The website didn’t answer. Try again." });
-    if (now?.until) setWord("");
+    if (!now?.until) return;
+    setWord("");
+    opened.current?.();
   };
   if (e === undefined) return null;
   if (!e || !e.ready) return <p className="text-xs text-muted-foreground">{e ? "Shopping isn’t set up on this copy of the website: its three settings on Vercel are missing or too short (backend/README.md)." : "The website didn’t answer. Open Settings again."}</p>;
@@ -121,7 +126,7 @@ export function ShopSettings() {
         <span className="text-sm">Shopping</span>
         <input type="checkbox" role="switch" checked={s.shopping} onChange={(e) => s.setShopping(e.target.checked)} className={SWITCH} />
       </label>
-      <p className="text-xs text-muted-foreground">Your words and price go only to the stores switched on here. Nothing about your closet does. “Ask ChatGPT which one to buy” sends the names of your clothes to ChatGPT, only after you read the message.</p>
+      <p className="text-xs text-muted-foreground">Your words and price go only to the stores switched on here. Nothing about your closet does. {onPc() && "“Ask ChatGPT which one to buy” sends the names of your clothes to ChatGPT, only after you read the message."}</p>
       <p className="mt-2 text-sm font-medium">Stores Ambara reads</p>
       <p className="flex min-h-12 items-center text-sm">{tierA}</p>
       {READ_STORES.filter((x) => TIER_B.has(x)).map((x) => (
@@ -134,7 +139,7 @@ export function ShopSettings() {
         </div>
       ))}
       <p className="mt-2 text-sm">On their own page only: {LINK_STORES.map((x) => STORE_NAMES[x]).join(", ")}</p>
-      <p className="text-xs text-muted-foreground">{onPc() ? "On this website the stores are asked from the PC Ambara runs on, and only those its web/shop-stores.json allows." : "Here the stores are asked from your own servers, only after your password. Zara isn’t, and ChatGPT works only on your PC and in the phone’s app."}</p>
+      <p className="text-xs text-muted-foreground">{onPc() ? "On this website the stores are asked from the PC Ambara runs on, and only those its web/shop-stores.json allows." : "Here the stores are asked from your own servers, only after your password. Zara isn’t."}</p>
     </section>
   );
 }

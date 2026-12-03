@@ -6,6 +6,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Download, Upload } from "lucide-react";
 import { usePage } from "./back.ts";
 import { countBackup, makeBackup, mergeBackup, readBackup, type Backup } from "./backup.ts";
+import { ChatGptSettings } from "./chatgpt";
 import { BackArrow } from "./common";
 import { ShopSettings } from "./shop-settings";
 import type { LiveDay } from "./today";
@@ -96,7 +97,7 @@ export function SettingsDialog({ open, onOpenChange, day, data, onImport, askCit
                   <button type="button" className={PILL} onClick={() => bring(file)}>Replace mine</button>
                   <button type="button" className={PILL} onClick={() => setFile(null)}>Cancel</button>
                 </div>
-                <p className="text-xs text-muted-foreground">Add keeps everything you have. Replace swaps it for the file; you can undo either right after.</p>
+                <p className="text-xs text-muted-foreground">Add keeps everything you have. Replace swaps it for the file, but your wants stay. You can undo either right after.</p>
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -109,6 +110,7 @@ export function SettingsDialog({ open, onOpenChange, day, data, onImport, askCit
           </section>
 
           <ShopSettings />
+          <ChatGptSettings />
 
           <Dialog.Close className="self-end rounded-full px-4 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Close</Dialog.Close>
         </Dialog.Popup>

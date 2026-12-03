@@ -14,7 +14,10 @@ assert.equal(b.photos.length, 1);
 assert.deepEqual(Object.keys(b.day.looks), ["2026-11-24"]);
 assert.deepEqual(b.day.place, { name: "Ahmedabad, Gujarat, India", lat: 23.03, lon: 72.59 });
 assert.equal(b.day.fahrenheit, true);
-assert.equal(countBackup(b), "4 pieces, 1 photo, 1 chosen look");
+assert.equal(countBackup(b), "4 pieces, 1 photo, 1 chosen look, 1 want");
+const w = b.wants![0]!;
+assert.deepEqual([b.wants!.length, w.id, w.words, w.maxPrice, w.size, w.forWhom, w.stores.includes("hm")], [1, "w-1", "linen shirt", 1500, "M", "men", true]);
+assert.deepEqual([w.lastChecked, w.count, w.shown, w.fresh], [undefined, 0, undefined, undefined], "asked for, not searched yet: its finds are in no export");
 
 // out and in again is the same
 assert.deepEqual(readBackup(makeBackup(b)), b);
@@ -28,6 +31,7 @@ assert.equal(m.closet["tees-shirts"]!.find((g) => g.id === "polo-forest")!.sideI
 assert.deepEqual(m.day.looks["2026-11-24"], { shoes: "shoe-loafer" });
 assert.equal(m.day.place!.name, "Ahmedabad, Gujarat, India");
 assert.equal(m.photos.length, 2);
+assert.deepEqual(m.wants, b.wants, "the file's wants, to join those there are");
 
 // what the review says, and the taste, go out and come back
 const told = { ...mine, closet: { ...mine.closet, "tees-shirts": [{ id: "own-9", name: "Navy shirt", image: "data:image/png;base64,AAAA", type: "Shirt", colour: "Navy", pattern: "Solid", fit: "Fitted", tags: ["Office"], status: "washing", cutout: true, original: "data:image/png;base64,BBBB" }] }, taste: { who: "men" as const, wear: "both" as const, liked: ["minimal"], skipped: [], loved: ["own-9"] } };

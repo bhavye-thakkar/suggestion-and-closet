@@ -58,7 +58,7 @@ function Private() {
       {card(<Lock className="size-[22px]" />, "Photos stay in your browser", "Cut-outs are made here, not on a server.")}
       {card(<Sparkles className="size-[22px]" />, "Your taste stays too", "The Stylist’s quiz and your looks are kept in this browser.")}
       {card(<Cloud className="size-[22px]" />, "Only the weather is asked for", "Your place, rounded to about a kilometre, goes to the weather service.")}
-      {card(<Search className="size-[22px]" />, "Only when you ask", "Find something to buy sends your words and price to the stores you pick. The AI gets only a message you read first.")}
+      {card(<Search className="size-[22px]" />, "Only when you ask", "Find something to buy sends your words and price to the stores you pick. ChatGPT gets only a message you read first.")}
     </ul>
   );
 }

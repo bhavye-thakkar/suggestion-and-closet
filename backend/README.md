@@ -1,13 +1,14 @@
 # Ambara's backend (Rust, axum)
 
-Runs on your PC only, at `http://127.0.0.1:8787`. Built 2 Dec 2026 for batch 4 of [PLAN.md](../PLAN.md). **The website's searches and its "Ask AI to pick" go through it since 3 Dec 2026** (NOTES.md, ADR-52 and ADR-55); the phone doesn't.
+Runs on your PC, at `http://127.0.0.1:8787`, for that PC only; or on Render, behind a key (below). Built 2 Dec 2026 for batch 4 of [PLAN.md](../PLAN.md). **The website's searches and its "Ask ChatGPT which one to buy" go through it since 3 Dec 2026** (NOTES.md, ADR-52, ADR-55 and ADR-59); the phone doesn't.
 
 | Request | What it does | File |
 |---|---|---|
 | `POST /store` `{store, url, body?}` | Sends one store request (a search, a product's page, a Flipkart short link) and gives the answer back unread: `{outcome: "answered", status, body, location?}`, or `blocked`, `off`, `failed` | `src/store.rs` |
 | `POST /picture` `{store, url}` | One product picture: 200 with the bytes and its `image/*` type, or 502 with `{outcome}` (`blocked`, `off`, `failed`) | `src/store.rs` |
-| `POST /suggest/draft` (a brief) | The exact words the AI would get, to read first: `{text}` | `src/suggest.rs` |
-| `POST /suggest/ask` `{brief, text}` | Sends `text` only if it is still that draft. Gives `{picks: [{find, wear, why}], none, ignored, model}`, or `{error}` | `src/suggest.rs`, `src/ai.rs` |
+| `POST /suggest/draft` (a brief) | The exact words ChatGPT would get, to read first: `{text}` | `src/suggest.rs` |
+| `POST /suggest/ask` `{brief, text}` | Sends `text` only if it is still that draft. Gives `{picks: [{find, wear, why}], none, ignored}`, or `{error}` | `src/suggest.rs`, `src/chatgpt.rs` |
+| `POST /chatgpt` `{do}` | The owner's ChatGPT sign-in: its status, start, stop, sign out. Never a token. Windows only | `src/chatgpt.rs` |
 | `GET /categories`, `/items` | The old rail catalog, unused | `src/main.rs` |
 
 A brief: `{want, maxPrice?, size?, day?, finds: [{name, brand?, store, price, colour?}], closet: [{id, slot, name, colour?, pattern?}]}`. At most 20 finds and 150 pieces. `find` in a pick is the place in `finds`, from 0; `wear` holds ids from `closet`.
@@ -22,20 +23,24 @@ Set-Location "E:\unispace\suggestion and closet\backend"; $env:CARGO_HOME='E:\ca
 
 Start it with the launch entry `closet-backend`, or run `target\debug\closet-backend.exe` after `cargo build --offline -j 2`.
 
-The AI needs the router's key once. Open this, paste the key from the router's Keys page (http://localhost:3001/keys, **Copy**, never **Regenerate**) and save:
+ChatGPT needs no key: the owner signs in on the website (Settings, ChatGPT). The sign-in is kept in `data/chatgpt.bin`, sealed for his Windows user. `data/` is gitignored. `src/test-key.p8` is for the tests alone and opens nothing.
+The free router is gone since 3 Dec 2026 (ADR-59): an old `router.key` is not read any more.
 
-```powershell
-notepad "E:\unispace\suggestion and closet\backend\router.key"
-```
+## On Render
 
-`router.key` and `data/` are gitignored. No restart needed.
+Root directory `backend`, build `cargo build --release`, start `./target/release/closet-backend` (`cargo run --release` works too). Render sets `RENDER` and `PORT` itself; with `RENDER` there it listens on 0.0.0.0, which Render needs to find the port.
+
+Set one environment variable there, `AMBARA_KEY`: 32 characters or more, made up and used nowhere else. Each request then needs `Authorization: Bearer <that key>`; `/health` answers without it. Not set or shorter: only `/health` answers, and the log says so. Never put the key in the website's browser code: only the site's own server may hold it.
+
+Not there: the owner's ChatGPT sign-in (it comes back to 127.0.0.1 and is sealed for the PC's Windows user), and `data/` (gitignored; Render's disk is empty again after each deploy, so refusals are forgotten too).
+The website on Vercel doesn't use it yet: `web/app/api` still asks 127.0.0.1 and answers only on the PC.
 
 ## Connecting it (next)
 
 1. **Website searches: done, 3 Dec 2026 (ADR-52).** `web/app/api/stores.ts` posts each search to `/store`, and starts `target/debug/closet-backend.exe` itself when nothing answers on 8787 (with its own `PORT`: Next passes on the site's). The site's engine reads the answers as before. It keeps running, so before a rebuild: `taskkill /f /im closet-backend.exe`.
 2. **Product links** (`link.ts`): **not through here for now.** On 3 Dec 2026 Rare Rabbit, Vahro and Nobero answered its first `/products/….js` with 429; Nobero had just answered the site's own sender with 200. Nothing is disguised to get past that. How it would work: The same `/store` takes a product's page, only for `PAGE_STORES` (`kPageStores` in `link.dart`); Uniqlo's stock (`l2s`) is a second request. A short link (`fktr.in`, `dl.flipkart.com`) is followed here between those two hosts only and comes back as its 3xx with `location`, the page it stopped at: give that to the engine's `follow` once, then ask for the product on its own. A redirect anywhere else is `failed`. Pictures come from `/picture`.
-3. **AI on the website and the app.** "Ask AI to pick" → draft → the owner reads it → ask → cards from our own data. Put only pieces that pass `offered()` (which must also leave out `arriving`) and the weather rule in `closet`, and check each piece again when the answer comes.
-4. **The phone.** On the USB cable, `adb reverse tcp:8787 tcp:8787` is enough and opens nothing to the network. Over Wi-Fi it needs the owner's yes and a shared secret: today it listens on 127.0.0.1 only, with no setting to change that.
+3. **ChatGPT on the website: done, 3 Dec 2026 (ADR-59).** "Ask ChatGPT which one to buy" → draft → the owner reads it → ask → cards from our own data. Put only pieces that pass `offered()` (which must also leave out `arriving`) and the weather rule in `closet`, and check each piece again when the answer comes.
+4. **The phone.** On the USB cable, `adb reverse tcp:8787 tcp:8787` is enough and opens nothing to the network. Over Wi-Fi it needs the owner's yes and a shared secret: on a PC it listens on 127.0.0.1 only, with no setting to change that.
 
 ## Decision (for NOTES.md as an ADR when connected)
 
@@ -47,13 +52,13 @@ notepad "E:\unispace\suggestion and closet\backend\router.key"
 | Rust reads the stores too | Small answers to the page | About 600 lines a third time, kept in step for ever |
 | Stay in Next.js | Nothing to do | The owner asked for Rust |
 
-For the AI, Dart and TypeScript twins were left out: without the backend there is no key and so no AI, so one copy here costs nothing.
+The message and the answer's reader are in Dart (the phone) and here, pinned by `suggest_cases.json`; TypeScript has neither.
 
 Two rules here are stricter than the app's, on purpose: `kept_out` is checked before every request, so a search whose address robots.txt forbids (Myntra's `/zara`) is `off`; and on a shop's own host a picture must be under `/cdn/`.
 
 A new shop goes in `STORES` (and `PAGE_STORES`) in `src/store.rs`: a test fails until the lists are the app's, in the same order.
 
-Guards: localhost only, this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json`; a refusal is saved before the answer goes back; the key never leaves in an answer, an error or a log.
+Guards: on the PC localhost only, hosted only with the key; this site's own pages only (also against a renamed host through the site); each store's exact hosts, paths and fields, checked before anything is sent; only the stores in `web/shop-stores.json`; a refusal is saved before the answer goes back; the ChatGPT sign-in never leaves in an answer, an error or a log.
 
 Gone with it: `/ai`, a plain "ask anything" endpoint. Any page that reached it could have spent the owner's free quota.
 
@@ -61,8 +66,8 @@ Gone with it: `/ai`, a plain "ask anything" endpoint. Any page that reached it c
 
 | Item | Score | Fix |
 |---|---|---|
-| Not yet tried with the real router and key: the `auto:strong` chain's answers may need a looser reader | (3+2)x5 = 25 | Add the key, ask three times, add the answers to the tests |
+| Not yet tried with the real OpenAI: the owner's sign-in | (3+2)x5 = 25 | He signs in and asks once; then the answers he gets go into the tests |
 | 22 of the 23 stores, every product page, short link and picture not tried live through Rust (Rare Rabbit's search was, 2 Dec: 20 products) | (2+2)x5 = 20 | One of each on the website once connected; not on 2 Dec, when seven shops answered 429 |
 | A store that sends a compressed answer unasked reads as "didn't answer" | (2+1)x5 = 15 | reqwest's `gzip` feature (a download) |
 | Midnight is India's, written in | (1+1)x5 = 10 | The `time` crate, if Ambara is used elsewhere |
-| Free providers may keep what they are sent | (1+3)x1 = 4 | Can't be fixed here; the website's preview says it |
+| ChatGPT may keep and learn from what it is sent, unless the owner turns that off in its Data controls | (1+2)x1 = 3 | Can't be fixed here; the website says it before the sign-in |

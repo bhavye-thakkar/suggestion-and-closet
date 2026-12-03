@@ -865,7 +865,11 @@
      "XXL"
     ],
     "sizesInStock": true,
-    "type": "Shirts"
+    "type": "Shirts",
+    "images": [
+     "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD2.jpg?v=1",
+     "https://evil.example/x.jpg"
+    ]
    },
    "got": {
     "store": "shopify:thebearhouse.com",
@@ -889,7 +893,8 @@
      "XXL"
     ],
     "images": [
-     "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD.jpg?v=1757402127&height=1024"
+     "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD.jpg?v=1757402127&height=1024",
+     "https://cdn.shopify.com/s/files/1/0517/2939/9964/files/BHD2.jpg?v=1&height=1024"
     ]
    }
   }
@@ -1060,6 +1065,76 @@
    "name": "none",
    "shots": [],
    "views": []
+  },
+  {
+   "name": "a bottom: the photo it stands largest in, not the first, and not the pocket from close by",
+   "shots": [
+    {
+     "face": 0.02,
+     "hair": 0.02,
+     "clothes": 0.3,
+     "wide": 0.42,
+     "legs": 0.1
+    },
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0.4,
+     "wide": 0.4,
+     "legs": 0.2
+    },
+    {
+     "face": 0.01,
+     "hair": 0.02,
+     "clothes": 0.2,
+     "wide": 0.25,
+     "legs": 0.08
+    },
+    {
+     "face": 0,
+     "hair": 0.03,
+     "clothes": 0.3,
+     "wide": 0.4,
+     "legs": 0.21
+    },
+    {
+     "face": 0,
+     "hair": 0,
+     "clothes": 0.8,
+     "wide": 0.2,
+     "legs": 0
+    }
+   ],
+   "views": [
+    null,
+    "Front",
+    "Side",
+    "Back",
+    null
+   ]
+  },
+  {
+   "name": "a bottom, someone sits in every photo: the first",
+   "shots": [
+    {
+     "face": 0.02,
+     "hair": 0.02,
+     "clothes": 0.3,
+     "wide": 1.1,
+     "legs": 0
+    },
+    {
+     "face": 0.02,
+     "hair": 0.02,
+     "clothes": 0.3,
+     "wide": 1.0,
+     "legs": 0
+    }
+   ],
+   "views": [
+    "Front",
+    null
+   ]
   }
  ]
 }

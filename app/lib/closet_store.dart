@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatf
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'catalog.dart' show startingCloset;
 import 'garment.dart';
 
 /// Tests point this at a throwaway folder.
@@ -85,6 +86,18 @@ Future<T?> loadSaved<T extends Object>(String name, T Function(String text) read
 
 Future<Map<String, List<RailGarment>>?> loadCloset() =>
     loadSaved('closet.json', (text) => decodeCloset(text) ?? (throw const FormatException('Not a closet')));
+
+/// The closet to open with. A new install has no file of ours at all: it starts empty (the owner, 3 Dec 2026), and that is
+/// saved at once, or its second start would look like the next case. An install from before that never changed a piece has
+/// other files (its taste, its days) but no closet.json: null, so it keeps the built-in clothes. Only .json is ours: a debug
+/// build's engine leaves a time stamp in the same folder.
+Future<Map<String, List<RailGarment>>?> firstCloset() async {
+  final saved = await loadCloset();
+  if (saved != null || await _dir() == null || (await savedNames('')).any((n) => n.endsWith('.json'))) return saved;
+  final none = {for (final c in startingCloset().keys) c: <RailGarment>[]};
+  await saveCloset(none);
+  return none;
+}
 
 Future<void> saveCloset(Map<String, List<RailGarment>> closet) => writeSaved('closet.json', encodeCloset(closet));
 

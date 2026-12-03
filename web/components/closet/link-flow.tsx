@@ -215,7 +215,7 @@ function LinkPage({ name, reading, auto, onDone }: { name: string; reading: Prom
 export type FromLink = { category: string; photo: string; views: Views; draft: Partial<RailGarment>; auto?: boolean };
 
 /** The pages of a link being read, and the way to start one: from the clipboard's link or one typed, or from `bought`, a
- *  find the owner bought in `size`, which then waits as "On its way". Gives what the review opens with; null when the
+ *  find the owner bought in `size`, which then waits as "On its way" (`owned`: had before, so it is here and what was paid isn't known). Gives what the review opens with; null when the
  *  owner left.
  *  `onOpen`: "Open it", for a product that is in the closet already. Start it from a press, never an effect (React runs
  *  those twice while developing, and each reading asks the store). */
@@ -228,7 +228,7 @@ export function useLinkFlow() {
     setPage({ key, node: make((answer) => { setPage((p) => (p?.key === key ? null : p)); ok(answer); }) });
   });
 
-  async function read({ closet, category, bought, size: known, onOpen }: { closet: Closet; category: string; bought?: Product; size?: string; onOpen: (g: RailGarment) => void }): Promise<FromLink | null> {
+  async function read({ closet, category, bought, size: known, owned, onOpen }: { closet: Closet; category: string; bought?: Product; size?: string; owned?: boolean; onOpen: (g: RailGarment) => void }): Promise<FromLink | null> {
     let link = findLink(bought?.url);
     if (!link) {
       let copied: URL | null = null;
@@ -256,7 +256,7 @@ export function useLinkFlow() {
     // a short link says which product only once it was followed
     if (pick.to.key !== to.key && !(await another(pick.to.key))) return null;
     const size = bought ? known : p && await show<string | null>((done) => <SizeQuestion sizes={p.sizes} inStock={p.inStock} onDone={done} />);
-    const store = pick.to.name, price = bought?.price || p?.price;
+    const store = pick.to.name, price = owned ? undefined : bought?.price || p?.price;
     const draft: Partial<RailGarment> = {
       name: p?.name,
       description: !p?.brand || p.brand.toLowerCase() === store.toLowerCase() ? `From ${store}` : `${p.brand}, from ${store}`,
@@ -266,7 +266,7 @@ export function useLinkFlow() {
       pattern: p?.pattern ?? undefined,
       fit: p?.fit ?? undefined,
       tags: p?.occasions,
-      status: bought ? "arriving" : undefined,
+      status: bought && !owned ? "arriving" : undefined,
       link: httpsLink(p?.link) ?? pick.to.link ?? undefined,
     };
     // only what is known: an absent field stays absent in the saved piece

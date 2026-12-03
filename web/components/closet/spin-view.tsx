@@ -2,7 +2,7 @@
 
 // The pictures a piece's 360° is built from, and the body built from them. (app/lib/spin_view.dart)
 import * as React from "react";
-import { CLIP, CLIPS, CLIP_BAR, CLIP_HOOK, CLIP_STEEL, CLIP_STEM, CLIP_WOOD, EDGE_CLIP, EDGE_CLIP_BAR, EDGE_WOOD, EDGE_WOOD_HOOK, WOOD, WOOD_COLOUR, WOOD_HOOK, WOOD_LINE, WOOD_SHINE, cutBox, garmentPaths, type RailGarment } from "@/components/ui/product-rail-gallery";
+import { CLIP, CLIPS, CLIP_BAR, CLIP_HOOK, CLIP_STEEL, CLIP_STEM, CLIP_WOOD, EDGE_CLIP, EDGE_CLIP_BAR, EDGE_WOOD, EDGE_WOOD_HOOK, EDGE_WOOD_LIGHT, WOOD, WOOD_HOOK, WOOD_LIGHT, WOOD_LINE, WOOD_RIM, WOOD_SHINE, cutBox, garmentPaths, type RailGarment } from "@/components/ui/product-rail-gallery";
 import { onHanger } from "./catalog";
 import { buildSpin, drawSpin, type Pixels, type Spin, type SpinSource } from "./spin.ts";
 
@@ -46,8 +46,16 @@ function drawHanger(c: CanvasRenderingContext2D, w: number, h: number, hang: "ha
     c.strokeStyle = WOOD_SHINE;
     c.lineWidth = 0.35;
     c.stroke(hook);
-    c.fillStyle = WOOD_COLOUR;
+    const light = edge ? c.createLinearGradient(e.x, 0, e.x + e.w, 0) : c.createLinearGradient(0, 22.3, 0, 49.2);
+    for (const [v, at] of edge ? EDGE_WOOD_LIGHT : WOOD_LIGHT) light.addColorStop(at, v);
+    c.fillStyle = light;
     c.fill(wood);
+    if (!edge) {
+      c.clip(wood);
+      c.strokeStyle = WOOD_RIM;
+      c.lineWidth = 0.9;
+      c.stroke(wood);
+    }
   } else {
     const box = (fill: string | CanvasGradient, x: number, y: number, bw: number, bh: number, r: number) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, bw, bh, r); c.fill(); };
     if (hang === "clips") {

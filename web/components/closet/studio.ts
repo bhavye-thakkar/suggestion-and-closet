@@ -80,7 +80,7 @@ export function legsCut(type: string | undefined, name: string, fit?: string): s
 /** What the photo says of the cloth. `on`: the mask (`w` x `h`) pulled in a little, `scale`: photo pixels to one of its; `cx`, `cy`: the middle of its top, in photo pixels, `lean`: how far that middle moves for each one down; `k`: photo pixels to one of the template's; `base`: its main colour; `light`: how much brighter it is drawn. */
 type Cloth = { p: Pix; on: Mask; w: number; h: number; scale: number; cx: number; lean: number; cy: number; k: number; base: [number, number, number]; light: number };
 
-function readCloth(p: Pix, m: Mask, w: number, h: number, cls: Classes | null | undefined, exposure: number): Cloth | null {
+function readCloth(p: Pix, m: Mask, w: number, h: number, cls: Classes | null | undefined, exposure: number, legs: boolean): Cloth | null {
   let y0 = h, y1 = 0;
   for (let k = 0; k < m.length; k++) if (m[k] === 1) { y0 = Math.min(y0, idiv(k, w)); y1 = idiv(k, w) + 1; }
   const tall = y1 - y0;
@@ -113,12 +113,14 @@ function readCloth(p: Pix, m: Mask, w: number, h: number, cls: Classes | null | 
     const i = y * w + x;
     if (m[i] === 1 && m[i - 2] === 1 && m[i + 2] === 1 && m[i - 2 * w] === 1 && m[i + 2 * w] === 1) on[i] = 1;
   }
-  // the main colour: the middle value of the body, then of what is near it a little to the light side
+  // the main colour: the middle value of the body, then of what is near it a little to the light side; of legs all of
+  // them, and more to the light side (one is mostly in the other's shadow)
+  const from = legs ? 0 : Math.floor(l + (r - l) * 0.2), to = legs ? w : l + (r - l) * 0.8;
   const hist = [new Int32Array(256), new Int32Array(256), new Int32Array(256)];
   const pick = (near: number[] | null, part: number): number[] => {
     for (const v of hist) v.fill(0);
     let count = 0;
-    for (let y = y0 + idiv(tall, 5); y < y0 + idiv(tall * 9, 10); y++) for (let x = Math.floor(l + (r - l) * 0.2); x < l + (r - l) * 0.8; x++) {
+    for (let y = y0 + idiv(tall, 5); y < y0 + idiv(tall * 9, 10); y++) for (let x = from; x < to; x++) {
       if (x < 0 || x >= w || on[y * w + x] === 0) continue;
       const i = (Math.floor((y + 0.5) * scale) * p.w + Math.floor((x + 0.5) * scale)) * 4;
       if (i + 2 >= p.rgba.length) continue;
@@ -129,7 +131,7 @@ function readCloth(p: Pix, m: Mask, w: number, h: number, cls: Classes | null | 
     }
     return hist.map((v) => { let s = 0; for (let i = 0; i < 256; i++) { s += v[i]!; if (s * 100 > count * part) return i; } return 0; });
   };
-  const first = pick(null, 50), b = pick(first, 60);
+  const first = pick(null, 50), b = pick(first, legs ? 70 : 60);
   return { p, on, w, h, scale, cx: top * scale, lean: ((bottom - top) * scale) / (tall * scale * 0.67), cy: y0 * scale, k, base: [b[0]!, b[1]!, b[2]!], light: exposure / 100 };
 }
 
@@ -228,9 +230,8 @@ function printOnly(a: Uint8Array, w: number, h: number, edge: Uint8Array): void 
 
 /** `t` (a template: a top's is STUDIO_W wide, a bottom's narrower) in the cloth of the photo `p`, whose piece is `m` (w x h over the whole photo). `cut`: the template's name; `own`: the photo shows this very side, so its print comes too (the front; a back with its own photo; never a bottom's: a knee or a pocket is no print). Null when the photo says too little. `exposure` as cutoutPng's. */
 export function studio(t: Pix, cut: string, view: StudioView, p: Pix, m: Mask, w: number, h: number, o: { cls?: Classes | null; exposure?: number; own?: boolean } = {}): Pix | null {
-  const c = readCloth(p, m, w, h, o.cls, o.exposure ?? 100);
+  const W = t.w, H = t.h, legs = W !== STUDIO_W, c = readCloth(p, m, w, h, o.cls, o.exposure ?? 100, legs);
   if (!c) return null;
-  const W = t.w, H = t.h, legs = W !== STUDIO_W;
   if (legs) { // the legs stand, sit or walk in the photo: only how large they are in it counts
     const [x0, y0, x1, y1] = maskBox(m, w, h)!;
     c.cx = ((x0 + x1) * c.scale) / 2;
@@ -238,7 +239,7 @@ export function studio(t: Pix, cut: string, view: StudioView, p: Pix, m: Mask, w
     c.cy = y0 * c.scale;
     c.k = ((y1 - y0) * c.scale) / (cut.startsWith("shorts") ? 398 : H);
   }
-  const n = W * H, out = new Uint8ClampedArray(n * 4), px = new Float64Array(3), [br, bg, bb] = c.base, by = br * 0.299 + bg * 0.587 + bb * 0.114;
+  const n = W * H, out = new Uint8ClampedArray(n * 4), px = new Float64Array(3), [br, bg, bb] = c.base, by = br * 0.299 + bg * 0.587 + bb * 0.114, up = Math.max(0, 34 - by); // black cloth as the built-in black jeans: its folds show, and it shows on a dark page
   const buttons = cut.startsWith("shirt") || cut.startsWith("henley") || cut === "polo", short = cut === "tee" || cut === "polo" || cut.endsWith("-short");
   const sx = (x: number, y: number) => c.cx + c.lean * (y - 18) * c.k + (x - W / 2) * c.k, sy = (y: number) => c.cy + (y - 18) * c.k;
   // how far the photo is from the plain cloth, over the body
@@ -276,7 +277,7 @@ export function studio(t: Pix, cut: string, view: StudioView, p: Pix, m: Mask, w
     const i = y * W + x, q = i * 4, alpha = t.rgba[q + 3]!;
     if (alpha === 0) continue;
     const shade = t.rgba[q]! / 128;
-    let r = br, g = bg, b = bb;
+    let r = br + up, g = bg + up, b = bb + up;
     if (all) {
       let X = sx(x, y), Y = sy(y);
       const s = seam[y] ?? 0, left = !legs && view !== "side" && x < s, right = !legs && view !== "side" && x >= W - s;

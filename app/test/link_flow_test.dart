@@ -142,7 +142,7 @@ void main() {
     await tap(tester, find.text('Add a piece'));
     await tap(tester, find.text('Paste a link'));
     await strip(tester);
-    expect(asked, hasLength(1 + kStorePictures), reason: 'its page and four pictures');
+    expect(asked, hasLength(1 + kStorePictures), reason: 'its page and six pictures');
 
     await until(tester, find.text('Which size?'));
     await tap(tester, find.text('M-40'));
@@ -301,7 +301,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShopResults), findsNothing);
     expect(find.text('Undo'), findsOneWidget);
-    expect(asked, hasLength(1 + kStorePictures), reason: 'its page and four pictures, once');
+    expect(asked, hasLength(1 + kStorePictures), reason: 'its page and six pictures, once');
 
     var g = hung(tester).last;
     expect((hung(tester).length, g.status, g.cutout, g.link), (2, 'arriving', true, rare));
@@ -323,6 +323,39 @@ void main() {
     g = hung(tester).last;
     expect(g.status, 'available');
     expect(offered(g), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Already owned on a find: made and hung by itself, here already and with no price; Undo takes it off', (tester) async {
+    phone(tester, dp: const Size(400, 900));
+    final shots = (await tester.runAsync(drawnShots))!, asked = <String>[];
+    device(tester);
+    const shirt = Product(store: kRareRabbit, id: 'x', name: 'A shirt', url: rare, price: 1999, sizes: ['M-40'], sizesInStock: true, buy: {'M-40': '1'});
+    final want = Want(id: 'w', words: 'shirt', size: 'M', stores: {kRareRabbit}, lastChecked: now);
+    final shop = ShopEngine(ShopData(wants: [want]), client: shopNet(shots, asked), clock: () => now, save: (_) async {});
+    await shop.keepFinds('w', const [StoreAnswer(kRareRabbit, ShopOutcome.found, [shirt])]);
+    await tester.pumpWidget(ClosetApp(day: DayModel(stored: false), taste: TasteModel(stored: false), shop: shop, saved: {for (final c in startingCloset().keys) c: []}));
+    await tester.pumpAndSettle();
+    openShopResults(tester.element(find.byType(ClothingRail)), engine: shop, closet: startingCloset(), want: want, openLink: (_) => fail('no shop is opened'));
+    for (var i = 0; i < 40 && find.text('Already owned').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    asked.clear();
+    await tap(tester, find.text('Already owned'));
+    for (var i = 0; i < 300 && find.text('Added to your wardrobe').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(ShopResults), findsNothing);
+    expect(asked, hasLength(1 + kStorePictures), reason: 'as a bought one: its page and six pictures, once');
+    final g = hung(tester).single;
+    expect((g.available, g.cutout, g.link), (true, true, rare));
+    expect(g.details, ['Size M-40'], reason: 'today’s price is not what was paid');
+    expect(offered(g), isTrue, reason: 'looks can have it at once');
+    await tap(tester, find.text('Undo'));
+    expect(hung(tester), isEmpty);
     expect(tester.takeException(), isNull);
   });
 

@@ -322,7 +322,7 @@ function readFlipkartPage(to: LinkTo, body: string) {
 
 /** Bought from a result whose page isn't read, or didn't answer: what the result itself says. */
 export function importedFrom(p: Product): Imported {
-  const store = servedBy(p.store), look = readLook(p), image = pictureAt(store, p.image);
+  const store = servedBy(p.store), look = readLook(p);
   return {
     store,
     name: shortName(p.name, p.brand),
@@ -334,7 +334,7 @@ export function importedFrom(p: Product): Imported {
     price: p.price,
     sizes: p.sizes,
     inStock: p.sizesInStock ? p.sizes : [],
-    images: image ? [image] : [],
+    images: [p.image, ...(p.images ?? [])].map((i) => pictureAt(store, i)).filter((i) => i != null),
   };
 }
 

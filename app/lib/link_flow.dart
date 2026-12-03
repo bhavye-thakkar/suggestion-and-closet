@@ -17,15 +17,16 @@ import 'garment.dart';
 import 'nav.dart' show BackSheet;
 import 'outfit.dart' show kMonths;
 import 'shop.dart';
-import 'stylist.dart' show Closet;
+import 'stylist.dart' show Closet, kBottom;
 import 'shot_flow.dart' show asImported, readShotFrom;
 
-/// At most this many of a product's pictures are kept.
-const kStorePictures = 4;
+/// At most this many of a product's pictures are looked at (a back is often the fifth).
+const kStorePictures = 6;
 
 /// Builds a piece from a link: the one in [text] (shared), the clipboard's, or one typed; or from [bought], a find or an
 /// item of a store account, which then waits as "On its way". Returns it with its category; null when the owner left it.
 /// [onOpen]: "Open it", for a product that is in the closet already. [size], [arrived]: known of a [bought] one.
+/// [owned]: had before it was found here, so it has arrived and what was paid isn't known.
 Future<(String, RailGarment)?> addFromLink(BuildContext context,
     {required ShopEngine engine,
     required Closet closet,
@@ -35,6 +36,7 @@ Future<(String, RailGarment)?> addFromLink(BuildContext context,
     Product? bought,
     String? size,
     bool arrived = false,
+    bool owned = false,
     VoidCallback? onLiftHint}) async {
   var link = findLink(bought?.url ?? text);
   if (link == null) {
@@ -57,7 +59,7 @@ Future<(String, RailGarment)?> addFromLink(BuildContext context,
     size = await askSize(context, p.sizes, inStock: p.inStock) ?? '';
     if (!context.mounted) return null;
   }
-  final store = read.to.name, price = bought == null || bought.price == 0 ? p?.price : bought.price;
+  final store = read.to.name, price = owned ? null : (bought == null || bought.price == 0 ? p?.price : bought.price);
   return reviewPiece(
     context,
     category: slotOf(p?.type) ?? category,
@@ -75,7 +77,7 @@ Future<(String, RailGarment)?> addFromLink(BuildContext context,
       pattern: p?.pattern,
       fit: p?.fit,
       tags: p?.occasions ?? const [],
-      status: bought == null || arrived ? null : 'arriving',
+      status: bought == null || arrived || owned ? null : 'arriving',
       link: httpsLink(p?.link) ?? read.to.link,
     ),
     onLiftHint: onLiftHint,
@@ -334,7 +336,9 @@ class _LinkPageState extends State<LinkPage> {
       final small = await decodePhoto(path, side: kMaskSide), pix = await pixelsOf(small);
       small.dispose();
       photos.add(path);
-      shots.add(shotLook(await classesOf(pix), pix.w, pix.h));
+      final legs = slotOf(got.type) == kBottom ? await firstLook(pix, aim: aimFor(kBottom)) : null;
+      final look = shotLook(legs == null ? await classesOf(pix) : legs.classes, pix.w, pix.h);
+      shots.add(legs == null ? look : legsLook(look, legs.mask, pix.w, pix.h, short: got.type == 'Shorts'));
     }
     if (!mounted) return;
     setState(() {

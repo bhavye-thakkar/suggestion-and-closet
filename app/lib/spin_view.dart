@@ -59,6 +59,7 @@ Future<Pixels?> _pixels(String url, int w, int h, ImageConfiguration at, {bool c
   } else if (isOwnPhoto(url)) {
     HookPainter(face).paint(canvas, size);
     final box = onHookBox(size);
+    canvas.save();
     if (!cutout) canvas.clipRRect(RRect.fromRectAndRadius(box, Radius.circular(size.width * 0.05)));
     paintImage(
         canvas: canvas,
@@ -67,6 +68,8 @@ Future<Pixels?> _pixels(String url, int w, int h, ImageConfiguration at, {bool c
         fit: cutout ? BoxFit.contain : BoxFit.cover,
         alignment: cutout ? Alignment.topCenter : Alignment.center, // as photo() crops it, so front and back match the picture
         filterQuality: FilterQuality.medium);
+    canvas.restore();
+    ClipsPainter(face).paint(canvas, size);
   } else {
     paintImage(canvas: canvas, rect: Offset.zero & size, image: image, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
   }

@@ -10,6 +10,7 @@ import 'package:closet_rail/garment.dart';
 import 'package:closet_rail/main.dart';
 import 'package:closet_rail/nav.dart';
 import 'package:closet_rail/rail.dart';
+import 'package:closet_rail/shop.dart';
 import 'package:closet_rail/stylist.dart';
 import 'package:closet_rail/weather.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,10 @@ void main() {
     expect(b.day.looks.keys, ['2026-11-24']);
     expect([b.day.place!.name, b.day.place!.lat, b.day.place!.lon], ['Ahmedabad, Gujarat, India', 23.03, 72.59]);
     expect(b.day.fahrenheit, isTrue);
-    expect(countBackup(b), '4 pieces, 1 photo, 1 chosen look');
+    expect(countBackup(b), '4 pieces, 1 photo, 1 chosen look, 1 want');
+    final w = b.wants.single;
+    expect([w.id, w.words, w.maxPrice, w.size, w.forWhom, w.stores.contains('hm')], ['w-1', 'linen shirt', 1500, 'M', 'men', true]);
+    expect([w.lastChecked, w.count, w.shown, w.fresh], [null, 0, null, isEmpty], reason: 'asked for, not searched yet: its finds are in no export');
     for (final bad in [
       '',
       '{',
@@ -56,6 +60,23 @@ void main() {
     final odd = readBackup('{"app":"closet","version":1,"closet":{"socks":[null,3,{}]},"day":{"looks":[1],"place":{"name":3}},"photos":7}');
     expect(odd.closet, {kSocks: <RailGarment>[]});
     expect(odd.day.place, isNull);
+  });
+
+  test('wants go out without their finds, join those there are once, and undo takes them out again', () async {
+    final now = DateTime(2026, 12, 3), mine = Want(id: 'a', words: 'Linen  shirt', stores: {'hm'}, lastChecked: now, count: 3, shown: {'hm:1'});
+    final out = jsonDecode(utf8.decode(await makeBackup(const {}, (fahrenheit: false, looks: const {}, place: null), wants: [mine]))) as Map;
+    expect(out['wants'], [{'id': 'a', 'words': 'Linen  shirt', 'stores': ['hm'], 'count': 0}]);
+
+    var saves = 0;
+    final shop = ShopEngine(ShopData(wants: [mine]), save: (_) async => saves++);
+    final came = await shop.addAll([Want(id: 'a', words: 'another'), Want(id: 'b', words: 'linen shirt', stores: {'hm'}), Want(id: 'c', words: 'boots')]);
+    expect([came, for (final w in shop.data.wants) w.id, saves], [{'c'}, 'a', 'c', 1], reason: 'same id, or the same search: what is there stays');
+    await shop.dropAll(came);
+    expect(shop.data.wants.single, same(mine));
+
+    final full = ShopEngine(ShopData(wants: [mine]), save: (_) async => throw const FileSystemException('full'));
+    await expectLater(full.addAll([Want(id: 'c', words: 'boots')]), throwsA(isA<FileSystemException>()));
+    expect(full.data.wants, hasLength(1), reason: 'never shown as kept when it isn’t');
   });
 
   test('out and in again is the same, photos and all', () async {

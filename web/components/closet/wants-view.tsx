@@ -6,7 +6,7 @@
 import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { OUTLINE, QUIET } from "./full-dialog";
-import { aged, decodeShop, editWants, isFresh, priceLine, recheck, searchSite, wantToJson, type Finds, type StoreAnswer, type Want } from "./shop.ts";
+import { aged, decodeShop, editWants, isFresh, priceLine, recheck, sameAsk, searchSite, wantToJson, type Finds, type StoreAnswer, type Want } from "./shop.ts";
 import { readSwitches } from "./shop-settings";
 import { changeSaved, readSaved } from "./storage";
 
@@ -26,6 +26,14 @@ export const keepWant = (w: Want) => change((all) => [w, ...all.filter((x) => x.
 /** `w` as it is now, if it is still kept. */
 export const updateWant = (w: Want) => change((all) => all.map((x) => (x.id === w.id ? w : x)));
 export const dropWant = (id: string) => change((all) => all.filter((x) => x.id !== id), 1);
+
+/** An import's wants join those there are, after them; the same one only once. Which came in, for `dropWants` to undo. */
+export async function addWants(more: Want[]) {
+  let came: Want[] = [];
+  if (more.length) await change((all) => [...all, ...(came = more.filter((w) => !all.some((x) => x.id === w.id || sameAsk(x, w))))]);
+  return came.map((w) => w.id);
+}
+export const dropWants = (ids: string[]) => change((all) => all.filter((x) => !ids.includes(x.id)), ids.length);
 
 // ponytail: every want's finds in one record, written whole; a record each once there are dozens of wants
 type AllFinds = Record<string, Finds> | undefined;

@@ -100,6 +100,7 @@ void main() {
             price: p['price'] as int,
             brand: p['brand'] as String?,
             image: p['image'] as String?,
+            images: ((p['images'] ?? const <String>[]) as List).cast(),
             sizes: (p['sizes'] as List).cast(),
             sizesInStock: p['sizesInStock'] as bool,
             colour: p['colour'] as String?,
@@ -112,7 +113,13 @@ void main() {
     for (final c in section('views')) {
       final shots = [
         for (final s in (c['shots'] as List).cast<Map<String, dynamic>>())
-          (face: (s['face'] as num).toDouble(), hair: (s['hair'] as num).toDouble(), clothes: (s['clothes'] as num).toDouble(), wide: (s['wide'] as num).toDouble()),
+          (
+            face: (s['face'] as num).toDouble(),
+            hair: (s['hair'] as num).toDouble(),
+            clothes: (s['clothes'] as num).toDouble(),
+            wide: (s['wide'] as num).toDouble(),
+            legs: (s['legs'] as num?)?.toDouble(),
+          ),
       ];
       pin(c, 'views', guessViews(shots));
     }

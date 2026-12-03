@@ -60,7 +60,7 @@ export function ShopSettings() {
         <span className="text-sm">Shopping</span>
         <input type="checkbox" role="switch" checked={s.shopping} onChange={(e) => s.setShopping(e.target.checked)} className={SWITCH} />
       </label>
-      <p className="text-xs text-muted-foreground">Your words and price go only to the stores switched on here. Nothing about your closet does. “Ask AI to pick” sends the names of your clothes to a free AI, only after you read the message.</p>
+      <p className="text-xs text-muted-foreground">Your words and price go only to the stores switched on here. Nothing about your closet does. “Ask ChatGPT which one to buy” sends the names of your clothes to ChatGPT, only after you read the message.</p>
       <p className="mt-2 text-sm font-medium">Stores Ambara reads</p>
       <p className="flex min-h-12 items-center text-sm">{tierA}</p>
       {READ_STORES.filter((x) => TIER_B.has(x)).map((x) => (

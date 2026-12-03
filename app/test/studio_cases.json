@@ -18,6 +18,22 @@
     ["T-shirt","Sleeveless vest","plain",null,true],
     ["","","plain",null,true]
   ],
+  "legs": [
+    ["Jeans","","","jeans"],
+    ["Jeans","Slim fit jeans","Relaxed","jeans-slim"],
+    ["Jeans","","Fitted","jeans-slim"],
+    ["Jeans","","Oversized","jeans-wide"],
+    ["Jeans","Straight fit","Relaxed","jeans"],
+    ["Trousers","Wide leg","","chinos-wide"],
+    ["Chinos","","Regular","chinos"],
+    ["Cargo pants","Baggy Fit Mid Rise Cargos","","cargo-wide"],
+    ["Joggers","","","joggers"],
+    ["Pyjama","","","pyjama"],
+    ["Shorts","Cargo shorts","","shorts-cargo"],
+    ["Shorts","","","shorts"],
+    ["Skirt","","",null],
+    ["T-shirt","","",null]
+  ],
   "looks": [
     ["print","tee","front","659e1176"],
     ["print","tee","back","2d88b4e9"],
@@ -28,6 +44,11 @@
     ["checks","shirt-short","front","f9eca771"],
     ["checks","tee","side","5177f69c"],
     ["long print worn","hoodie","front","d0d53777"],
-    ["long across","sweatshirt","back","d454fa43"]
+    ["long across","sweatshirt","back","d454fa43"],
+    ["legs print","cargo","front","369e27dd"],
+    ["legs print","chinos","back","369e27dd"],
+    ["legs checks worn","chinos","front","329fd1c7"],
+    ["legs down","jeans","side","c592bc3c"],
+    ["legs black","shorts","front","5867553c"]
   ]
 }

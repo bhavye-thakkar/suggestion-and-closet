@@ -105,12 +105,15 @@ name = "closet-backend"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64",
  "reqwest",
+ "ring",
  "rustls",
  "serde",
  "serde_json",
  "tokio",
  "tower",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
-// A new top in the closet's own studio look (ADR-56): its photo gives the colour, the pattern and the print on the
-// chest; the closet's own pictures give the shape, the light and the three sides (assets/studio, baked by
-// web/scripts/studio-templates.py). The website runs the same rules (web/components/closet/studio.ts); both are
+// A new top or bottom in the closet's own studio look (ADR-56, ADR-58): its photo gives the colour, the pattern and, on a
+// top, the print on the chest; the closet's own pictures give the shape, the light and the three sides (assets/studio: the
+// tops baked by web/scripts/studio-templates.py, the bottoms drawn by web/scripts/draw-art.mjs). The website runs the same rules (web/components/closet/studio.ts); both are
 // pinned by test/studio_cases.json, so plain + - * / and whole numbers only. Nothing leaves the phone.
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'cutout.dart';
 import 'garment.dart' show Face;
 
-/// A studio picture's size: the part of the rail's 645 x 1000 canvas from y 112 that a top can fill.
+/// A top's studio picture's size: the part of the rail's 645 x 1000 canvas from y 112 that a top can fill. A bottom's is its template's.
 const kStudioW = 645, kStudioH = 764;
 
 /// Where a template's sleeve meets its body, going down: [y, x] on its left; the right is the mirror of it. One line fits them all.
@@ -92,12 +92,33 @@ String? studioCut(String? type, String name, Mask m, int w, int h, [Classes? cls
   };
 }
 
+final _slim = RegExp(r'\b(slim|skinny|tapered)\b', caseSensitive: false),
+    _wide = RegExp(r'\b(baggy|wide|loose|relaxed|over-?sized?|balloon|parachute)\b', caseSensitive: false),
+    _even = RegExp(r'\b(straight|regular)\b', caseSensitive: false),
+    _cargo = RegExp(r'\bcargos?\b', caseSensitive: false);
+
+/// The template for a bottom of [type], or null when the closet has none like it (a skirt). How wide its legs are: its
+/// name's own words, else its fit.
+String? legsCut(String? type, String name, [String? fit]) {
+  final slim = _slim.hasMatch(name), wide = _wide.hasMatch(name), said = slim || wide || _even.hasMatch(name);
+  final loose = wide || (!said && (fit == 'Relaxed' || fit == 'Oversized'));
+  return switch (type) {
+    'Jeans' => loose ? 'jeans-wide' : (slim || (!said && fit == 'Fitted') ? 'jeans-slim' : 'jeans'),
+    'Chinos' || 'Trousers' => loose ? 'chinos-wide' : 'chinos',
+    'Cargo pants' => loose ? 'cargo-wide' : 'cargo',
+    'Joggers' => 'joggers',
+    'Pyjama' => 'pyjama',
+    'Shorts' => _cargo.hasMatch(name) ? 'shorts-cargo' : 'shorts',
+    _ => null,
+  };
+}
+
 /// What the photo says of the cloth. [on]: the mask ([w] x [h]) pulled in a little, [scale]: photo pixels to one of its;
 /// [cx], [cy]: the middle of its top, in photo pixels, [lean]: how far that middle moves for each one down; [k]: photo
 /// pixels to one of the template's; [base]: its main colour; [light]: how much brighter it is drawn.
 typedef _Cloth = ({Pix p, Mask on, int w, int h, double scale, double cx, double lean, double cy, double k, List<int> base, double light});
 
-_Cloth? _readCloth(Pix p, Mask m, int w, int h, Classes? cls, int exposure) {
+_Cloth? _readCloth(Pix p, Mask m, int w, int h, Classes? cls, int exposure, bool legs) {
   final rows = _rows(m, w, h), y0 = rows.$1, tall = rows.$2 + 1 - y0;
   if (tall < 20) return null;
   final ls = <int>[], rs = <int>[], spans = <int>[]; // the longest run of each row from 45% to 90% down
@@ -153,12 +174,14 @@ _Cloth? _readCloth(Pix p, Mask m, int w, int h, Classes? cls, int exposure) {
       if (m[i] == 1 && m[i - 2] == 1 && m[i + 2] == 1 && m[i - 2 * w] == 1 && m[i + 2 * w] == 1) on[i] = 1;
     }
   }
-  // the main colour: the middle value of the body, then of what is near it a little to the light side
+  // the main colour: the middle value of the body, then of what is near it a little to the light side; of legs all of
+  // them, and more to the light side (one is mostly in the other's shadow)
+  final from = legs ? 0 : (l + (r - l) * 0.2).floor(), to = legs ? w.toDouble() : l + (r - l) * 0.8;
   List<int> pick(List<int>? near, int part) {
     final hist = [Int32List(256), Int32List(256), Int32List(256)];
     var count = 0;
     for (var y = y0 + tall ~/ 5; y < y0 + tall * 9 ~/ 10; y++) {
-      for (var x = (l + (r - l) * 0.2).floor(); x < l + (r - l) * 0.8; x++) {
+      for (var x = from; x < to; x++) {
         if (x < 0 || x >= w || on[y * w + x] == 0) continue;
         final i = (((y + 0.5) * scale).floor() * p.w + ((x + 0.5) * scale).floor()) * 4;
         if (i + 2 >= p.rgba.length) continue;
@@ -194,7 +217,7 @@ _Cloth? _readCloth(Pix p, Mask m, int w, int h, Classes? cls, int exposure) {
     lean: ((bottom - top) * scale) / (tall * scale * 0.67),
     cy: y0 * scale,
     k: k,
-    base: pick(pick(null, 50), 60),
+    base: pick(pick(null, 50), legs ? 70 : 60),
     light: exposure / 100,
   );
 }
@@ -332,36 +355,60 @@ void _printOnly(Uint8List a, int w, int h, Uint8List edge) {
   }
 }
 
-/// [t] (a template, [kStudioW] x [kStudioH]) in the cloth of the photo [p], whose piece is [m] ([w] x [h] over the whole
-/// photo). [cut]: the template's name; [own]: the photo shows this very side, so its print comes too (the front; a back
-/// with its own photo). Null when the photo says too little. [exposure] as cutoutPng's.
+/// [t] (a template: a top's is [kStudioW] wide, a bottom's narrower) in the cloth of the photo [p], whose piece is [m]
+/// ([w] x [h] over the whole photo). [cut]: the template's name; [own]: the photo shows this very side, so its print comes
+/// too (the front; a back with its own photo; never a bottom's: a knee or a pocket is no print). Null when the photo says too little. [exposure] as cutoutPng's.
 Pix? studio(Pix t, String cut, Face view, Pix p, Mask m, int w, int h, {Classes? cls, int exposure = 100, bool? own}) {
-  final c = _readCloth(p, m, w, h, cls, exposure);
+  final W = t.w, H = t.h, legs = W != kStudioW;
+  var c = _readCloth(p, m, w, h, cls, exposure, legs);
   if (c == null) return null;
-  final W = t.w, H = t.h, n = W * H, out = Uint8List(n * 4), px = Float64List(3), seam = _seam;
+  if (legs) {
+    // the legs stand, sit or walk in the photo: only how large they are in it counts
+    final (x0, y0, x1, y1) = maskBox(m, w, h)!;
+    c = (
+      p: p,
+      on: c.on,
+      w: w,
+      h: h,
+      scale: c.scale,
+      cx: ((x0 + x1) * c.scale) / 2,
+      lean: 0,
+      cy: y0 * c.scale,
+      k: ((y1 - y0) * c.scale) / (cut.startsWith('shorts') ? 398 : H),
+      base: c.base,
+      light: c.light,
+    );
+  }
+  return _draw(t, cut, view, c, own ?? view == Face.front, legs);
+}
+
+Pix? _draw(Pix t, String cut, Face view, _Cloth c, bool own, bool legs) {
+  final W = t.w, H = t.h, p = c.p, w = c.w, h = c.h, n = W * H, out = Uint8List(n * 4), px = Float64List(3), seam = _seam;
   final br = c.base[0], bg = c.base[1], bb = c.base[2], by = br * 0.299 + bg * 0.587 + bb * 0.114;
+  final up = math.max(0.0, 34 - by); // black cloth as the built-in black jeans: its folds show, and it shows on a dark page
   final buttons = cut.startsWith('shirt') || cut.startsWith('henley') || cut == 'polo', short = cut == 'tee' || cut == 'polo' || cut.endsWith('-short');
   double sx(int x, int y) => c.cx + c.lean * (y - 18) * c.k + (x - W / 2) * c.k;
   double sy(int y) => c.cy + (y - 18) * c.k;
   // how far the photo is from the plain cloth, over the body
   final a = Uint8List(n), edge = Uint8List(n), cells = Int32List(16), of = Int32List(16);
-  final from = cut == 'hoodie' ? 125 : 60, to = H - 60;
+  final from = cut == 'hoodie' ? 125 : 60, to = H - 60, rim = legs ? 30 : 133;
   for (var y = from; y < to; y++) {
-    for (var x = seam[y] + 6; x < W - seam[y] - 6; x++) {
+    for (var x = (legs ? 24 : seam[y]) + 6, end = W - x; x < end; x++) {
       final i = y * W + x, X = sx(x, y), Y = sy(y), mx = (X / c.scale).floor(), my = (Y / c.scale).floor();
       if (mx < 0 || my < 0 || mx >= w || my >= h || c.on[my * w + mx] == 0) {
         edge[i] = 1;
         continue;
       }
-      if (mx < 3 || mx >= w - 3 || c.on[my * w + mx - 2] == 0 || c.on[my * w + mx + 2] == 0 || x < seam[y] + 10 || x >= W - seam[y] - 10) edge[i] = 1;
+      if (mx < 3 || mx >= w - 3 || c.on[my * w + mx - 2] == 0 || c.on[my * w + mx + 2] == 0) edge[i] = 1;
+      if (!legs && (x < seam[y] + 10 || x >= W - seam[y] - 10)) edge[i] = 1;
       _sample(p, X, Y, c.k, px);
       final r = px[0], g = px[1], b = px[2], l = r * 0.299 + g * 0.587 + b * 0.114, f = math.min(1.6, math.max(0.5, l / math.max(1, by)));
       final tint = math.max((r - l - (br - by) * f).abs(), math.max((g - l - (bg - by) * f).abs(), (b - l - (bb - by) * f).abs()));
       final far = tint * 1.6 + math.max(0, (l - by).abs() - (0.35 * by + 12));
       final v = (math.min(1, math.max(0, (far - 18) / 24)) * 255).floor();
       a[i] = v;
-      if (x < 133 || x >= W - 133) continue;
-      final cell = math.min<int>(3, (y - from) * 4 ~/ (to - from)) * 4 + math.min<int>(3, (x - 133) * 4 ~/ (W - 266));
+      if (x < rim || x >= W - rim) continue;
+      final cell = math.min<int>(3, (y - from) * 4 ~/ (to - from)) * 4 + math.min<int>(3, (x - rim) * 4 ~/ (W - 2 * rim));
       of[cell]++;
       if (v > 127) cells[cell]++;
     }
@@ -375,7 +422,7 @@ Pix? studio(Pix t, String cut, Face view, Pix p, Mask m, int w, int h, {Classes?
   final all = seen > 0 && full * 100 >= seen * 75, part = all ? _plainPart(c, buttons) : null;
   if (all && part == null) return null;
   if (!all) {
-    if (own ?? view == Face.front) {
+    if (!legs && own) {
       if (view == Face.front && buttons) {
         // the template has its own buttons
         final half = cut.startsWith('shirt') ? 24 : 28, end = cut.startsWith('shirt') ? H : 250, mid = (W - 1) ~/ 2;
@@ -397,10 +444,10 @@ Pix? studio(Pix t, String cut, Face view, Pix p, Mask m, int w, int h, {Classes?
       final i = y * W + x, q = i * 4, alpha = t.rgba[q + 3];
       if (alpha == 0) continue;
       final shade = t.rgba[q] / 128;
-      var r = br.toDouble(), g = bg.toDouble(), b = bb.toDouble();
+      var r = br + up, g = bg + up, b = bb + up;
       if (all) {
         var X = sx(x, y), Y = sy(y);
-        final s = seam[y], left = view != Face.side && x < s, right = view != Face.side && x >= W - s;
+        final s = legs ? 0 : seam[y], left = !legs && view != Face.side && x < s, right = !legs && view != Face.side && x >= W - s;
         if (left || right) {
           // along the sleeve: 20 degrees out on a short one, 9 on a long one
           final cos = short ? 0.94 : 0.988, sin = short ? 0.342 : 0.156, dx = left ? x - 110 : W - 1 - x - 110, dy = y - 90;

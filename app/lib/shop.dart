@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart' show compute, Uint8List;
 import 'package:http/http.dart' as http;
 
 import 'closet_store.dart' show forgetSaved, keepAside, loadSaved, readSaved, savedNames, writeSaved;
-import 'cutout.dart' show Classes, hasPerson, kColours, kPatterns, maskBox;
+import 'cutout.dart' show Classes, Mask, hasPerson, kColours, kPatterns, maskArea, maskBox;
 import 'garment.dart';
 import 'stylist.dart';
 import 'taste.dart' show pieceWords;
@@ -191,6 +191,7 @@ class Product {
     required this.price,
     this.brand,
     this.image,
+    this.images = const [],
     this.mrp,
     this.sizes = const [],
     this.sizesInStock = false,
@@ -205,6 +206,10 @@ class Product {
 
   final String store, id, name, url;
   final String? brand, image;
+
+  /// Its other pictures, where the search says them and they are of this very colour (a Shopify product in one colour):
+  /// for the model.
+  final List<String> images;
 
   /// Rupees, what you pay now (0: no longer known, see [aged]); [mrp] is the struck-through price (null when there is none).
   final int price;
@@ -239,6 +244,7 @@ class Product {
         'url': url,
         if (brand != null) 'brand': brand,
         if (image != null) 'image': image,
+        if (images.isNotEmpty) 'images': images,
         'price': price,
         if (mrp != null) 'mrp': mrp,
         'sizes': sizes,
@@ -260,6 +266,7 @@ class Product {
         price: price,
         brand: brand,
         image: image,
+        images: images,
         mrp: mrp,
         sizes: sizes,
         sizesInStock: sizesInStock,
@@ -284,6 +291,7 @@ class Product {
       price: price,
       brand: _str(m['brand']),
       image: _https(m['image']),
+      images: [for (final i in _list(m['images'])) if (_https(i) case final u?) u],
       mrp: _int(m['mrp']),
       sizes: [for (final s in _list(m['sizes'])) if (s is String) s],
       sizesInStock: m['sizesInStock'] == true,
@@ -308,6 +316,7 @@ class Product {
       price: gone ? 0 : price,
       brand: brand,
       image: image,
+      images: images,
       mrp: gone ? null : mrp,
       sizes: sizes,
       colour: colour,
@@ -499,6 +508,12 @@ class ShopData {
   /// Shopping switched off: no store is asked anything.
   bool shopping;
 
+  /// The tier B stores whose terms were told at their first search (the site keeps its own in localStorage).
+  final told = <String>{};
+
+  /// Those among [stores] searched for the first time: told now, once.
+  List<String> firstTime(Iterable<String> stores) => [for (final s in stores.map(servedBy).toSet()) if (kTierB.contains(s) && told.add(s)) s];
+
   /// The find whose shop was opened last, until the owner says whether it was bought (ADR-51; the site keeps its own in the
   /// tab). On the disk, as Android may close Ambara while the shop is open.
   Went? went;
@@ -508,6 +523,7 @@ class ShopData {
         'blockedUntil': {for (final e in blockedUntil.entries) e.key: e.value.toIso8601String()},
         if (!shopping) 'shopping': false,
         if (on case final on?) 'on': [for (final s in kTierB) if (on.contains(s)) s],
+        if (told.isNotEmpty) 'told': [...told],
         if (sizes.isNotEmpty) 'sizes': sizes,
         if (went case final w?) 'went': {'want': w.want, 'find': w.find.toJson(), 'size': w.size, 'at': w.at.toIso8601String()},
         if (zara case final z?)
@@ -545,7 +561,9 @@ class ShopData {
         for (final e in (_map(m['sizes']) ?? const {}).entries)
           if (kSizes[e.key]?.contains(e.value) ?? false) e.key: e.value as String,
       },
-    )..went = find == null || want == null || since == null ? null : (want: want, find: find, size: _str(w?['size']), at: since);
+    )
+      ..went = find == null || want == null || since == null ? null : (want: want, find: find, size: _str(w?['size']), at: since)
+      ..told.addAll([for (final s in _list(m['told'])) if (kTierB.contains(s)) s as String]);
   }
 }
 
@@ -667,8 +685,9 @@ class ShopEngine {
   /// Today's weather when it is known (main.dart), for what ChatGPT is told (chatgpt_sheet.dart); no store gets it.
   DayWeather? Function()? weather;
 
-  /// A find was bought, in a size (null: not known): main.dart makes the piece and hangs it. Without it nobody asks.
-  void Function(Product find, String? size)? bought;
+  /// A find was bought, in a size (null: not known), or is [owned] already: main.dart makes the piece and hangs it.
+  /// Without it nobody asks.
+  void Function(Product find, String? size, {bool owned})? bought;
   final DateTime Function() now;
   final Future<void> Function(ShopData) _save;
   final bool _disk;
@@ -825,6 +844,26 @@ class ShopEngine {
     data.wants.removeWhere((x) => x.id == id);
     return _save(data);
   }
+
+  /// An import's wants join those there are, after them; the same one only once. Which came in: [dropAll] undoes it.
+  /// Throws, with none of them in, when the disk doesn't take it.
+  Future<Set<String>> addAll(List<Want> more) async {
+    final came = [for (final w in more) if (!data.wants.any((x) => x.id == w.id || sameAsk(x, w))) w];
+    final ids = {for (final w in came) w.id};
+    data.wants.addAll(came);
+    try {
+      if (came.isNotEmpty) await _save(data);
+    } catch (_) {
+      data.wants.removeWhere((x) => ids.contains(x.id));
+      rethrow;
+    }
+    return ids;
+  }
+
+  Future<void> dropAll(Set<String> ids) async {
+    data.wants.removeWhere((x) => ids.contains(x.id));
+    if (ids.isNotEmpty) await _save(data);
+  }
 }
 
 // ---- requests -------------------------------------------------------------------------------------
@@ -872,7 +911,7 @@ String _slug(String q) => q.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')
 const _shopifyQuery = 'query S(\$q: String!) @inContext(country: IN) { search(query: \$q, first: 20, types: PRODUCT, '
     'productFilters: [FILTERS], sortKey: RELEVANCE) { edges { node { ... on Product { id title handle vendor productType '
     'onlineStoreUrl publishedAt priceRange { minVariantPrice { amount currencyCode } } compareAtPriceRange { maxVariantPrice { amount } } '
-    'featuredImage { url } options { name optionValues { name } } variants(first: 40) { nodes { id title availableForSale image { url } '
+    'featuredImage { url } images(first: 6) { nodes { url } } options { name optionValues { name } } variants(first: 40) { nodes { id title availableForSale image { url } '
     'price { amount } } } } } } } }';
 
 /// Zara's category list, asked for at most once a week.
@@ -1052,13 +1091,19 @@ List<Product> readShopify(String store, String domain, String body, Want w) {
       }
       // a set for two or a pack, with choices under other names: they are made on the shop's page
       if (sizeAt < 0 && stock.where((v) => v.colour == shown?.colour).length > 1) buy.remove('');
+      final image = shown?.image ?? _https(_map(n['featuredImage'])?['url']);
       return Product(
         store: store,
         id: handle,
         name: name,
         url: '${_https(n['onlineStoreUrl']) ?? 'https://$domain/products/$handle'}${shown?.id != null && colour != first ? '?variant=${shown!.id}' : ''}',
         brand: store == kRareRabbit ? vendor : kStoreNames[store] ?? vendor, // the others' vendors are codes and companies
-        image: shown?.image ?? _https(_map(n['featuredImage'])?['url']),
+        image: image,
+        images: [
+          if (colourAt < 0 || _list(options[colourAt]['optionValues']).length < 2)
+            for (final i in _list(_map(n['images'])?['nodes']))
+              if (_https(_map(i)?['url']) case final u? when u != image) u
+        ],
         price: price,
         mrp: _above(_int(_map(_map(n['compareAtPriceRange'])?['maxVariantPrice'])?['amount']), price),
         sizes: sizes,

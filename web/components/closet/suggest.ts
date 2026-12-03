@@ -1,4 +1,4 @@
-// What "Ask AI to pick" tells the backend: the twin of briefFor and wearable in the app (chatgpt_sheet.dart, suggest.dart).
+// What "Ask ChatGPT which one to buy" tells the backend: the twin of briefFor and wearable in the app (chatgpt_sheet.dart, suggest.dart).
 // Names and words: no pictures, no place. The message itself and the reading of the answer are the backend's
 // (backend/src/suggest.rs), the one copy on this side.
 import { readLook, soldAt, type Product, type Want } from "./shop.ts";
@@ -11,7 +11,7 @@ export type Brief = {
   closet: { id: string; slot: string; name: string; colour?: string; pattern?: string }[];
 };
 export type Pick = { find: number; wear: string[]; why: string };
-export type Suggestion = { picks: Pick[]; none: string | null; ignored: string[]; model: string };
+export type Suggestion = { picks: Pick[]; none: string | null; ignored: string[] };
 
 /** "34° / 26°, rain 10%"; °C, as the rules read it. */
 export const dayWords = (d: DayWeather) => `${Math.round(d.hi)}° / ${Math.round(d.lo)}°, rain ${d.rainChance}%`;

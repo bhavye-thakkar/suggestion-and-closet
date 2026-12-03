@@ -102,7 +102,8 @@ async function studioPictures(g: { slot: string; type?: string; name: string; fi
   if (!cut) return null;
   const of = new Map<Shot, Pix>();
   for (const view of views) {
-    const shot = view === "back" && back ? back : front, photo = of.get(shot) ?? pixOf(shot.img, 1400), t = pixOf(await loadImg(`/studio/${cut}-${view}.webp`), 1000);
+    // a bottom's own back photo is only another light on the same cloth: no print comes from it
+    const shot = view === "back" && back && g.slot !== BOTTOM ? back : front, photo = of.get(shot) ?? pixOf(shot.img, 1400), t = pixOf(await loadImg(`/studio/${cut}-${view}.webp`), 1000);
     of.set(shot, photo);
     const made = studio(t, cut, view, photo, shot.m, shot.w, shot.h, { cls: shot.cls, exposure: Math.round(gain * 100), own: view === "front" || shot === back });
     if (!made) return null;

@@ -256,7 +256,11 @@ Future<ui.Image> pictureOf(Uint8List bytes) async {
   return frame.image;
 }
 
-/// The closet's own top [cut] seen from [face], plain and grey.
+/// The template for a piece of [type] called [name]: a bottom's by its [fit], a top's by its photo; null: its photo hangs.
+String? templateFor(String? type, String name, Shot s, [String? fit]) =>
+    kTypes[kBottom]!.contains(type) ? legsCut(type, name, fit) : studioCut(type, name, s.m, s.w, s.h, s.cls);
+
+/// The closet's own piece [cut] seen from [face], plain and grey.
 Future<Pix> templateOf(String cut, Face face) async {
   final data = await rootBundle.load('assets/studio/$cut-${face.name}.webp');
   final image = await pictureOf(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes)), p = await pixelsOf(image);
@@ -279,15 +283,16 @@ Pix? _studio((Pix, String, Face, Pix, Mask, int, int, Classes?, int, bool) job) 
   return made;
 }
 
-/// A new top of [type], called [name], as the closet's own tops look, seen from each of [faces]: PNG bytes. Null when the
+/// A new top or bottom of [type], called [name], as the closet's own look, seen from each of [faces]: PNG bytes. Null when the
 /// closet has none like it or the photo says too little: then its photo hangs. [back]: a photo of its back, for what is
-/// printed there. [exposure] as cutoutPng's. Worked out in background isolates.
-Future<List<Uint8List>?> studioPngs(String? type, String name, Shot front, {Shot? back, int exposure = 100, List<Face> faces = Face.values}) async {
-  final cut = studioCut(type, name, front.m, front.w, front.h, front.cls), out = <Uint8List>[];
+/// printed there (a top's only: a bottom's is only another light on the same cloth). [exposure] as cutoutPng's. Worked out in background isolates.
+Future<List<Uint8List>?> studioPngs(String? type, String name, Shot front,
+    {Shot? back, String? fit, int exposure = 100, List<Face> faces = Face.values}) async {
+  final cut = templateFor(type, name, front, fit), out = <Uint8List>[];
   if (cut == null) return null;
   final photo = await pixelsOf(front.full);
   for (final face in faces) {
-    final its = face == Face.back ? back : null, shot = its ?? front;
+    final its = face == Face.back && !kTypes[kBottom]!.contains(type) ? back : null, shot = its ?? front;
     final made = await compute(_studio, (
       await templateOf(cut, face),
       cut,

@@ -168,6 +168,9 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
   late final List<String> _asked = _shop.data.shopping ? storesFor(_w, on: _shop.data.on) : const [];
   final _answers = <String, StoreAnswer>{};
 
+  /// Tier B stores searched for the first time: their terms are told here, once.
+  late final List<String> _told = _shop.data.firstTime(_asked);
+
   /// What each store had the last time, shown until it answers.
   final _old = <String, List<Product>>{};
   StreamSubscription<StoreAnswer>? _sub;
@@ -216,6 +219,7 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _told; // before the save
     _keep(_w);
     _search();
     _back();
@@ -284,6 +288,19 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
     _keepWent(null);
     setState(() => _went = null);
     if (yes) _shop.bought!(w.find, w.size);
+  }
+
+  /// What is found here can be hung: the closet has a place for it (not for innerwear), and someone to make it.
+  bool get _hangs => _shop.bought != null && kindOf(_w.words) != 'innerwear';
+
+  /// "Add in the wardrobe" on ChatGPT's picks, and "Already owned" on a card: hung as a bought find is ([owned]: here
+  /// already, and nobody knows what was paid), and not asked about again.
+  void _hang(Product p, {bool owned = false}) {
+    if (_went case final w? when w.find.key == p.key) {
+      _keepWent(null);
+      setState(() => _went = null);
+    }
+    _shop.bought!(p, switch (_sizeOf(p)) { '' => null, final s => s }, owned: owned);
   }
 
   /// The question, at the foot of the page while the rest scrolls.
@@ -479,6 +496,15 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
         const SizedBox(height: 8),
         _links(_own),
       ],
+      if (_told.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+              'First search at ${_told.map(storeName).join(', ')}: their terms don’t allow apps to read them automatically. Ambara does it only when you '
+              'search, re-check your wants or add a piece from a link, at your own risk. Each has a switch in Settings, Shopping.',
+              textAlign: TextAlign.center,
+              style: small),
+        ),
       if (_all.any((p) => p.buy.isNotEmpty))
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -490,9 +516,10 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
           padding: const EdgeInsets.only(top: 8),
           child: OutlinedButton(
             onPressed: () => openGptPick(context, want: _w, finds: shown, closet: widget.closet, day: _shop.weather?.call(),
-                openLink: (u) => _go(shown.where((p) => p.url == '$u').firstOrNull, u)),
+                openLink: (u) => _go(shown.where((p) => p.url == '$u').firstOrNull, u),
+                onAdd: _hangs ? _hang : null),
             style: _pill(context),
-            child: const Text('Ask ChatGPT to pick', textAlign: TextAlign.center),
+            child: const Text('Ask ChatGPT which one to buy', textAlign: TextAlign.center),
           ),
         ),
       const SizedBox(height: 4),
@@ -523,7 +550,7 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
       children: [for (final s in stores) storePill(context, s, () => _visit(s), inside: _inside && kLinkStores.contains(s))]);
 
   /// [line]: the thin one over it, between two cards. Picture and words side by side; under them, across the card, the cart
-  /// links where the shop has them, View on store, and what Cash on Delivery costs under its button.
+  /// links where the shop has them, View on store, what Cash on Delivery costs under its button, and Already owned.
   Widget _card(BuildContext context, Product p, bool line) {
     final cs = Theme.of(context).colorScheme;
     final small = TextStyle(fontSize: 13, height: 1.35, color: cs.onSurfaceVariant);
@@ -548,11 +575,8 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
             liveRegion: ask,
             child: Text(ask ? 'Pick a size first.' : ['Cash on Delivery', if (cod!.isNotEmpty) cod].join(': '),
                 textAlign: TextAlign.center, style: ask ? small.copyWith(color: cs.onSurface, fontWeight: FontWeight.w600) : small));
-    final buttons = [
-      if (p.buy.isNotEmpty) ...[cart('Add to cart', now: false), cart(cod == null ? 'Order now' : 'Order now · COD', now: true)],
-      view,
-      if (note != null) note,
-    ];
+    final carts = [if (p.buy.isNotEmpty) ...[cart('Add to cart', now: false), cart(cod == null ? 'Order now' : 'Order now · COD', now: true)]];
+    final owned = _hangs ? button('Already owned', () => _hang(p, owned: true)) : null;
     final big = MediaQuery.textScalerOf(context).scale(13) > 17; // two side by side would break their words
     return Container(
       key: ValueKey('${p.store}:${p.id}'),
@@ -643,11 +667,11 @@ class _ShopResultsState extends State<ShopResults> with WidgetsBindingObserver {
           ),
         ]),
         const SizedBox(height: 4),
-        if (big || p.buy.isEmpty)
+        if (big)
           // the note stays next to the button it is about
-          for (final b in note == null ? buttons : [...buttons.take(2), note, view]) Padding(padding: const EdgeInsets.only(top: 8), child: b)
+          for (final b in [...carts, if (note != null) note, view, if (owned != null) owned]) Padding(padding: const EdgeInsets.only(top: 8), child: b)
         else
-          for (final row in [buttons.sublist(0, 2), buttons.sublist(2)])
+          for (final row in [carts, [view, if (note ?? owned case final b?) b], [if (note != null && owned != null) owned]].where((r) => r.isNotEmpty))
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(children: [

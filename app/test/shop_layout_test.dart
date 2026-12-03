@@ -41,10 +41,10 @@ void main() {
   ];
   final screens = <String, Widget Function()>{
     'the want form': () => FindSheet(engine: shopWith(), closet: closet, openLink: (_) {}, forWhom: 'women'),
-    'results': () => ShopResults(engine: shopWith(data: withZara()), closet: closet, want: linen, openLink: (_) {}),
+    'results': () => ShopResults(engine: shopWith(data: withZara())..bought = (_, __, {owned = false}) {}, closet: closet, want: linen, openLink: (_) {}),
     'results, nothing found': () => ShopResults(engine: shopWith(), closet: closet, want: Want(id: 'n', words: 'umbrella', maxPrice: 10), openLink: (_) {}),
     'Wants': () => SingleChildScrollView(child: WantsView(engine: shopWith(data: ShopData(wants: [...wants])), closet: closet, openLink: (_) {}, onFind: () {})),
-    'results, any size': () => ShopResults(engine: shopWith(data: withZara()), closet: closet, want: Want(id: 'any', words: 'linen shirt'), openLink: (_) {}),
+    'results, any size': () => ShopResults(engine: shopWith(data: withZara())..bought = (_, __, {owned = false}) {}, closet: closet, want: Want(id: 'any', words: 'linen shirt'), openLink: (_) {}),
     'the link field': () => const SingleChildScrollView(child: LinkField(first: 'https://www.example.com/a-very-long-address/that/goes/on')),
     'which size': () => const SingleChildScrollView(child: SizeQuestion(sizes: ['XS-36', 'S-38', 'M-40', 'L-42', 'XL-44', 'XXL-46', '3XL-48'], inStock: ['M-40'])),
     'which size, typed': () => const SingleChildScrollView(child: SizeQuestion(sizes: [])),

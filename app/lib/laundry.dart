@@ -370,8 +370,8 @@ class _CleanupState extends State<_Cleanup> {
           // an untyped top with short sleeves is a T-shirt; with long ones it could be anything, so its photo hangs
           final top = p.category == kTop, type = g.type ?? (top && shortSleeves(look.mask, pix.w, pix.h, look.classes) ? 'T-shirt' : null);
           // (not when the clothes model didn't run: nobody looks, and the colours alone can take a face for the piece)
-          final made = top && (look.classes != null || alreadyCut(pix) != null)
-              ? await studioPngs(type, g.name, (full: full, m: look.mask, w: pix.w, h: pix.h, cls: look.classes), exposure: look.exposure)
+          final made = (top || p.category == kBottom) && (look.classes != null || alreadyCut(pix) != null)
+              ? await studioPngs(type, g.name, (full: full, m: look.mask, w: pix.w, h: pix.h, cls: look.classes), fit: g.fit, exposure: look.exposure)
               : null;
           final pngs = made ?? [await cutoutPng(full, look.mask, pix.w, pix.h, exposure: look.exposure)];
           full.dispose();

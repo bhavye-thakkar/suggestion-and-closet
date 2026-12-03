@@ -1,5 +1,5 @@
-// ChatGPT's screens (docs/chatgpt/DESIGN.md): Settings → ChatGPT (continue, sign out, manage usage), and "Ask ChatGPT to
-// pick" on a want's results: the exact message first, then a tap sends it, then its picks by code (suggest.dart) with
+// ChatGPT's screens (docs/chatgpt/DESIGN.md): Settings → ChatGPT (continue, sign out, manage usage), and "Ask ChatGPT which
+// one to buy" on a want's results: the exact message first, then a tap sends it, then its picks by code (suggest.dart) with
 // Ambara's own names, prices and links. "Using ChatGPT plan · Manage usage" is said wherever the plan is used, as OpenAI asks.
 import 'package:flutter/material.dart';
 
@@ -130,7 +130,7 @@ class _ChatGptSectionState extends State<ChatGptSection> {
 }
 
 Future<void> openGptPick(BuildContext context,
-        {required Want want, required List<Product> finds, required Closet closet, DayWeather? day, required ValueChanged<Uri> openLink}) =>
+        {required Want want, required List<Product> finds, required Closet closet, DayWeather? day, required ValueChanged<Uri> openLink, ValueChanged<Product>? onAdd}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -138,19 +138,22 @@ Future<void> openGptPick(BuildContext context,
       builder: (context) => BackSheet(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-          child: _Pick(want: want, finds: finds, closet: closet, day: day, openLink: openLink),
+          child: _Pick(want: want, finds: finds, closet: closet, day: day, openLink: openLink, onAdd: onAdd),
         ),
       ),
     );
 
 class _Pick extends StatefulWidget {
-  const _Pick({required this.want, required this.finds, required this.closet, required this.day, required this.openLink});
+  const _Pick({required this.want, required this.finds, required this.closet, required this.day, required this.openLink, this.onAdd});
 
   final Want want;
   final List<Product> finds;
   final Closet closet;
   final DayWeather? day;
   final ValueChanged<Uri> openLink;
+
+  /// "Add in the wardrobe" on a pick: made and hung as a bought find is (the sheet is closed first). None: no button.
+  final ValueChanged<Product>? onAdd;
 
   @override
   State<_Pick> createState() => _PickState();
@@ -204,7 +207,7 @@ class _PickState extends State<_Pick> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Semantics(
               header: true,
-              child: Text(said == null ? 'Ask ChatGPT to pick' : 'ChatGPT’s pick',
+              child: Text(said == null ? 'Ask ChatGPT which one to buy' : 'ChatGPT’s pick',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: cs.onSurface))),
           gap,
           if (text == null)
@@ -305,6 +308,16 @@ class _PickState extends State<_Pick> {
           ),
         const SizedBox(height: 10),
         OutlinedButton(onPressed: () => widget.openLink(Uri.parse(p.url)), style: _outline(cs), child: const Text('View on store')),
+        if (widget.onAdd case final add?) ...[
+          const SizedBox(height: 8),
+          FilledButton(
+              onPressed: () {
+                Navigator.pop(context);
+                add(p);
+              },
+              style: _solid(cs),
+              child: const Text('Add in the wardrobe')),
+        ],
       ]),
     );
   }

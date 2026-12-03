@@ -364,6 +364,13 @@ function Defs({ uid }: { uid: string }) {
             <clipPath id={`${uid}-ss-${kind}`}><path d={sideShapes(kind).sleeve} /></clipPath>
           </React.Fragment>
         ))}
+        <linearGradient id={`${uid}-topwood`} x1="0" x2="0" y1="0" y2="1">
+          {WOOD_LIGHT.map(([c, at]) => <stop key={c} offset={at} stopColor={c} />)}
+        </linearGradient>
+        <linearGradient id={`${uid}-topedge`} x1="0" x2="1" y1="0" y2="0">
+          {EDGE_WOOD_LIGHT.map(([c, at]) => <stop key={c} offset={at} stopColor={c} />)}
+        </linearGradient>
+        <clipPath id={`${uid}-topclip`}><path d={WOOD} /></clipPath>
         <linearGradient id={`${uid}-clipwood`} x1="0" x2="0" y1="0" y2="1">
           {CLIP_WOOD.map((c, i) => <stop key={c} offset={[0, 0.4, 1][i]} stopColor={c} />)}
         </linearGradient>
@@ -423,7 +430,9 @@ export const CLIP_WOOD = ["#ecc08a", "#cc9659", "#93622f"], CLIP_STEEL = ["#6b71
 export const WOOD = "M100,22.3 C92.4,22.3 88.6,25.8 85.6,31.4 C82.4,37.4 79.6,40 75.2,42 L74.2,49.2 L100,35.4 L125.8,49.2 L124.8,42 C120.4,40 117.6,37.4 114.4,31.4 C111.4,25.8 107.6,22.3 100,22.3 Z";
 export const WOOD_HOOK = "M90.2,6 C92,2.6 95,0.9 98.8,0.9 C103.6,0.9 106.9,4.4 106.9,8.4 C106.9,14.6 100,15 100,20 L100,23.5";
 export const EDGE_WOOD = { x: 96.6, y: 22.3, w: 7.5, h: 28, r: 1.6 }, EDGE_WOOD_HOOK = "M95.2,6.6 C96,3 98.4,0.9 100.8,0.9 C103.4,0.9 104.2,4.2 103.2,8.4 C102.2,12.4 100.1,14.8 100.2,23.5";
-export const WOOD_COLOUR = "#dcab7d", WOOD_LINE = "#3a3a3e", WOOD_SHINE = "#c4c4ca";
+/** Its light: down the front, and across its edge; the rim is drawn inside the front's shape. */
+export const WOOD_LIGHT = [["#cf9f72", 0], ["#daad81", 0.45], ["#d5a87a", 1]] as const, EDGE_WOOD_LIGHT = [["#c8ac9c", 0], ["#f4cfb2", 0.35], ["#f8dbc4", 0.65], ["#d9c2b3", 1]] as const, WOOD_RIM = "rgba(147,107,66,.4)";
+export const WOOD_LINE = "#3a3a3e", WOOD_SHINE = "#c4c4ca";
 /** The same seen edge on, with a side picture (garment.dart's Face.side): the bar's end and one thin clip. */
 export const EDGE_CLIP_BAR = { x: 93.3, y: 30.4, w: 13, h: 11.8, r: 3.7 }, EDGE_CLIP = { x: 98, w: 3.8 };
 
@@ -499,13 +508,13 @@ function Clips({ uid, edge }: { uid: string; edge: boolean }) {
 }
 
 /** The built-in tops' hanger, drawn (`edge`: seen from the side). */
-function WoodHanger({ edge = false }: { edge?: boolean }) {
+function WoodHanger({ uid, edge = false }: { uid: string; edge?: boolean }) {
   const hook = edge ? EDGE_WOOD_HOOK : WOOD_HOOK, e = EDGE_WOOD;
   return (
     <svg aria-hidden="true" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMin meet" className="absolute inset-0 size-full overflow-visible" fill="none" strokeLinecap="round">
       <path d={hook} stroke={WOOD_LINE} strokeWidth="1.3" />
       <path d={hook} stroke={WOOD_SHINE} strokeWidth="0.35" transform="translate(-0.2 0.1)" />
-      {edge ? <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={e.r} fill={WOOD_COLOUR} /> : <path d={WOOD} fill={WOOD_COLOUR} />}
+      {edge ? <rect x={e.x} y={e.y} width={e.w} height={e.h} rx={e.r} fill={`url(#${uid}-topedge)`} /> : <path d={WOOD} fill={`url(#${uid}-topwood)`} stroke={WOOD_RIM} strokeWidth="0.9" clipPath={`url(#${uid}-topclip)`} />}
     </svg>
   );
 }
@@ -517,7 +526,7 @@ function HungCutout({ uid, src, alt, onBar, face = "front", own = true }: { uid:
   return (
     <>
       <span className="absolute inset-0" style={turned}>
-        {onBar ? <WoodHanger edge={face === "side"} /> : <ClipBar uid={uid} edge={face === "side"} />}
+        {onBar ? <WoodHanger uid={uid} edge={face === "side"} /> : <ClipBar uid={uid} edge={face === "side"} />}
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} draggable={false} className="pointer-events-none absolute select-none object-contain object-top" style={{ ...cutBox(onBar), ...(own ? undefined : turned) }} />

@@ -57,7 +57,7 @@ Future<void> main() async {
     await marks.load().catchError((Object _) {});
     WidgetsBinding.instance.addObserver(marks); // before MaterialApp, so Back leaves a tool before it moves the app
   }
-  final saved = await loadCloset().catchError((Object _) => null);
+  final saved = await firstCloset().catchError((Object _) => null);
   runApp(ClosetApp(saved: saved));
 }
 
@@ -236,10 +236,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     _setCloset(replace ? {...startingCloset(), ...theirs} : mergeClosets(closet, theirs));
     _day.restore(replace ? file.day : mergeDays(day, file.day));
     if (replace || taste.isEmpty) _taste.set(file.taste); // "Add" keeps a taste you already have
-    _say('Imported your data', undo: () {
+    var came = const <String>{}, said = 'Imported your data';
+    try {
+      if (_shopOpen) came = await _shop.addAll(file.wants);
+    } catch (_) {
+      said = 'Imported, but the wants couldn’t be saved';
+    }
+    if (!mounted) return;
+    _say(said, undo: () {
       _setCloset(closet);
       _day.restore(day);
       _taste.set(taste);
+      _shop.dropAll(came).catchError((Object _) {});
     });
   }
 
@@ -281,7 +289,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   /// A piece from a product's link ([text], the clipboard's or a typed one) or from a result that was [bought].
-  Future<(String, RailGarment)?> _fromLink({String? text, Product? bought, String? size, bool arrived = false}) => addFromLink(context,
+  Future<(String, RailGarment)?> _fromLink({String? text, Product? bought, String? size, bool arrived = false, bool owned = false}) => addFromLink(context,
       engine: _shop,
       closet: _closet,
       category: _id,
@@ -289,12 +297,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       bought: bought,
       size: size,
       arrived: arrived,
+      owned: owned,
       onLiftHint: _liftHint,
       onOpen: (g) => _open((category: _categoryOf(g.id)!, piece: g)));
 
-  /// A find the owner says was bought: made and hung without another question; what needs a hand shows its page.
-  Future<void> _bought(Product find, String? size) async {
-    final added = await _fromLink(bought: find, size: size);
+  /// A find the owner says was bought, or is [owned] already: made and hung without another question; what needs a hand
+  /// shows its page.
+  Future<void> _bought(Product find, String? size, {bool owned = false}) async {
+    final added = await _fromLink(bought: find, size: size, owned: owned);
     if (added == null || !mounted) return;
     Navigator.of(context).popUntil((r) => r.isFirst); // the results
     _put(added);
@@ -460,8 +470,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _section = 1; // show it where it hangs
       _view = 'all';
     });
-    if (g.status != 'arriving') return _say('Added to your wardrobe');
-    _say('On its way, and on your rail. Tap “It’s here” on its page when it comes.',
+    _say(g.status == 'arriving' ? 'On its way, and on your rail. Tap “It’s here” on its page when it comes.' : 'Added to your wardrobe',
         undo: () => _change(id, [for (final x in _closet[id]!) if (x.id != g.id) x]));
   }
 

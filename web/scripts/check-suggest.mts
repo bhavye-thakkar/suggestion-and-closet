@@ -1,10 +1,11 @@
-// "Ask AI to pick": what is told of the closet and the finds (the same checks as app/test/chatgpt_test.dart), and the
-// site's /api/suggest with a pretend backend in fetch's place (the real one's own rules: cargo test). No AI is asked.
+// "Ask ChatGPT which one to buy": what is told of the closet and the finds (the same checks as app/test/chatgpt_test.dart), and the
+// site's /api/suggest and /api/chatgpt with a pretend backend in fetch's place (the real one's own rules: cargo test). Nobody is asked.
 import assert from "node:assert/strict";
 import { makeWant, type Product } from "../components/closet/shop.ts";
 import type { Piece } from "../components/closet/stylist.ts";
 import { briefFor, dayWords, wearable } from "../components/closet/suggest.ts";
 import type { DayWeather } from "../components/closet/weather.ts";
+import { POST as SIGN } from "../app/api/chatgpt/route.ts";
 import { POST } from "../app/api/suggest/route.ts";
 
 const g = (id: string, name: string, status = "available"): Piece => ({ id, name, status });
@@ -34,8 +35,8 @@ globalThis.fetch = (async (to: string, o: RequestInit) => {
   posted.push([to, JSON.parse(String(o.body))]);
   return says();
 }) as typeof fetch;
-const ask = async (body: unknown, headers: Record<string, string> = {}) => {
-  const res = await POST(new Request("http://localhost/api/suggest", { method: "POST", headers: { host: "localhost:3017", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+const ask = async (body: unknown, headers: Record<string, string> = {}, to = POST) => {
+  const res = await to(new Request("http://localhost/api/suggest", { method: "POST", headers: { host: "localhost:3017", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   return [res.status, await res.json()];
 };
 for (const headers of [{ host: "192.168.1.5:3017" }, { host: "evil.example" }, { "sec-fetch-site": "cross-site" }]) assert.equal((await ask({ brief: made.brief }, headers as Record<string, string>))[0], 403, JSON.stringify(headers));
@@ -45,9 +46,18 @@ assert.equal(posted.length, 0, "nothing went on for any of these");
 
 const sent = JSON.parse(JSON.stringify(made.brief)) as unknown;
 assert.deepEqual(await ask({ brief: made.brief }), [200, { text: "Hello" }]);
-says = () => Response.json({ error: "The router's key isn't on this PC yet (backend/router.key)." }, { status: 503 });
-assert.deepEqual(await ask({ brief: made.brief, text: "Hello" }), [503, { error: "The router's key isn't on this PC yet (backend/router.key)." }]);
+says = () => Response.json({ error: "You’ve used up your ChatGPT limit.", usage: true }, { status: 502 });
+assert.deepEqual(await ask({ brief: made.brief, text: "Hello" }), [502, { error: "You’ve used up your ChatGPT limit.", usage: true }]);
 assert.deepEqual(posted, [["http://127.0.0.1:8787/suggest/draft", sent], ["http://127.0.0.1:8787/suggest/ask", { brief: sent, text: "Hello" }]]);
 says = () => new Response("Failed to deserialize", { status: 422 });
 assert.deepEqual(await ask({ brief: {} }), [422, { error: "That couldn’t be read." }]);
+
+// the sign-in: one word goes on, and only from this PC's own pages
+posted.length = 0;
+for (const headers of [{ host: "192.168.1.5:3017" }, { "sec-fetch-site": "cross-site" }]) assert.equal((await ask({ do: "out" }, headers as Record<string, string>, SIGN))[0], 403);
+for (const body of ["", "{", "null", {}, { do: 1 }, { do: "x".repeat(200) }]) assert.equal((await ask(body, {}, SIGN))[0], 400, JSON.stringify(body));
+assert.equal(posted.length, 0);
+says = () => Response.json({ on: false, busy: true, url: "https://auth.openai.com/x" });
+assert.deepEqual(await ask({ do: "start", more: 1 }, {}, SIGN), [200, { on: false, busy: true, url: "https://auth.openai.com/x" }]);
+assert.deepEqual(posted, [["http://127.0.0.1:8787/chatgpt", { do: "start" }]]);
 console.log("suggest: ok");

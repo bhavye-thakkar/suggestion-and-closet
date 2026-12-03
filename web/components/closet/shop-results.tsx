@@ -41,8 +41,8 @@ function wentFrom(want: Want): Went | null {
     return null;
   }
 }
-/** A find was bought, in `size` (absent: not known): closet-app.tsx makes the piece and hangs it. */
-export type OnBought = (p: Product, size?: string) => void;
+/** A find was bought, in `size` (absent: not known), or is `owned` already: closet-app.tsx makes the piece and hangs it. */
+export type OnBought = (p: Product, size?: string, owned?: boolean) => void;
 // One search per want shown, however often React runs the effect (twice in development): one request per store.
 const searches = new WeakMap<Want, Search>();
 
@@ -110,13 +110,13 @@ function tally(finds: Product[], of: (p: Product) => string | null) {
   return [...n].sort((a, b) => b[1] - a[1]);
 }
 
-/** `weather`: today's, for what can be worn when the AI is asked. */
+/** `weather`: today's, for what can be worn when ChatGPT is asked. */
 export function ShopResults({ want, closet, weather, onBought, onClose }: { want: Want; closet: Record<string, RailGarment[]>; weather: DayWeather | null; onBought: OnBought; onClose: () => void }) {
   const [search, setSearch] = React.useState<Search | null>(null);
   const [, bump] = React.useReducer((x: number) => x + 1, 0);
   const [by, setBy] = React.useState<Sift>({});
   const [drawn, setDrawn] = React.useState(PAGE);
-  /** What the AI is asked about: the finds as they stood at the tap. */
+  /** What ChatGPT is asked about: the finds as they stood at the tap. */
   const [asked, setAsked] = React.useState<ReturnType<typeof briefFor> | null>(null);
   const choose = (next: Sift) => { setBy({ ...by, ...next }); setDrawn(PAGE); };
   React.useEffect(() => {
@@ -150,11 +150,12 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
     setWent(null);
     if (yes && went) onBought(went.p, went.size);
   };
-  /** "Add in the wardrobe" on the AI's picks: hung as a bought find is, and not asked about again. */
-  const hang = (p: Product, size?: string) => {
+  /** "Add in the wardrobe" on ChatGPT's picks, and "Already owned" on a card: hung as a bought find is (`owned`: here already, and nobody knows what was paid), and not asked about again. */
+  const hang = (p: Product, size?: string, owned?: boolean) => {
     if (went && keyOf(went.p) === keyOf(p)) answer(false);
-    onBought(p, size);
+    onBought(p, size, owned);
   };
+  const hangs = kindOf(want.words) !== "innerwear"; // the closet has no place for it
 
   const answers = search?.answers ?? NONE, stores = search?.stores ?? NONE, old = search?.old;
   const done = !!search && answers.length === stores.length;
@@ -256,10 +257,10 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
           <p className="pb-1 text-[12.5px] text-muted-foreground">Add to cart and Order now open the shop’s own page. There you pick Cash on Delivery and place the order yourself.</p>
         )}
 
-        {shown.some((p) => p.price > 0) && <button type="button" onClick={() => setAsked(briefFor(want, shown, closet, weather))} className={`${OUTLINE} my-2`}>Ask AI to pick</button>}
+        {shown.some((p) => p.price > 0) && <button type="button" onClick={() => setAsked(briefFor(want, shown, closet, weather))} className={`${OUTLINE} my-2`}>Ask ChatGPT which one to buy</button>}
 
         <ul className="flex flex-col divide-y divide-foreground/10">
-          {shown.slice(0, drawn).map((p) => <Card key={keyOf(p)} p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} />)}
+          {shown.slice(0, drawn).map((p) => <Card key={keyOf(p)} p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} onOwn={hangs ? (size) => hang(p, size, true) : undefined} />)}
         </ul>
         {shown.length > drawn && <More key={drawn} onSeen={() => setDrawn((n) => n + PAGE)} />}
 
@@ -300,7 +301,7 @@ export function ShopResults({ want, closet, weather, onBought, onClose }: { want
       </div>
       {bought}
       {asked && <AiPick brief={asked.brief} finds={asked.finds} closet={closet} foot={bought} onClose={() => setAsked(null)}
-        card={(p) => <Card p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} onAdd={kindOf(want.words) === "innerwear" ? undefined : (size) => hang(p, size)} />} />}
+        card={(p) => <Card p={p} want={want} closet={closet} isNew={isNew(p)} onGo={(size) => goTo(p, size)} onAdd={hangs ? (size) => hang(p, size) : undefined} />} />}
     </FullDialog>
   );
 }
@@ -317,9 +318,9 @@ function More({ onSeen }: { onSeen: () => void }) {
 }
 
 /** One result: picture, name, store and price, the want's size (every size when it has none), the closet line; under them,
- *  across the card, the cart links where the shop has them, View on store, and what Cash on Delivery costs under its button.
- *  `onGo`: its shop was opened, with the size if one is known. `onAdd`: "Add in the wardrobe" too (the AI's picks only). */
-function Card({ p, want, closet, isNew, onGo, onAdd }: { p: Product; want: Want; closet: Record<string, RailGarment[]>; isNew: boolean; onGo: (size?: string) => void; onAdd?: (size?: string) => void }) {
+ *  across the card, the cart links where the shop has them, View on store, what Cash on Delivery costs under its button, and Already owned.
+ *  `onGo`: its shop was opened, with the size if one is known. `onAdd`: "Add in the wardrobe" too (the AI's picks only); `onOwn`: "Already owned" (everywhere else). */
+function Card({ p, want, closet, isNew, onGo, onAdd, onOwn }: { p: Product; want: Want; closet: Record<string, RailGarment[]>; isNew: boolean; onGo: (size?: string) => void; onAdd?: (size?: string) => void; onOwn?: (size?: string) => void }) {
   const own = React.useMemo(() => alreadyOwn(p, closet), [p, closet]);
   const goes = React.useMemo(() => (own ? [] : goesWith(p, closet)), [p, closet, own]);
   const mine = want.size, sizes = mySizes(p, want);
@@ -377,8 +378,9 @@ function Card({ p, want, closet, isNew, onGo, onAdd }: { p: Product; want: Want;
             ? <a key={label} href={link} onClick={() => onGo(size)} target="_blank" rel="noopener noreferrer" className={`${chip(!now)} ${wide}`}>{label}</a>
             : <button key={label} type="button" onClick={() => setAsk(true)} className={`${chip(!now)} ${wide}`}>{label}</button>;
         })}
-        <a href={p.url} onClick={() => onGo(size)} target="_blank" rel="noopener noreferrer" className={`${chip(false)} ${wide} ${note ? "" : "col-span-2"}`}>View on store</a>
+        <a href={p.url} onClick={() => onGo(size)} target="_blank" rel="noopener noreferrer" className={`${chip(false)} ${wide} ${note || onOwn ? "" : "col-span-2"}`}>View on store</a>
         {p.buy && <p role="status" className={note ? `self-center text-balance text-[12.5px] leading-snug ${ask ? "font-semibold" : "text-muted-foreground"}` : "sr-only"}>{note}</p>}
+        {onOwn && <button type="button" onClick={() => onOwn(size)} className={`${chip(false)} ${wide} ${note ? "col-span-2" : ""}`}>Already owned</button>}
         {onAdd && <button type="button" onClick={() => onAdd(size)} className={`${chip(!p.buy)} ${wide} col-span-2`}>Add in the wardrobe</button>}
       </div>
     </li>

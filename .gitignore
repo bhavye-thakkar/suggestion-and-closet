@@ -23,3 +23,7 @@
 *.aab
 node_modules/
 __pycache__/
+
+# The app's copies of web/public/studio, not committed for now. The app needs them all: on a new clone, before building it,
+# copy them back: cp web/public/studio/*.webp app/assets/studio/
+/app/assets/studio/

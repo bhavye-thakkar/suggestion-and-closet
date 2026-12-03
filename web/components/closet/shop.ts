@@ -159,6 +159,8 @@ export type Product = {
   url: string;
   brand?: string;
   image?: string;
+  /** Its other pictures, where the search says them and they are of this very colour (a Shopify product in one colour): for the model. */
+  images?: string[];
   /** Rupees, what you pay now (0: no longer known, see `aged`); `mrp` is the struck-through price (absent when there is none). */
   price: number;
   mrp?: number;
@@ -604,7 +606,7 @@ const slug = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 const SHOPIFY_QUERY = "query S($q: String!) @inContext(country: IN) { search(query: $q, first: 20, types: PRODUCT, " +
   "productFilters: [FILTERS], sortKey: RELEVANCE) { edges { node { ... on Product { id title handle vendor productType " +
   "onlineStoreUrl publishedAt priceRange { minVariantPrice { amount currencyCode } } compareAtPriceRange { maxVariantPrice { amount } } " +
-  "featuredImage { url } options { name optionValues { name } } variants(first: 40) { nodes { id title availableForSale image { url } " +
+  "featuredImage { url } images(first: 6) { nodes { url } } options { name optionValues { name } } variants(first: 40) { nodes { id title availableForSale image { url } " +
   "price { amount } } } } } } } }";
 
 const JSON_ACCEPT = { Accept: "application/json" }, PAGE_ACCEPT = { Accept: "text/html" };
@@ -771,13 +773,16 @@ export const readShopify = (store: string, domain: string, body: string, w: Want
     }
     // a set for two or a pack, with choices under other names: they are made on the shop's page
     if (sizeAt < 0 && stock.filter((v) => v.colour === shown?.colour).length > 1) delete buy[""];
+    const image = shown?.image ?? https(map(n.featuredImage)?.url);
+    const images = list(options[colourAt]?.optionValues).length > 1 ? [] : list(map(n.images)?.nodes).map((i) => https(map(i)?.url)).filter((u): u is string => u != null && u !== image);
     return {
       store,
       id: handle,
       name,
       url: (https(n.onlineStoreUrl) ?? `https://${domain}/products/${handle}`) + (shown?.id && colour !== first ? `?variant=${shown.id}` : ""),
       brand: store === RARE_RABBIT ? vendor : STORE_NAMES[store] ?? vendor, // the others' vendors are codes and companies
-      image: shown?.image ?? https(map(n.featuredImage)?.url),
+      image,
+      ...(images.length > 0 && { images }),
       price,
       mrp: above(int(map(map(n.compareAtPriceRange)?.maxVariantPrice)?.amount), price),
       sizes,

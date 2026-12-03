@@ -250,7 +250,7 @@ void main() {
         item('https://www.ajio.com/lane-$id/p/$id', {'name': name, 'price': price, 'picture': null, 'size': null}),
     ];
     final calls = browser(tester, boxes: {}, pages: [(jsonEncode(ajio), 'https://www.ajio.com/search/?text=x')]), links = <Uri>[];
-    final e = engine(ShopData(), MockClient((r) async => http.Response('', 500)))..bought = (_, __) {};
+    final e = engine(ShopData(), MockClient((r) async => http.Response('', 500)))..bought = (_, __, {owned = false}) {};
     final want = Want(id: 'w', words: 'navy t-shirt', size: 'M', forWhom: 'men', stores: {'ajio', 'amazon'});
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: ShopResults(engine: e, closet: const {}, want: want, openLink: links.add))));
     await tester.pumpAndSettle();

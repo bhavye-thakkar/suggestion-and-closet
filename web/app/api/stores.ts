@@ -1,4 +1,4 @@
-// What /api/shop, /api/link and /api/suggest share: the stores this PC allows, the one engine with its file of refusals, how a request
+// What /api/shop, /api/link, /api/suggest and /api/chatgpt share: the stores this PC allows, the one engine with its file of refusals, how a request
 // is sent, and who may ask. The rules are at the top of shop/route.ts. The Rust backend sends the searches
 // (backend/README.md). Product pages and pictures are sent from here, as before it: on 3 Dec 2026 three Shopify shops
 // answered its first product page with 429, one of them just after it had answered this sender with 200.

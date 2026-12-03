@@ -336,7 +336,8 @@ void main() {
           jsonEncode({'type': 'response.output_text.delta', 'delta': 'PICK P2 WEAR B1 F1 T99 BECAUSE ₹1 only and it goes with everything you have\nPICK P1'}),
           jsonEncode({'type': 'response.completed'}),
         ];
-        openGptPick(home, want: want, finds: finds, closet: closet, openLink: opened.add);
+        final added = <Product>[];
+        openGptPick(home, want: want, finds: finds, closet: closet, openLink: opened.add, onAdd: added.add);
         await tester.pumpAndSettle();
         expect(find.textContaining('I want: white linen shirt. At most ₹1500.'), findsOneWidget, reason: why);
         bigEnough(tester, why);
@@ -364,9 +365,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('View on store').first);
         expect('${opened.last}', 'https://www.myntra.com/x/2/buy');
-        expect(tester.takeException(), isNull, reason: why);
-        Navigator.of(home).pop();
+        await tester.ensureVisible(find.text('Add in the wardrobe').first);
         await tester.pumpAndSettle();
+        await tester.tap(find.text('Add in the wardrobe').first);
+        await tester.pumpAndSettle();
+        expect(added.single.url, 'https://www.myntra.com/x/2/buy');
+        expect(find.text('ChatGPT’s pick'), findsNothing, reason: '$why: the sheet is closed first');
+        expect(tester.takeException(), isNull, reason: why);
       }
     }
   });

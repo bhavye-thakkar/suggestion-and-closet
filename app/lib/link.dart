@@ -435,7 +435,7 @@ Imported importedFrom(Product p) {
     price: p.price,
     sizes: p.sizes,
     inStock: p.sizesInStock ? p.sizes : const [],
-    images: [if (_picture(store, p.image) case final i?) i],
+    images: [for (final i in [p.image, ...p.images]) if (_picture(store, i) case final u?) u],
   );
 }
 
@@ -533,12 +533,12 @@ extension LinkReader on ShopEngine {
 // ---- which photo is which -------------------------------------------------------------------------
 
 /// What the clothes model sees in one photo, as shares of it: face skin, hair and clothes; [wide]: the width of the
-/// clothes over their height. All 0: no person in it (a flat photo, or no model).
-typedef ShotLook = ({double face, double hair, double clothes, double wide});
+/// clothes over their height. All 0: no person in it (a flat photo, or no model). [legs]: only for a bottom, see [legsLook].
+typedef ShotLook = ({double face, double hair, double clothes, double wide, double? legs});
 
 /// [c]: cutout.dart's Classes of a photo [w] × [h].
 ShotLook shotLook(Classes? c, int w, int h) {
-  const flat = (face: 0.0, hair: 0.0, clothes: 0.0, wide: 0.0);
+  const flat = (face: 0.0, hair: 0.0, clothes: 0.0, wide: 0.0, legs: null);
   if (c == null || !hasPerson(c)) return flat;
   final n = List.filled(6, 0);
   for (final v in c) {
@@ -546,7 +546,22 @@ ShotLook shotLook(Classes? c, int w, int h) {
   }
   final box = maskBox(Uint8List.fromList([for (final v in c) v == 4 ? 1 : 0]), w, h);
   double share(int k) => n[k] / c.length;
-  return (face: share(3), hair: share(1), clothes: share(4), wide: box == null ? 0 : (box.$3 - box.$1) / (box.$4 - box.$2));
+  return (face: share(3), hair: share(1), clothes: share(4), wide: box == null ? 0 : (box.$3 - box.$1) / (box.$4 - box.$2), legs: null);
+}
+
+/// [look] for a bottom, whose cut-out of that photo is [m]: `wide` is the cut-out's own, `legs` its share of the photo, 0
+/// when it doesn't stand whole and upright there (someone sits, or a pocket from close by). [short]: shorts.
+ShotLook legsLook(ShotLook look, Mask m, int w, int h, {bool short = false}) {
+  final b = maskBox(m, w, h);
+  if (b == null) return (face: look.face, hair: look.hair, clothes: look.clothes, wide: look.wide, legs: 0);
+  final bw = b.$3 - b.$1, bh = b.$4 - b.$2, off = [b.$1 <= 1, b.$2 <= 1, b.$3 >= w - 1, b.$4 >= h - 1].where((v) => v).length;
+  return (
+    face: look.face,
+    hair: look.hair,
+    clothes: look.clothes,
+    wide: bw / bh,
+    legs: off < 2 && bh * 10 >= bw * (short ? 7 : 15) ? maskArea(m) / (w * h) : 0,
+  );
 }
 
 /// The views a piece can have, as the strip cycles through them (null: skip).
@@ -554,19 +569,20 @@ const kViews = ['Front', 'Back', 'Side'];
 
 /// A guess at what each photo shows, in the store's order; the owner always confirms it. Hair without a face: the
 /// back. Clothes much narrower than the front's: the side. The first of the others (a face, a headless model, a flat
-/// photo): the front. One photo each, the rest are skipped.
+/// photo): the front; of a bottom, the one it stands largest in. One photo each, the rest are skipped.
 // ponytail: a flat photo of a back reads as nothing (no labels, no person): the owner taps it once.
 List<String?> guessViews(List<ShotLook> shots) {
   final out = List<String?>.filled(shots.length, null);
   if (shots.isEmpty) return out;
   bool back(ShotLook s) => s.hair >= 0.004 && s.face < 0.002;
-  final front = math.max(0, shots.indexWhere((s) => !back(s)));
+  final most = [for (final s in shots) back(s) ? 0.0 : s.legs ?? 0.0].reduce(math.max);
+  final front = math.max(0, shots.indexWhere((s) => !back(s) && (most == 0 || s.legs == most)));
   out[front] = 'Front';
   for (final (i, s) in shots.indexed) {
     if (i == front) continue;
     if (back(s)) {
       if (!out.contains('Back')) out[i] = 'Back';
-    } else if (s.wide > 0 && s.wide < shots[front].wide * 0.72 && !out.contains('Side')) {
+    } else if (s.wide > 0 && s.legs != 0 && s.wide < shots[front].wide * 0.72 && !out.contains('Side')) {
       out[i] = 'Side';
     }
   }

@@ -100,6 +100,9 @@ export const startingCloset = (): Closet => ({
   watches: [...watchItems],
 });
 
+/** What a new closet starts with: every type, nothing in it (the owner, 3 Dec 2026). */
+export const emptyCloset = (): Closet => Object.fromEntries(RAIL_CATEGORIES.map((c) => [c.id, []]));
+
 /** The kinds of piece each category offers; the first is the one assumed. (app/lib/add_flow.dart kTypes) */
 export const TYPES: Record<string, string[]> = {
   "tees-shirts": ["Shirt", "T-shirt", "Polo", "Henley", "Sweater", "Sweatshirt", "Hoodie", "Jacket", "Kurta", "Top"],

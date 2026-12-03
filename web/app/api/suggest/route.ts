@@ -1,7 +1,7 @@
-// POST /api/suggest: "Ask AI to pick" (components/closet/ai-pick.tsx), handed to the Rust backend on this PC, which
-// writes the message, reads the answer and alone holds the router's key (backend/src/suggest.rs, ai.rs).
+// POST /api/suggest: "Ask ChatGPT which one to buy" (components/closet/ai-pick.tsx), handed to the Rust backend on this PC, which
+// writes the message, reads the answer and alone holds the sign-in (backend/src/suggest.rs, chatgpt.rs).
 // {brief}: the exact words that would go, to read first. {brief, text}: sends them, if they are still those words.
-// Nothing here talks to an AI itself.
+// Nothing here talks to ChatGPT itself.
 import { backend, fromHere, reply } from "../stores.ts";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (!q?.brief || typeof q.brief !== "object") return reply({ error: "Nothing to choose from." }, 400);
   const ask = typeof q.text === "string";
   try {
-    // a little longer than the backend gives the AI (90 s), so its own words on a slow one get here
+    // a little longer than ChatGPT mostly takes, so its own words on a slow one get here
     const signal = AbortSignal.any([req.signal, AbortSignal.timeout(100_000)]);
     const res = await backend(ask ? "/suggest/ask" : "/suggest/draft", ask ? { brief: q.brief, text: q.text } : q.brief, signal);
     return reply(await res.json().catch(() => ({ error: "That couldn’t be read." })), res.status);

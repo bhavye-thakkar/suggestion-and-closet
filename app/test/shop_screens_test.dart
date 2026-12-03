@@ -161,6 +161,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a store’s terms are told at its first search, and never again', (tester) async {
+    phone(tester, dp: const Size(400, 9000));
+    final saves = <String>[];
+    Future<void> look(ShopData d) async {
+      await tester.pumpWidget(app(ShopResults(key: UniqueKey(), engine: shopWith(data: d, saves: saves), closet: const {}, want: linen, openLink: (_) {})));
+      await tester.pumpAndSettle();
+    }
+
+    await look(withZara());
+    expect(find.textContaining('First search at'), findsOneWidget);
+    final kept = ShopData.decode(saves.last);
+    expect(kept.told, kTierB, reason: 'on the disk');
+    await look(kept);
+    expect(find.textContaining('First search at'), findsNothing);
+  });
+
   testWidgets('results come as each store answers; best match first, or as the menus and chips say', (tester) async {
     phone(tester, dp: const Size(400, 9000)); // every card built at once
     final myntra = Completer<void>(), shop = shopWith(data: withZara(), hold: {'myntra': myntra});
@@ -244,8 +260,9 @@ void main() {
 
   testWidgets('Add to cart and Order now open the shop’s own page with the size picked; Ambara asks the shop nothing for it', (tester) async {
     phone(tester, dp: const Size(360, 9000));
-    final links = <Uri>[], asked = <http.Request>[];
-    final shop = shopWith(asked: asked, say: {kRareRabbit: (200, read('shop_fixtures/rarerabbit_cart.json'))});
+    final links = <Uri>[], asked = <http.Request>[], had = <(String, String?, bool)>[];
+    final shop = shopWith(asked: asked, say: {kRareRabbit: (200, read('shop_fixtures/rarerabbit_cart.json'))})
+      ..bought = (p, size, {owned = false}) => had.add((p.id, size, owned));
     final want = Want(id: 'w', words: 'linen shirt', size: 'M', stores: {kRareRabbit, 'myntra'});
     await tester.pumpWidget(app(ShopResults(engine: shop, closet: startingCloset(), want: want, openLink: links.add)));
     await tester.pumpAndSettle();
@@ -265,6 +282,13 @@ void main() {
     expect((note.top >= order.bottom, note.left >= order.left, note.right <= order.right), (true, true, true), reason: 'right under the button it is about');
     expect((view.left, view.right, view.top > add.bottom), (add.left, add.right, true));
     expect((add.left + order.right) / 2, 180, reason: 'in the middle of the 360 dp page');
+    final owned = at('Already owned');
+    expect((owned.left, owned.right, owned.top > view.bottom && owned.top > note.bottom), (add.left, order.right, true), reason: 'across, under the COD line');
+    await tester.tap(inCard(eamon, 'Already owned'));
+    expect(had, [(eamon, 'M-40', true)]);
+    final other = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('myntra:')).first;
+    Rect there(String text) => tester.getRect(find.descendant(of: other, matching: find.widgetWithText(OutlinedButton, text)));
+    expect((there('Already owned').top, there('Already owned').left > there('View on store').right), (there('View on store').top, true), reason: 'beside it');
     expect(asked.length, before, reason: 'a link for the owner’s browser, nothing sent by Ambara');
     expect(find.text('Add to cart'), findsNWidgets(3), reason: 'Myntra’s finds have only View on store');
     await tester.tap(find.widgetWithText(FilterChip, 'Cash on Delivery'));

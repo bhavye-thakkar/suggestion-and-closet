@@ -369,9 +369,9 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
   final _maskImg = ValueNotifier<ui.Image?>(null); // the mask's picture: a new one repaints the preview alone
   Mask? _mask, _first;
 
-  // a top in the closet's own studio look (studio.dart), or its photo as it is
+  // a top or a bottom in the closet's own studio look (studio.dart), or its photo as it is
   bool _asPhoto = false;
-  Uint8List? _looks; // how it will hang (null: the closet has no top like it)
+  Uint8List? _looks; // how it will hang (null: the closet has nothing like it)
   (String, Mask)? _lookOf; // the template and the shape that shows, or is being made
   Timer? _lookSoon;
   final _history = <Mask>[];
@@ -577,11 +577,11 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
     _name.text = autoName(_colour, _pattern, _type);
   }
 
-  /// The piece as the studio needs it: a top, its background away; null: its photo it is. When nobody looks before it
+  /// The piece as the studio needs it: a top or a bottom, its background away; null: its photo it is. When nobody looks before it
   /// hangs, only if the clothes model ran: the colours alone can take a face for the piece.
   Shot? get _shot {
     final p = _small, m = _mask, full = _full;
-    if (p == null || m == null || full == null || _category != kTop) return null;
+    if (p == null || m == null || full == null || (_category != kTop && _category != kBottom)) return null;
     if (widget.auto && _making && _cls == null && alreadyCut(p) == null) return null;
     final area = maskArea(m);
     return area == 0 || area == m.length ? null : (full: full, m: m, w: p.w, h: p.h, cls: _cls);
@@ -591,7 +591,7 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
   void _lookAgain() {
     _lookSoon?.cancel();
     _lookSoon = Timer(const Duration(milliseconds: 300), () async {
-      final shot = _shot, name = _name.text, cut = shot == null ? null : studioCut(_type, name, shot.m, shot.w, shot.h, shot.cls);
+      final shot = _shot, name = _name.text, cut = shot == null ? null : templateFor(_type, name, shot, _fit);
       if (cut == null) {
         _lookOf = null;
         if (_looks != null) setState(() => _looks = null);
@@ -599,7 +599,7 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
       }
       if (_lookOf?.$1 == cut && identical(_lookOf?.$2, shot!.m)) return;
       final of = _lookOf = (cut, shot!.m);
-      final made = await studioPngs(_type, name, shot, exposure: _exposure, faces: const [Face.front]).then<Uint8List?>((v) => v?.first, onError: (_) => null);
+      final made = await studioPngs(_type, name, shot, fit: _fit, exposure: _exposure, faces: const [Face.front]).then<Uint8List?>((v) => v?.first, onError: (_) => null);
       if (mounted && _lookOf?.$1 == of.$1 && identical(_lookOf?.$2, of.$2)) setState(() => _looks = made);
     });
   }
@@ -738,6 +738,7 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
           final made = shot == null
               ? null
               : await studioPngs(_type, name, shot,
+                  fit: _fit,
                   exposure: _exposure,
                   back: itsBack == null ? null : (full: itsBack.full!, m: itsBack.m!, w: itsBack.w, h: itsBack.h, cls: itsBack.cls));
           if (made != null) {
@@ -1149,7 +1150,10 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
               });
               _rename();
             }),
-            if (_category == kTop || _category == kBottom) pill('Fit', options: kFits, value: _fit, onPick: (v) => setState(() => _fit = v)),
+            if (_category == kTop || _category == kBottom) pill('Fit', options: kFits, value: _fit, onPick: (v) {
+                setState(() => _fit = v);
+                _lookAgain(); // how wide a bottom's legs are
+              }),
           ]),
           if (_looks case final looks?) ...[
             const SizedBox(height: 14),
@@ -1166,7 +1170,7 @@ class _PieceReviewState extends State<PieceReview> with SingleTickerProviderStat
               const SizedBox(width: 12),
               Flexible(
                 child: Wrap(spacing: 8, runSpacing: 4, children: [
-                  for (final (label, photo) in const [('Like your other tops', false), ('As in the photo', true)])
+                  for (final (label, photo) in [('Like your other ${_category == kBottom ? 'bottoms' : 'tops'}', false), ('As in the photo', true)])
                     ChoiceChip(label: Text(label), selected: _asPhoto == photo, showCheckmark: false, onSelected: (_) => setState(() => _asPhoto = photo)),
                 ]),
               ),

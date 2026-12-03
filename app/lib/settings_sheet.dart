@@ -12,7 +12,7 @@ import 'files.dart';
 import 'marks.dart';
 import 'nav.dart' show BackSheet;
 import 'account.dart' show StoreItem;
-import 'shop.dart' show ShopEngine;
+import 'shop.dart' show ShopEngine, Want;
 import 'shop_settings.dart';
 import 'stylist.dart' show Closet;
 import 'weather.dart';
@@ -63,10 +63,13 @@ class _SettingsState extends State<_Settings> {
     }, onError: (Object _) {});
   }
 
+  List<Want> get _wants => widget.shop?.data.wants ?? const [];
+
   String get _mine => countWords(
         pieces: widget.closet().values.expand((l) => l).length,
         photos: _photos,
         looks: widget.day.looks.length,
+        wants: _wants.length,
       );
 
   /// Runs [work], showing that it runs, and puts what went wrong into words.
@@ -93,7 +96,7 @@ class _SettingsState extends State<_Settings> {
   }
 
   Future<void> _export() => _run('Getting your data ready…', () async {
-        final bytes = await makeBackup(widget.closet(), widget.day.data, taste: widget.day.taste);
+        final bytes = await makeBackup(widget.closet(), widget.day.data, taste: widget.day.taste, wants: _wants);
         final saved = await saveFile('closet-${dayKey(widget.day.today)}.json', bytes);
         return saved ? 'Exported $_mine.' : '';
       });
@@ -174,7 +177,7 @@ class _SettingsState extends State<_Settings> {
                   style: TextButton.styleFrom(foregroundColor: cs.onSurface, minimumSize: const Size(0, 48)),
                   child: const Text('Cancel'),
                 ),
-                Text('Add keeps everything you have. Replace swaps it for the file; you can undo either right after.', style: small),
+                Text('Add keeps everything you have. Replace swaps it for the file, but your wants stay. You can undo either right after.', style: small),
               ]),
             )
           else

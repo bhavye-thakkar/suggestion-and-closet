@@ -9,7 +9,7 @@ import { AddSheet, PieceReview } from "@/components/add-flow";
 import { AddPieceDialog } from "@/components/add-piece-dialog";
 import { BackStep, startBack } from "@/components/closet/back.ts";
 import { isPhoto, type Backup } from "@/components/closet/backup";
-import { RAIL_CATEGORIES, SECTIONS, startingCloset, type Closet } from "@/components/closet/catalog";
+import { RAIL_CATEGORIES, SECTIONS, emptyCloset, startingCloset, type Closet } from "@/components/closet/catalog";
 import { CityDialog } from "@/components/closet/city-dialog";
 import { useDark, useReducedMotion } from "@/components/closet/common";
 import { GlassButton, GlassMenu, PRESS, PathIcon, Rim, glassStyle } from "@/components/closet/glass";
@@ -30,7 +30,7 @@ import { isEmptyTaste } from "@/components/closet/taste";
 import { TodayPage, skyNow } from "@/components/closet/today";
 import { useDay } from "@/components/closet/use-day";
 import { useTaste } from "@/components/closet/use-taste";
-import { WantsView, loadWants, useRecheck, useWants } from "@/components/closet/wants-view";
+import { WantsView, addWants, dropWants, loadWants, useRecheck, useWants } from "@/components/closet/wants-view";
 import { BAR_SPACE, SectionBar } from "@/components/section-bar";
 import { ClothingRailHero, PieceDialog, type PieceActions, type RailGarment } from "@/components/ui/product-rail-gallery";
 
@@ -41,8 +41,9 @@ type Review = { category: string; photo?: string; pasted?: boolean; piece?: Rail
 /** The owner's own photos among the pieces': a store's pictures (a piece with a link) aren't. */
 const ownPhotos = (closet: Closet) => Object.values(closet).flat().flatMap((g) => (g.link ? [] : [g.image])).filter(isPhoto);
 
+/** Nothing saved: a new closet, empty. A type an older closet doesn't have yet gets the built-in pieces. */
 function readCloset(saved: unknown): Closet {
-  const base = startingCloset();
+  const base = saved ? startingCloset() : emptyCloset();
   if (saved && typeof saved === "object") {
     for (const c of RAIL_CATEGORIES) {
       const list = (saved as Record<string, unknown>)[c.id];
@@ -57,7 +58,7 @@ async function load(): Promise<{ closet: Closet; photos: string[] }> {
   const [saved, photos] = await Promise.all([readSaved<unknown>(KEY), readSaved<unknown>(PHOTOS)]);
   let old: unknown;
   if (saved === undefined) {
-    try { old = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { /* unreadable: the built-in closet */ }
+    try { old = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { old = {}; /* unreadable, so not a new one: the built-in closet */ }
   }
   const closet = readCloset(saved ?? old);
   return { closet, photos: [...new Set([...(Array.isArray(photos) ? photos.filter(isPhoto) : []), ...ownPhotos(closet)])] };
@@ -75,7 +76,7 @@ export default function ClosetApp() {
   const reduced = useReducedMotion();
   const [section, setSection] = React.useState(HOME);
   const [selected, setSelected] = React.useState(0);
-  const [closet, setCloset] = React.useState<Closet>(startingCloset);
+  const [closet, setCloset] = React.useState<Closet>(emptyCloset);
   const [photos, setPhotos] = React.useState<string[]>([]);
   const [loaded, setLoaded] = React.useState(false);
   /** The saved closet is in, or can't be read: only then do the Wardrobe and the bar paint, so their first paint is the one that stays. */
@@ -132,7 +133,7 @@ export default function ClosetApp() {
   React.useEffect(() => { document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches); }, [dark]);
   React.useEffect(() => {
     let gone = false;
-    // storage that never answers (an old Safari bug) still gets a Wardrobe: the built-in one, swapped if the saved one comes
+    // storage that never answers (an old Safari bug) still gets a Wardrobe: an empty one, swapped if the saved one comes
     const slow = window.setTimeout(() => setReady(true), 1000);
     load().then(
       (s) => { if (!gone) { setCloset(s.closet); setPhotos(s.photos); setLoaded(true); setReady(true); } },
@@ -221,14 +222,13 @@ export default function ClosetApp() {
     setView("all");
     if (section !== 1) show(1); // show it where it hangs
     setFresh(piece.id);
-    if (piece.status !== "arriving") return say("Added to your wardrobe");
-    say("On its way, and on your rail. Tap “It’s here” on its page when it comes.", () => setCloset((c) => ({ ...c, [cat]: (c[cat] ?? []).filter((g) => g.id !== piece.id) })));
+    say(piece.status === "arriving" ? "On its way, and on your rail. Tap “It’s here” on its page when it comes." : "Added to your wardrobe", () => setCloset((c) => ({ ...c, [cat]: (c[cat] ?? []).filter((g) => g.id !== piece.id) })));
   };
   /** A piece from a product's link, the clipboard's or a typed one, or from a find that was `bought`: that one is made
    *  and hung without another question. */
-  const fromLink = async (cat: string, bought?: Product, size?: string) => {
+  const fromLink = async (cat: string, bought?: Product, size?: string, owned?: boolean) => {
     const got = await readLink({
-      closet: closetRef.current, category: cat, bought, size,
+      closet: closetRef.current, category: cat, bought, size, owned,
       onOpen: (g) => { setShop(null); setShowing({ category: categoryOf(g.id)!, piece: g }); },
     });
     if (got) setReview(got);
@@ -307,10 +307,11 @@ export default function ClosetApp() {
     say("Forgot a photo", () => setPhotos(before));
   };
 
-  const data: Backup | null = day && { closet, photos, day: day.data, taste: taste.taste };
+  const data: Backup | null = day && { closet, photos, day: day.data, taste: taste.taste, wants: wants ?? undefined };
   const bring = (b: Backup) => {
     if (!day) return;
     const before = { closet, photos, day: day.data, taste: taste.taste };
+    const came = addWants(b.wants ?? []).catch(() => null);
     const put = (x: Backup) => {
       setCloset(readCloset(x.closet));
       setPhotos([...new Set([...x.photos, ...ownPhotos(x.closet)])]);
@@ -318,7 +319,12 @@ export default function ClosetApp() {
       if (x.taste) taste.set(x.taste);
     };
     put(b);
-    say("Imported your data", () => put(before));
+    const undo = () => {
+      put(before);
+      void came.then((ids) => (ids?.length ? dropWants(ids) : undefined)).catch(() => say("The imported wants couldn’t be taken out again"));
+    };
+    say("Imported your data", undo);
+    void came.then((ids) => { if (!ids) say("Imported, but the wants couldn’t be saved", undo); });
   };
 
   const n = items.length;
@@ -450,7 +456,7 @@ export default function ClosetApp() {
 
       {plus && <PlusSheet onAdd={() => { setPlus(false); openAdd(); }} onFind={() => { setPlus(false); setShop(true); }} onLike={() => { setPlus(false); setLike(true); }} onClose={() => setPlus(false)} />}
       {like && <LikeFlow photo={like === true ? undefined : like} onWords={(w) => { setLike(null); setShop(w); }} onClose={() => setLike(null)} />}
-      {shop && <ShopFlow start={shop === true ? undefined : shop} closet={closet} weather={day && day.weatherOn(day.now)} who={taste.taste.who} onBought={(p, size) => void fromLink(id, p, size)} onClose={() => setShop(null)} />}
+      {shop && <ShopFlow start={shop === true ? undefined : shop} closet={closet} weather={day && day.weatherOn(day.now)} who={taste.taste.who} onBought={(p, size, owned) => void fromLink(id, p, size, owned)} onClose={() => setShop(null)} />}
       {adding && <AddSheet onClose={() => setAdding(null)} onPhoto={(photo, pasted) => { setReview({ category: adding, photo, pasted }); setAdding(null); }} onDrawing={() => { setDrawing(adding); setAdding(null); }} onLink={readSwitches().shopping ? () => { setAdding(null); void fromLink(adding); } : undefined} />}
       {linkPage}
       {drawing && <AddPieceDialog category={drawing} closet={closet} photos={photos} onPhoto={keepPhoto} onForget={forgetPhoto} onAdd={add} onClose={() => setDrawing(null)} />}

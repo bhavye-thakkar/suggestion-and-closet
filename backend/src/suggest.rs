@@ -13,8 +13,9 @@ use std::{fmt::Write, sync::Arc};
 
 use axum::{Json, extract::State, http::StatusCode};
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 
-use crate::ai::{Ai, Failure, fail};
+use crate::chatgpt::{Failure, Gpt, fail};
 
 const MOST_FINDS: usize = 20;
 const MOST_PIECES: usize = 150;
@@ -82,13 +83,6 @@ pub struct Read {
     ignored: Vec<String>,
 }
 
-#[derive(Serialize)]
-pub struct Suggestion {
-    #[serde(flatten)]
-    read: Read,
-    model: String,
-}
-
 const PLACES: [(&str, char, &str); 5] = [("tees-shirts", 'T', "Tops"), ("bottom-wear", 'B', "Bottoms"), ("watches", 'W', "Watches"), ("socks", 'S', "Socks"), ("shoes", 'F', "Shoes")];
 
 /// The owner's pieces with their codes, by place, in the order given.
@@ -152,7 +146,7 @@ fn draft(b: &Brief) -> Result<String, &'static str> {
     Ok(t)
 }
 
-/// The answer's PICK lines, read leniently (free models add stars, numbers and thoughts) but by code only.
+/// The answer's PICK lines, read leniently (a model may add stars, numbers and thoughts) but by code only.
 fn read(answer: &str, b: &Brief) -> Read {
     let owned: Vec<_> = codes(&b.closet).map(|(c, _, p)| (c, p.id.clone())).collect();
     let mut out = Read::default();
@@ -165,7 +159,7 @@ fn read(answer: &str, b: &Brief) -> Read {
         let why = clean(at.map_or("", |i| l[i + "BECAUSE".len()..].trim_start_matches([':', ',', ' '])), 240);
         let words: Vec<_> = up[..at.unwrap_or(up.len())].split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect();
         let Some(from) = words.iter().position(|w| *w == "PICK") else {
-            // a weak model may only repeat the form: that is no answer
+            // a model may only repeat the form: that is no answer
             if words.first() == Some(&"NONE") && at.is_some() && !why.starts_with('[') {
                 out.none = Some(why);
             }
@@ -206,23 +200,23 @@ pub async fn draft_route(Json(b): Json<Brief>) -> Result<Json<Draft>, Failure> {
     draft(&b).map(|text| Json(Draft { text })).map_err(|e| fail(StatusCode::BAD_REQUEST, e))
 }
 
-pub async fn ask_route(State(ai): State<Arc<Ai>>, Json(q): Json<AskBody>) -> Result<Json<Suggestion>, Failure> {
+pub async fn ask_route(State(gpt): State<Arc<Gpt>>, Json(q): Json<AskBody>) -> Result<Json<Read>, Failure> {
     let text = draft(&q.brief).map_err(|e| fail(StatusCode::BAD_REQUEST, e))?;
     if text != q.text {
         return Err(fail(StatusCode::CONFLICT, "Your closet or the results changed. Read the new message first."));
     }
-    let a = ai.ask(&text).await?;
-    let read = read(&a.text, &q.brief);
+    let said = gpt.ask(&text).await.map_err(|p| (StatusCode::BAD_GATEWAY, Json(json!({ "error": p.words, "usage": p.usage }))))?;
+    let read = read(&said, &q.brief);
     if read.picks.is_empty() && read.none.is_none() {
-        return Err(fail(StatusCode::BAD_GATEWAY, "The AI's answer couldn't be used. Ask again."));
+        return Err(fail(StatusCode::BAD_GATEWAY, "ChatGPT’s answer couldn’t be used. Ask again."));
     }
-    Ok(Json(Suggestion { read, model: a.model }))
+    Ok(Json(read))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::{Value, json};
+    use serde_json::Value;
 
     fn brief() -> Value {
         json!({
@@ -266,7 +260,7 @@ mod tests {
         let long = "ક".repeat(400);
         b.finds = (0..MOST_FINDS).map(|_| Find { name: "Linen blend relaxed fit resort shirt with a long name".into(), brand: Some("A long brand name".into()), store: "Nykaa Fashion".into(), price: 99_999, colour: Some("Light blue".into()) }).collect();
         b.closet = (0..MOST_PIECES).map(|i| Owned { id: i.to_string(), slot: "tees-shirts".into(), name: "Navy striped oxford shirt with a pocket".into(), colour: Some("Navy".into()), pattern: Some("Striped".into()) }).collect();
-        assert!(draft(&b).unwrap().len() <= crate::ai::MAX_TEXT, "a full closet with ordinary names can be asked about");
+        assert!(draft(&b).unwrap().len() <= crate::chatgpt::MAX_TEXT, "a full closet with ordinary names can be asked about");
         assert_eq!(clean(&long, 120).chars().count(), 120, "cut by letters, not bytes");
     }
 
@@ -308,15 +302,17 @@ mod tests {
     /// What was read is what goes: a changed closet sends nothing.
     #[tokio::test]
     async fn sends_only_what_was_read() {
-        let (url, seen) = crate::ai::tests::router(200, json!({ "choices": [{ "message": { "content": "PICK P2 WEAR B1 BECAUSE plain and cheap" } }] })).await;
-        let (ai, _key) = crate::ai::tests::with_key(&url, Some("k"));
-        let ai = Arc::new(ai);
+        use crate::chatgpt::tests::{gpt, openai, sign_in, sse};
+        let (url, o) = openai().await;
+        let (gpt, _file) = gpt(&url);
+        sign_in(&gpt, &o, json!({}), &[("client_id", "app-7")]).await;
+        *o.says.lock().unwrap() = vec![sse("PICK P2 WEAR B1 BECAUSE plain and cheap")];
         let text = draft(&b()).unwrap();
-        let changed = ask_route(State(ai.clone()), Json(AskBody { brief: b(), text: text.replace("1500", "2500") })).await;
+        let changed = ask_route(State(gpt.clone()), Json(AskBody { brief: b(), text: text.replace("1500", "2500") })).await;
         assert_eq!(changed.err().unwrap().0, StatusCode::CONFLICT);
-        assert!(seen.lock().await.is_empty());
-        let ok = ask_route(State(ai), Json(AskBody { brief: b(), text: text.clone() })).await.map_err(|e| e.0).unwrap();
-        assert_eq!(serde_json::to_value(&ok.0).unwrap(), json!({ "picks": [{ "find": 1, "wear": ["x-2"], "why": "plain and cheap" }], "none": null, "ignored": [], "model": "kilo/nemotron" }));
-        assert_eq!(seen.lock().await[0].1["messages"], json!([{ "role": "user", "content": text }]));
+        assert!(o.asked.lock().unwrap().is_empty());
+        let ok = ask_route(State(gpt), Json(AskBody { brief: b(), text: text.clone() })).await.map_err(|e| e.0).unwrap();
+        assert_eq!(serde_json::to_value(&ok.0).unwrap(), json!({ "picks": [{ "find": 1, "wear": ["x-2"], "why": "plain and cheap" }], "none": null, "ignored": [] }));
+        assert_eq!(o.asked.lock().unwrap()[0].1["input"], json!([{ "role": "user", "content": text }]));
     }
 }

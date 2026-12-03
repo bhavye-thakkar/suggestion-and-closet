@@ -1,4 +1,4 @@
-// Export and import: one JSON file with the pieces, the photos (as data URLs), the chosen looks and the place.
+// Export and import: one JSON file with the pieces, the photos (as data URLs), the chosen looks, the place and the wants.
 // The website reads and writes the same file (web/components/closet/backup.ts), so a closet can move between
 // the two. Built-in pictures are named by their path on the site ("/garments/…", "/art/…").
 import 'dart:convert';
@@ -12,20 +12,27 @@ import 'closet_store.dart';
 import 'day.dart';
 import 'garment.dart';
 import 'nav.dart' show railCategories;
+import 'shop.dart' show Want;
 import 'stylist.dart' show Closet;
 import 'taste.dart';
 import 'weather.dart';
 
 /// An export, read: pictures are still as the file has them (see [bringIn]).
 class Backup {
-  const Backup({required this.closet, required this.photos, required this.day, this.taste = Taste.none});
+  const Backup({required this.closet, required this.photos, required this.day, this.taste = Taste.none, this.wants = const []});
 
   final Closet closet;
   final List<String> photos;
   final DayState day;
   final Taste taste;
+
+  /// What is asked for, never its finds: a want that came in starts unsearched.
+  final List<Want> wants;
 }
 
+Want _asked(Want w) => Want(id: w.id, words: w.words, minPrice: w.minPrice, maxPrice: w.maxPrice, size: w.size, forWhom: w.forWhom, stores: w.stores);
+
+final _wantId = RegExp(r'^[\w-]{1,80}$');
 final _builtIn = RegExp(r'^/(garments|art)/[\w-]+\.webp$');
 final _dayKey = RegExp(r'^\d{4}-\d\d-\d\d$');
 const _types = {'png': '.png', 'jpeg': '.jpg', 'webp': '.webp'};
@@ -124,9 +131,13 @@ Backup readBackup(String text) {
     ];
   }
   final d = json['day'] is Map ? json['day'] as Map : const {}, p = d['place'], rawLooks = d['looks'];
-  final name = p is Map ? _text(p['name'], 120) : null;
+  final name = p is Map ? _text(p['name'], 120) : null, wants = <String>{};
   return Backup(
     taste: Taste.fromJson(json['taste']),
+    wants: [
+      for (final v in json['wants'] is List ? (json['wants'] as List).take(200) : const [])
+        if (Want.fromJson(v) case final w? when _wantId.hasMatch(w.id) && w.words.trim().isNotEmpty && w.words.length <= 200 && wants.add(w.id)) _asked(w),
+    ],
     closet: closet,
     photos: [
       for (final v in json['photos'] is List ? json['photos'] as List : const [])
@@ -158,11 +169,11 @@ String _out(String asset) => asset.replaceFirst('assets', '');
 
 /// The file's bytes: everything there is now. The photos are read and turned into text in a background
 /// isolate; the photo folder is listed first, here, as only this isolate knows where it is (storeDir).
-Future<Uint8List> makeBackup(Closet closet, DayState day, {DateTime? now, Taste taste = Taste.none}) async =>
-    compute(_pack, (closet, day, now ?? DateTime.now(), taste, await savedPhotos()));
+Future<Uint8List> makeBackup(Closet closet, DayState day, {DateTime? now, Taste taste = Taste.none, List<Want> wants = const []}) async =>
+    compute(_pack, (closet, day, now ?? DateTime.now(), taste, [for (final w in wants) _asked(w).toJson()], await savedPhotos()));
 
-Future<Uint8List> _pack((Closet, DayState, DateTime, Taste, List<String>) job) async {
-  final (closet, day, now, taste, saved) = job;
+Future<Uint8List> _pack((Closet, DayState, DateTime, Taste, List<Map<String, Object?>>, List<String>) job) async {
+  final (closet, day, now, taste, wants, saved) = job;
   final seen = <String, String?>{};
   Future<String?> picture(String? url) async {
     if (url == null) return null;
@@ -215,6 +226,7 @@ Future<Uint8List> _pack((Closet, DayState, DateTime, Taste, List<String>) job) a
     'photos': photos,
     'day': {'fahrenheit': day.fahrenheit, 'looks': day.looks, 'place': day.place?.toJson()},
     if (!taste.isEmpty || taste.wear != null) 'taste': taste.toJson(),
+    if (wants.isNotEmpty) 'wants': wants,
   }));
 }
 
@@ -279,8 +291,8 @@ DayState mergeDays(DayState mine, DayState theirs) => (
     );
 
 String _many(int n, String one) => '$n $one${n == 1 ? '' : 's'}';
-String countWords({required int pieces, required int photos, required int looks}) =>
-    '${_many(pieces, 'piece')}, ${_many(photos, 'photo')}, ${_many(looks, 'chosen look')}';
+String countWords({required int pieces, required int photos, required int looks, int wants = 0}) =>
+    '${_many(pieces, 'piece')}, ${_many(photos, 'photo')}, ${_many(looks, 'chosen look')}${wants == 0 ? '' : ', ${_many(wants, 'want')}'}';
 
 String countBackup(Backup b) => countWords(
       pieces: b.closet.values.expand((l) => l).length,
@@ -290,4 +302,5 @@ String countBackup(Backup b) => countWords(
           if (g.image.startsWith('data:')) g.image,
       }.length,
       looks: b.day.looks.length,
+      wants: b.wants.length,
     );

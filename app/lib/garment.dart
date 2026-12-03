@@ -218,17 +218,22 @@ Widget photo(String url,
     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
   );
   if (isOwnPhoto(url)) {
-    img = cutout && top ? _OnHanger(hanger: mode != BlendMode.srcIn, face: face, child: img) : _OnHook(clip: plain, face: face, child: img);
+    img = cutout && top ? _OnHanger(hanger: mode != BlendMode.srcIn, face: face, child: img) : _OnHook(clip: plain, clips: mode != BlendMode.srcIn, face: face, child: img);
   }
   return flip ? Transform.flip(flipX: true, child: img) : img;
 }
 
-/// A photo clipped to a little wooden bar that hangs from a chrome hook, on the same
+/// A photo held by two clips under a wooden bar that hangs from a chrome hook, on the same
 /// 200 x 310 canvas as the cut-outs (hook tip at the top centre).
 class _OnHook extends StatelessWidget {
-  const _OnHook({required this.child, this.clip = true, this.face = Face.front});
+  const _OnHook({required this.child, this.clip = true, this.clips = true, this.face = Face.front});
   final Widget child;
+
+  /// A plain photo: its corners rounded.
   final bool clip;
+
+  /// False for the rail's drop shadow: the steel would show in it.
+  final bool clips;
   final Face face;
 
   @override
@@ -237,6 +242,7 @@ class _OnHook extends StatelessWidget {
         return Stack(children: [
           Positioned.fill(child: CustomPaint(painter: HookPainter(face))),
           Positioned.fromRect(rect: onHookBox(size), child: clip ? ClipRRect(borderRadius: BorderRadius.circular(size.width * 0.05), child: child) : child),
+          if (clips) Positioned.fill(child: CustomPaint(painter: ClipsPainter(face))),
         ]);
       });
 }
@@ -312,56 +318,83 @@ class ShoulderHanger extends CustomPainter {
   bool shouldRepaint(ShoulderHanger oldDelegate) => oldDelegate.face != face;
 }
 
-/// Where a photo hangs on the 200 x 310 canvas.
-Rect onHookBox(Size size) => Rect.fromLTRB(size.width * 0.1, size.height * 0.125, size.width * 0.9, size.height * 0.93);
+/// Where a photo hangs on the 200 x 310 canvas: where the built-in trousers do (their waist at 168 of 1000, their hems at 940).
+Rect onHookBox(Size size) => Rect.fromLTRB(size.width * 0.1, size.height * 0.168, size.width * 0.9, size.height * 0.94);
 
-/// The chrome hook and the wooden bar a photo is clipped to; turned as [ShoulderHanger] is.
+/// The built-in trousers' hanger (web/scripts/draw-art.mjs; the site's ClipBar, the same shapes on the same 200 x 310
+/// canvas): a chrome hook over a straight wooden bar, drawn behind the piece; turned as [ShoulderHanger] is. [ClipsPainter]
+/// goes in front of it.
 class HookPainter extends CustomPainter {
   HookPainter([this.face = Face.front]);
   final Face face;
 
+  static final _hook = svgPath('M99.85 32.9 L99.85 24.8 C99.85 19.8 106.7 18 106.7 11.8 C106.7 4.3 102.3 0.95 97.4 0.95 C93 0.95 90.2 4 90.2 7.75');
+
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height, cx = w / 2, side = face == Face.side;
     canvas.save();
+    canvas.scale(size.width / 200, size.height / 310);
     if (face == Face.back) {
-      canvas.translate(w, 0);
+      canvas.translate(200, 0);
       canvas.scale(-1, 1);
     }
-    final chrome = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.016
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFB3B8BF);
-    final hook = Path()..moveTo(cx, h * 0.085);
-    if (side) {
-      hook.lineTo(cx, 0);
-    } else {
-      hook
-        ..lineTo(cx, h * 0.04)
-        ..cubicTo(cx, h * 0.02, cx + w * 0.05, h * 0.02, cx + w * 0.05, h * 0.006)
-        ..cubicTo(cx + w * 0.05, -h * 0.004, cx - w * 0.01, -h * 0.004, cx - w * 0.02, h * 0.012);
-    }
-    canvas.drawPath(hook, chrome);
-    // from the side, the bar's end and one clip
-    final bar = RRect.fromRectAndRadius(Rect.fromLTRB(w * (side ? 0.47 : 0.08), h * 0.085, w * (side ? 0.53 : 0.92), h * 0.11), Radius.circular(h * 0.0125));
-    canvas.drawRRect(bar.shift(Offset(0, h * 0.006)), Paint()..color = const Color(0x33000000));
+    canvas.drawPath(
+      _hook,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFB3B8BF),
+    );
+    // from the side, the bar's end
+    final bar = face == Face.side
+        ? RRect.fromRectAndRadius(const Rect.fromLTWH(93.3, 30.4, 13, 11.8), const Radius.circular(3.7))
+        : RRect.fromRectAndRadius(const Rect.fromLTWH(46.5, 31, 107, 10.85), const Radius.circular(5.4));
+    canvas.drawRRect(bar.shift(const Offset(0, 1.5)), Paint()..color = const Color(0x2E000000));
     canvas.drawRRect(
       bar,
       Paint()
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE8BB84), Color(0xFFB27A43)])
-            .createShader(bar.outerRect),
+        ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFECC08A), Color(0xFFCC9659), Color(0xFF93622F)],
+            stops: [0, 0.4, 1]).createShader(bar.outerRect),
     );
-    for (final x in side ? [cx] : [w * 0.22, w * 0.78]) {
-      final clip = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(x, h * 0.12), width: w * (side ? 0.05 : 0.1), height: h * 0.035), Radius.circular(w * 0.015));
-      canvas.drawRRect(clip, Paint()..color = const Color(0xFF9EA4AB));
-    }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(HookPainter oldDelegate) => oldDelegate.face != face;
+}
+
+/// The steel clips over the piece they hold: two, from the side one thin one (the site's Clips).
+class ClipsPainter extends CustomPainter {
+  ClipsPainter([this.face = Face.front]);
+  final Face face;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 200, size.height / 310);
+    final side = face == Face.side, w = side ? 3.8 : 11.2; // the two stand alike either side of the middle: no mirror needed
+    void box(Rect r, double round, Paint paint) => canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(round)), paint);
+    for (final x in side ? const [98.0] : const [61.1, 127.4]) {
+      final clip = Rect.fromLTWH(x, 46.5, w, 11.8);
+      box(Rect.fromLTWH(x + (w - 3.8) / 2, 41.5, 3.8, 6), 0.9, Paint()..color = const Color(0xFF9EA4AB));
+      box(clip.translate(0, 0.8), 2.2, Paint()..color = const Color(0x40000000));
+      box(
+          clip,
+          2.2,
+          Paint()
+            ..shader = const LinearGradient(
+                colors: [Color(0xFF6B7178), Color(0xFFF1F3F5), Color(0xFFAAB0B7), Color(0xFF5A6068)], stops: [0, 0.35, 0.65, 1]).createShader(clip));
+      canvas.drawRect(Rect.fromLTWH(x, 54.3, w, 0.7), Paint()..color = const Color(0xB32B3036));
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(ClipsPainter oldDelegate) => oldDelegate.face != face;
 }
 
 /// Decode every face of [pieces] ahead, so turning one never shows a face popping in. The rail never shows
